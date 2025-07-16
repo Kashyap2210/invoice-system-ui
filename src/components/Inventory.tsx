@@ -8,7 +8,7 @@ import { useAuth } from "../context/AuthProvider";
 export default function Inventory() {
   const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
 
-  const { user, accessToken } = useAuth();
+  const { accessToken } = useAuth();
   console.log("accessToken", accessToken);
   const getInventory = async () => {
     try {
