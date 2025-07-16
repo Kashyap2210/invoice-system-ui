@@ -1,6 +1,6 @@
+import type { ILoginResponse, IUserEntity } from "invoice-system-common";
 import React, { useContext, useState, type ReactNode } from "react";
 import { AuthContext } from "./AuthContext";
-import type { ILoginResponse, IUserEntity } from "invoice-system-common";
 
 const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const storedInfo = localStorage.getItem("user")

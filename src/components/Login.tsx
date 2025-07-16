@@ -1,19 +1,18 @@
 import VisibilityIcon from "@mui/icons-material/Visibility";
-import axios, { type AxiosResponse } from "axios";
-import type { ILoginResponse } from "invoice-system-common";
-import { useState } from "react";
-import { Link, useNavigate } from "react-router";
-import { useAuth } from "../context/AuthProvider";
 import { Button, Input } from "@mui/material";
+import axios, { type AxiosResponse } from "axios";
+import type { ILoginDto, ILoginResponse } from "invoice-system-common";
+import { useState } from "react";
+import { useAuth } from "../context/AuthProvider";
 
 export default function Login() {
-  const navigate = useNavigate();
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<ILoginDto>({
     username: "",
     password: "",
   });
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-  const [_responseMessage, setResponseMessage] = useState(""); // State to store backend response message
+  const [_responseMessage, setResponseMessage] = useState("");
+  const [_errorMessage, setErrorMessage] = useState("");
 
   const { login } = useAuth();
 
@@ -30,113 +29,93 @@ export default function Login() {
     }));
   };
 
-  const [_errorMessage, setErrorMessage] = useState("");
-
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    console.log(formData.username.trim().length);
-    if (
-      formData.username.trim().length === 0 ||
-      formData.password.trim().length === 0
-    ) {
-      setErrors({
-        username: false,
-        password: false,
-      });
-    }
+    const isUsernameEmpty = formData.username.trim().length === 0;
+    const isPasswordEmpty = formData.password.trim().length === 0;
 
-    console.log("Form Data Submitted: ", formData);
+    setErrors({
+      username: isUsernameEmpty,
+      password: isPasswordEmpty,
+    });
+
+    if (isUsernameEmpty || isPasswordEmpty) return;
+
     try {
-      // Send a POST request to the backend
       const response: AxiosResponse<ILoginResponse> = await axios.post(
-        "http://localhost:3000/api/auth/login",
+        "http://localhost:3000/api/auth",
         formData
       );
       login(response.data);
-      setResponseMessage("Login successful!"); // Display success message
-      // setErrorMessage(""); // Clear error message
-      navigate("/api");
+      setResponseMessage("Login successful!");
     } catch (error) {
-      console.error("Error submitting the form: ", error);
-      // setErrors(true);
-      setResponseMessage(""); // Clear success message
+      setResponseMessage("");
       if (axios.isAxiosError(error) && error?.response) {
-        if (error) {
-          setErrorMessage(error?.response.data.message); // Set error message
-          window.alert(error?.response.data.message); // ✅ Show JavaScript alert for error
-        } else {
-          setErrorMessage("Something went wrong. Please try again.");
-        }
+        setErrorMessage(error.response.data.message || "An error occurred.");
+        window.alert(error.response.data.message);
+      } else {
+        setErrorMessage("Something went wrong. Please try again.");
       }
     }
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen gap-8 bg-gradient-to-tr from-dutchWine  to-wine">
-      {/* <div className="bg-white rounded-sm shadow-2xl shadow-gray-600/20"> */}
-      <div className="bg-white  rounded-xl border border-gray-300 shadow-inner">
+    <div className="flex flex-col items-center justify-center min-h-screen gap-8 bg-gradient-to-tr from-dutchWine to-wine">
+      <div className="bg-white border border-gray-300 shadow-inner rounded-xl p-8">
         <form
           noValidate
           onSubmit={handleSubmit}
-          className="border p-8 rounded-lg shadow-lg "
+          className="w-full flex flex-col gap-4"
         >
           {/* Username Input */}
-          <span className="text-sm">Username</span>
-          <Input
-            // label="Username"
-            name="username"
-            placeholder={
-              errors.username ? "Username is required" : "Enter username"
-            }
-            value={formData.username}
-            onChange={handleChange}
-            className={`border ${
-              formData.username.trim().length === 0
-                ? "border-red-500"
-                : "border-black"
-            } bg-white focus:ring-0 w-60 rounded-md mb-6`}
-          />
-          {/* <br /> */}
-          {/* Password Input */}
-          <span className="text-sm">Password</span>
-          <div className="relative w-60">
+          <div className="flex flex-col">
+            <span className="text-sm mb-1">Username</span>
             <Input
-              type={isPasswordVisible ? "text" : "password"}
-              name="password"
+              name="username"
               placeholder={
-                errors.password ? "Password is required" : "Enter password"
+                errors.username ? "Username is required" : "Enter username"
               }
-              value={formData.password}
+              value={formData.username}
               onChange={handleChange}
-              className={`border ${
-                formData.password.trim().length === 0
-                  ? "border-red-500"
-                  : "border-black"
-              } bg-white focus:ring-0 w-full rounded-md mb-6 pr-10`} // Add right padding for icon space
-            />
-            <VisibilityIcon
-              className="absolute top-1/2 right-3 transform -translate-y-1/2 cursor-pointer text-gray-500 hover:text-wine"
-              onClick={() => setIsPasswordVisible(!isPasswordVisible)}
+              className={`w-60 bg-white rounded-md focus:ring-0 border ${
+                errors.username ? "border-red-500" : "border-black"
+              }`}
             />
           </div>
 
-          {/* <br /> */}
+          {/* Password Input */}
+          <div className="flex flex-col">
+            <span className="text-sm mb-1">Password</span>
+            <div className="relative w-60">
+              <Input
+                type={isPasswordVisible ? "text" : "password"}
+                name="password"
+                placeholder={
+                  errors.password ? "Password is required" : "Enter password"
+                }
+                value={formData.password}
+                onChange={handleChange}
+                className={`w-full bg-white pr-10 rounded-md focus:ring-0 border ${
+                  errors.password ? "border-red-500" : "border-black"
+                }`}
+              />
+              <VisibilityIcon
+                className="absolute top-1/2 right-3 transform -translate-y-1/2 cursor-pointer text-gray-500 hover:text-wine"
+                onClick={() => setIsPasswordVisible(!isPasswordVisible)}
+              />
+            </div>
+          </div>
+
           {/* Submit Button */}
-          <Button
-            // onClick={handleSubmit}
-            type="submit"
-            className="customButton w-full p-4 border-none"
-          >
+          <Button type="submit" className="customButton w-60 p-4 border-none">
             Login
           </Button>
         </form>
       </div>
 
       <Button className="customButton w-60 p-4 border-none">
-        <Link style={{ textDecoration: "none", color: "white" }} to="/api">
-          Go To HomePage
-        </Link>
+        {/* Optional navigation or call-to-action */}
       </Button>
     </div>
   );
