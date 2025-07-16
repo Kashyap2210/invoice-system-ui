@@ -31,24 +31,31 @@ export default function Login() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    console.log(1);
 
     const isUsernameEmpty = formData.username.trim().length === 0;
     const isPasswordEmpty = formData.password.trim().length === 0;
+    console.log(2);
 
     setErrors({
       username: isUsernameEmpty,
       password: isPasswordEmpty,
     });
 
+    console.log(3);
     if (isUsernameEmpty || isPasswordEmpty) return;
 
     try {
+      console.log(4);
       const response: AxiosResponse<ILoginResponse> = await axios.post(
         "http://localhost:3000/api/auth",
         formData
       );
+      console.log(5);
       login(response.data);
+      console.log("response.data.login", response.data);
       setResponseMessage("Login successful!");
+      console.log(6);
     } catch (error) {
       setResponseMessage("");
       if (axios.isAxiosError(error) && error?.response) {
