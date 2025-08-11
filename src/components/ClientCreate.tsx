@@ -1,12 +1,9 @@
 import { Box, Button, TextField, Typography } from "@mui/material";
 import axios, { type AxiosResponse } from "axios";
+import type { IClientEntity } from "invoice-system-common";
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
-import type { IClientEntity } from "invoice-system-common";
-
-export interface ClientCreateFormProps {
-  setClients: React.Dispatch<React.SetStateAction<IClientEntity[]>>;
-}
+import type { ClientCreateFormProps } from "../interfaces/props/clients.props.interface";
 
 export default function CreateClientForm({
   setClients,

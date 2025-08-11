@@ -14,11 +14,9 @@ import axios from "axios";
 import { UserRolesEnum, type IClientEntity } from "invoice-system-common";
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import type { ClientTableProps } from "../interfaces/props/clients.props.interface";
 
-interface ClientTableProps {
-  clients: IClientEntity[];
-  setClients: React.Dispatch<React.SetStateAction<IClientEntity[]>>;
-}
+
 
 export default function ClientTable({ clients, setClients }: ClientTableProps) {
   const [editOpen, setEditOpen] = useState(false);
