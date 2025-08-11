@@ -14,11 +14,8 @@ import axios from "axios";
 import { UserRolesEnum, type IClientEntity } from "invoice-system-common";
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
-
-interface ClientTableProps {
-  clients: IClientEntity[];
-  setClients: React.Dispatch<React.SetStateAction<IClientEntity[]>>;
-}
+import type { ClientTableProps } from "../interfaces/props/clients.props.interface";
+import DialogeGenericComponent from "./common/DialougeContent";
 
 export default function ClientTable({ clients, setClients }: ClientTableProps) {
   const [editOpen, setEditOpen] = useState(false);
@@ -177,14 +174,7 @@ export default function ClientTable({ clients, setClients }: ClientTableProps) {
         }}
       >
         <DialogTitle>Edit Client</DialogTitle>
-        <DialogContent
-          className="pt-8"
-          sx={{
-            display: "grid",
-            gridTemplateColumns: "repeat(2, 1fr)",
-            gap: 2,
-          }}
-        >
+        <DialogeGenericComponent>
           {selectedClient && (
             <>
               <TextField
@@ -259,7 +249,7 @@ export default function ClientTable({ clients, setClients }: ClientTableProps) {
               />
             </>
           )}
-        </DialogContent>
+        </DialogeGenericComponent>
         <DialogActions>
           <Button onClick={() => setEditOpen(false)}>Cancel</Button>
           <Button
