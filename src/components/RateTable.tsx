@@ -15,6 +15,7 @@ import axios from "axios";
 import { UserRolesEnum, type IRateEntity } from "invoice-system-common";
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import { formatDate } from "../helpers/date.code";
 import type { RateTableProps } from "../interfaces/props/rates.props.interface";
 import DialogeGenericComponent from "./common/DialougeContent";
 
@@ -86,14 +87,6 @@ export default function RateTable({
     } catch (err) {
       console.error("Failed to delete rate", err);
     }
-  };
-
-  const formatDate = (dateStr: string) => {
-    if (!/^\d{8}$/.test(dateStr)) return dateStr;
-    const year = dateStr.slice(0, 4);
-    const month = dateStr.slice(4, 6);
-    const day = dateStr.slice(6, 8);
-    return `${day}-${month}-${year}`;
   };
 
   return (
