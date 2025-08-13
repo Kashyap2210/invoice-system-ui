@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import ClientsPage from "./components/ClientsPage.tsx";
-import Inventory from "./components/Inventory.tsx";
+import InventoryPage from "./components/InventoryPage.tsx";
 import Login from "./components/Login.tsx";
 import RatesPage from "./components/RatesPage.tsx";
 import AuthProvider from "./context/AuthProvider.tsx";
@@ -12,7 +12,7 @@ createRoot(document.getElementById("root")!).render(
     <AuthProvider>
       <Login />
       <hr />
-      <Inventory />
+      <InventoryPage />
       <hr />
       <hr />
       <RatesPage />
