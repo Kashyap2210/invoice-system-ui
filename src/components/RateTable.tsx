@@ -16,14 +16,14 @@ import { UserRolesEnum, type IRateEntity } from "invoice-system-common";
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { formatDate } from "../helpers/date.code";
-import type { RateTableProps } from "../interfaces/props/rates.props.interface";
+import type { IRateTableProps } from "../interfaces/props/rates.props.interface";
 import DialogeGenericComponent from "./common/DialougeContent";
 
 export default function RateTable({
   rates,
   setRates,
   currencyOptions,
-}: RateTableProps) {
+}: IRateTableProps) {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedRate, setSelectedRate] = useState<IRateEntity | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);

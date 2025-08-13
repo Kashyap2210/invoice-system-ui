@@ -5,12 +5,12 @@ export interface Lorem<T> {
   value: T[keyof T];
 }
 
-export interface RateCreateFormProps {
+export interface IRateCreateFormProps {
   setRates: React.Dispatch<React.SetStateAction<IRateEntity[]>>;
   currencyOptions: Lorem<CurrencyEnum>[];
 }
 
-export interface RateTableProps {
+export interface IRateTableProps {
   rates: IRateEntity[];
   setRates: React.Dispatch<React.SetStateAction<IRateEntity[]>>;
   currencyOptions: Lorem<CurrencyEnum>[];
