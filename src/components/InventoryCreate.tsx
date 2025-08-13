@@ -1,37 +1,41 @@
 import { Box, Button, TextField } from "@mui/material";
-import axios from "axios";
+import axios, { type AxiosResponse } from "axios";
 import type { IInventoryEntity } from "invoice-system-common";
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
-
-interface InventoryCreateFormProps {
-  setInventory: React.Dispatch<React.SetStateAction<IInventoryEntity[]>>;
-  refreshInventory: () => Promise<void>; // new prop
-}
+import type { IInventoryCreateFormProps } from "../interfaces/props/inventory.props.interface";
 
 export default function InventoryCreateForm({
   setInventory,
-  refreshInventory,
-}: InventoryCreateFormProps) {
-  const [form, setForm] = useState({ name: "", description: "" });
+}: IInventoryCreateFormProps) {
+  const [formData, setFormData] = useState({
+    name: "",
+    description: "",
+    categoryId: 0,
+  });
   const { accessToken } = useAuth();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = async () => {
     try {
-      await axios.post("http://localhost:3000/api/inventory", form, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-      const res = await axios.post(
-        "http://localhost:3000/api/inventory/search",
-        {},
-        { headers: { Authorization: `Bearer ${accessToken}` } }
+      console.log("formData", formData);
+      const newInventory: AxiosResponse<IInventoryEntity> = await axios.post(
+        "http://localhost:3000/api/inventory",
+        { ...formData, categoryId: Number(formData.categoryId) },
+        {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        }
       );
-      await refreshInventory();
-      setInventory(res.data);
+      setInventory((prev) => [...prev, newInventory.data]);
+      alert("Inventory created successfully!");
+      setFormData({
+        name: "",
+        description: "",
+        categoryId: 0,
+      });
     } catch (error) {
       console.error("Failed to create inventory", error);
     }
@@ -42,14 +46,22 @@ export default function InventoryCreateForm({
       <TextField
         label="Name"
         name="name"
-        value={form.name}
+        value={formData.name}
         onChange={handleChange}
       />
       <TextField
         label="Description"
         name="description"
-        value={form.description}
+        value={formData.description}
         onChange={handleChange}
+      />
+      <TextField
+        label="Category ID"
+        name="categoryId"
+        type="number"
+        value={formData.categoryId}
+        onChange={handleChange}
+        required
       />
       <Button variant="contained" color="primary" onClick={handleSubmit}>
         Create

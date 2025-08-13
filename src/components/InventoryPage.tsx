@@ -1,10 +1,10 @@
+import { Box, Button } from "@mui/material";
 import axios, { type AxiosResponse } from "axios";
 import type { IInventoryEntity } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import InventoryCreateForm from "./InventoryCreate";
 import InventoryTable from "./InventoryTable";
-import { Box, Button } from "@mui/material";
 
 export default function InventoryPage() {
   const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
@@ -41,14 +41,13 @@ export default function InventoryPage() {
         </Button>
       </Box>
 
-      {showForm && (
-        <InventoryCreateForm
-          setInventory={setInventory}
-          refreshInventory={getInventory} // pass down so form can refresh
-        />
-      )}
+      {showForm && <InventoryCreateForm setInventory={setInventory} />}
 
-      <InventoryTable inventory={inventory} getInventory={getInventory} />
+      <InventoryTable
+        inventory={inventory}
+        setInventory={setInventory}
+        getInventory={getInventory}
+      />
     </div>
   );
 }
