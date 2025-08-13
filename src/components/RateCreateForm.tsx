@@ -3,9 +3,9 @@ import axios, { type AxiosResponse } from "axios";
 import { type IRateEntity, CurrencyEnum } from "invoice-system-common";
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
-import type { RateCreateFormProps } from "../interfaces/props/rates.props.interface";
+import type { IRateCreateFormProps } from "../interfaces/props/rates.props.interface";
 
-export default function RateCreateForm({ setRates }: RateCreateFormProps) {
+export default function RateCreateForm({ setRates }: IRateCreateFormProps) {
   const [formData, setFormData] = useState({
     currency: "" as keyof typeof CurrencyEnum | "",
     inventoryId: "",
