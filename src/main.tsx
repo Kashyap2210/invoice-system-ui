@@ -7,11 +7,14 @@ import RatesPage from "./components/RatesPage.tsx";
 import AuthProvider from "./context/AuthProvider.tsx";
 import "./index.css";
 import CategoryPage from "./components/CategoryPage.tsx";
+import UserPage from "./components/UserPage.jsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AuthProvider>
       <Login />
+      <hr />
+      <UserPage />
       <hr />
       <CategoryPage />
       <hr />

@@ -1,0 +1,211 @@
+import { Box, Button, TextField } from "@mui/material";
+import axios, { type AxiosResponse } from "axios";
+import {
+  UserRolesEnum,
+  type IUserCreateDto,
+  type IUserEntity,
+} from "invoice-system-common";
+import { useState } from "react";
+import { useAuth } from "../context/AuthProvider";
+import type { IUserCreateFormProps } from "../interfaces/props/user.props.interface";
+
+const userInitialFormData = {
+  name: "",
+  username: "",
+  password: "",
+  contactNo: "",
+  emailId: "",
+  organizationId: 0,
+  emergencyContactName: "",
+  emergencyContactNo: "",
+  emergencyContactEmail: "",
+  emergencyContactRelation: "",
+  address: "",
+  city: "",
+  state: "",
+  country: "",
+  zipCode: "",
+  aadharNo: "",
+  aadharUrl: "",
+  panNo: "",
+  panUrl: "",
+  isResponsiblePerson: false,
+  role: UserRolesEnum.STAFF,
+};
+
+export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
+  const [formData, setFormData] = useState<IUserCreateDto>(userInitialFormData);
+
+  const { user: currentUser, accessToken } = useAuth();
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async () => {
+    try {
+      const isResponsiblePersonForOrg =
+        formData.role === UserRolesEnum.OWNER ? true : false;
+
+      console.log("formData", formData);
+      const newCategory: AxiosResponse<IUserEntity> = await axios.post(
+        "http://localhost:3000/api/category",
+        {
+          ...formData,
+          isResponsiblePerson: isResponsiblePersonForOrg,
+          organizationId: currentUser?.organizationId
+            ? currentUser.organizationId
+            : 1,
+        },
+        {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        }
+      );
+      setUser((prev: IUserEntity[]) => [...prev, newCategory.data]);
+      alert("Category created successfully!");
+      setFormData(userInitialFormData);
+    } catch (error) {
+      console.error("Failed to create user", error);
+    }
+  };
+
+  return (
+    <Box display="flex" flexDirection="column" gap={2} mb={4}>
+      <TextField
+        label="Name"
+        name="name"
+        value={formData.name}
+        onChange={handleChange}
+      />
+      <TextField
+        label="Username"
+        name="username"
+        value={formData.username}
+        onChange={handleChange}
+      />
+      <TextField
+        label="Password"
+        name="password"
+        type="password"
+        value={formData.password}
+        onChange={handleChange}
+      />
+      <TextField
+        label="Contact No"
+        name="contactNo"
+        value={formData.contactNo}
+        onChange={handleChange}
+      />
+      <TextField
+        label="Email ID"
+        name="emailId"
+        value={formData.emailId}
+        onChange={handleChange}
+      />
+      {/* <TextField
+        label="Organization ID"
+        name="organizationId"
+        type="number"
+        value={formData.organizationId}
+        onChange={handleChange}
+      /> */}
+      <TextField
+        label="Emergency Contact Name"
+        name="emergencyContactName"
+        value={formData.emergencyContactName}
+        onChange={handleChange}
+      />
+      <TextField
+        label="Emergency Contact No"
+        name="emergencyContactNo"
+        value={formData.emergencyContactNo}
+        onChange={handleChange}
+      />
+      <TextField
+        label="Emergency Contact Email"
+        name="emergencyContactEmail"
+        value={formData.emergencyContactEmail}
+        onChange={handleChange}
+      />
+      <TextField
+        label="Emergency Contact Relation"
+        name="emergencyContactRelation"
+        value={formData.emergencyContactRelation}
+        onChange={handleChange}
+      />
+      <TextField
+        label="Address"
+        name="address"
+        value={formData.address}
+        onChange={handleChange}
+      />
+      <TextField
+        label="City"
+        name="city"
+        value={formData.city}
+        onChange={handleChange}
+      />
+      <TextField
+        label="State"
+        name="state"
+        value={formData.state}
+        onChange={handleChange}
+      />
+      <TextField
+        label="Country"
+        name="country"
+        value={formData.country}
+        onChange={handleChange}
+      />
+      <TextField
+        label="Zip Code"
+        name="zipCode"
+        value={formData.zipCode}
+        onChange={handleChange}
+      />
+      <TextField
+        label="Aadhar No"
+        name="aadharNo"
+        value={formData.aadharNo}
+        onChange={handleChange}
+      />
+      <TextField
+        label="Aadhar URL"
+        name="aadharUrl"
+        value={formData.aadharUrl}
+        onChange={handleChange}
+      />
+      <TextField
+        label="PAN No"
+        name="panNo"
+        value={formData.panNo}
+        onChange={handleChange}
+      />
+      <TextField
+        label="PAN URL"
+        name="panUrl"
+        value={formData.panUrl}
+        onChange={handleChange}
+      />
+      {/* <TextField
+        label="Is Responsible Person"
+        name="isResponsiblePerson"
+        type="checkbox"
+        checked={formData.isResponsiblePerson}
+        onChange={(e) =>
+          setFormData({ ...formData, isResponsiblePerson: e.target.checked })
+        }
+      /> */}
+      <TextField
+        label="Role"
+        name="role"
+        value={formData.role}
+        onChange={handleChange}
+      />
+
+      <Button variant="contained" color="primary" onClick={handleSubmit}>
+        Create User
+      </Button>
+    </Box>
+  );
+}
