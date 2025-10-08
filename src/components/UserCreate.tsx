@@ -42,6 +42,14 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, files } = e.target;
+    if (files && files[0]) {
+      if (name === "aadharFile") setAadharFile(files[0]);
+      if (name === "panFile") setPanFile(files[0]);
+    }
+  };
+
   const handleSubmit = async () => {
     try {
       const isResponsiblePersonForOrg =
@@ -59,15 +67,10 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
       if (panFile) data.append("panFile", panFile);
 
       console.log("formData", formData);
-      const newCategory: AxiosResponse<IUserEntity> = await axios.post(
+      console.log("data", data);
+      const newUser: AxiosResponse<IUserEntity> = await axios.post(
         "http://localhost:3000/api/user",
-        {
-          ...formData,
-          isResponsiblePerson: isResponsiblePersonForOrg,
-          organizationId: currentUser?.organizationId
-            ? currentUser.organizationId
-            : 1,
-        },
+        data,
         {
           headers: {
             Authorization: `Bearer ${accessToken}`,
@@ -75,7 +78,7 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
           },
         }
       );
-      setUser((prev: IUserEntity[]) => [...prev, newCategory.data]);
+      setUser((prev: IUserEntity[]) => [...prev, newUser.data]);
       alert("User created successfully!");
       setFormData(userInitialFormData);
       setAadharFile(null);
@@ -220,18 +223,10 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
       />
 
       <Button>
-        <input
-          type="file"
-          name="aadharFile"
-          onChange={(e) => setAadharFile(e.target.files?.[0] || null)}
-        />
+        <input type="file" name="aadharFile" onChange={handleFileChange} />
       </Button>
       <Button>
-        <input
-          type="file"
-          name="panFile"
-          onChange={(e) => setPanFile(e.target.files?.[0] || null)}
-        />
+        <input type="file" name="panFile" onChange={handleFileChange} />
       </Button>
 
       <Button variant="contained" color="primary" onClick={handleSubmit}>
