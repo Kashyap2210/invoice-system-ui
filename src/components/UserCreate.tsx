@@ -76,7 +76,7 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
         }
       );
       setUser((prev: IUserEntity[]) => [...prev, newCategory.data]);
-      alert("Category created successfully!");
+      alert("User created successfully!");
       setFormData(userInitialFormData);
       setAadharFile(null);
       setPanFile(null);

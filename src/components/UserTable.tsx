@@ -125,7 +125,6 @@ export default function UserTable({ user, setUser, getUser }: IUserTableProps) {
       <Dialog
         open={editOpen}
         onClose={() => setEditOpen(false)}
-        maxWidth="md"
         fullWidth
         slotProps={{
           paper: {
