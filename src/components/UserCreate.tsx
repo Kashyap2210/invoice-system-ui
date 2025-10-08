@@ -26,15 +26,15 @@ const userInitialFormData = {
   country: "",
   zipCode: "",
   aadharNo: "",
-  aadharUrl: "",
   panNo: "",
-  panUrl: "",
   isResponsiblePerson: false,
   role: UserRolesEnum.STAFF,
 };
 
 export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
   const [formData, setFormData] = useState<IUserCreateDto>(userInitialFormData);
+  const [aadharFile, setAadharFile] = useState<File | null>(null);
+  const [panFile, setPanFile] = useState<File | null>(null);
 
   const { user: currentUser, accessToken } = useAuth();
 
@@ -47,9 +47,20 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
       const isResponsiblePersonForOrg =
         formData.role === UserRolesEnum.OWNER ? true : false;
 
+      const data = new FormData();
+      Object.entries({
+        ...formData,
+        isResponsiblePerson: isResponsiblePersonForOrg,
+        organizationId: currentUser?.organizationId ?? 1,
+      }).forEach(([key, value]) => {
+        data.append(key, value as string);
+      });
+      if (aadharFile) data.append("aadharFile", aadharFile);
+      if (panFile) data.append("panFile", panFile);
+
       console.log("formData", formData);
       const newCategory: AxiosResponse<IUserEntity> = await axios.post(
-        "http://localhost:3000/api/category",
+        "http://localhost:3000/api/user",
         {
           ...formData,
           isResponsiblePerson: isResponsiblePersonForOrg,
@@ -58,12 +69,17 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
             : 1,
         },
         {
-          headers: { Authorization: `Bearer ${accessToken}` },
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "multipart/form-data",
+          },
         }
       );
       setUser((prev: IUserEntity[]) => [...prev, newCategory.data]);
       alert("Category created successfully!");
       setFormData(userInitialFormData);
+      setAadharFile(null);
+      setPanFile(null);
     } catch (error) {
       console.error("Failed to create user", error);
     }
@@ -169,24 +185,24 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
         value={formData.aadharNo}
         onChange={handleChange}
       />
-      <TextField
+      {/* <TextField
         label="Aadhar URL"
         name="aadharUrl"
         value={formData.aadharUrl}
         onChange={handleChange}
-      />
+      /> */}
       <TextField
         label="PAN No"
         name="panNo"
         value={formData.panNo}
         onChange={handleChange}
       />
-      <TextField
+      {/* <TextField
         label="PAN URL"
         name="panUrl"
         value={formData.panUrl}
         onChange={handleChange}
-      />
+      /> */}
       {/* <TextField
         label="Is Responsible Person"
         name="isResponsiblePerson"
@@ -202,6 +218,21 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
         value={formData.role}
         onChange={handleChange}
       />
+
+      <Button>
+        <input
+          type="file"
+          name="aadharFile"
+          onChange={(e) => setAadharFile(e.target.files?.[0] || null)}
+        />
+      </Button>
+      <Button>
+        <input
+          type="file"
+          name="panFile"
+          onChange={(e) => setPanFile(e.target.files?.[0] || null)}
+        />
+      </Button>
 
       <Button variant="contained" color="primary" onClick={handleSubmit}>
         Create User
