@@ -21,6 +21,17 @@ export default function UserTable({ user, setUser, getUser }: IUserTableProps) {
   const [selectedUser, setSelectedUser] = useState<IUserEntity | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
+  const [aadharFile, setAadharFile] = useState<File | null>(null);
+  const [panFile, setPanFile] = useState<File | null>(null);
+
+  const handleEditFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, files } = e.target;
+    if (files && files[0]) {
+      if (name === "aadharFile") setAadharFile(files[0]);
+      if (name === "panFile") setPanFile(files[0]);
+    }
+  };
+
   const { user: currentUser, accessToken } = useAuth();
 
   const handleEditClick = (user: IUserEntity) => {
@@ -37,11 +48,28 @@ export default function UserTable({ user, setUser, getUser }: IUserTableProps) {
   const handleEditSubmit = async () => {
     if (!selectedUser) return;
     try {
+      const data = new FormData();
+      Object.entries(selectedUser).forEach(([key, value]) => {
+        if (value !== null && value !== undefined) {
+          data.append(key, value as string);
+        }
+      });
+
+      if (aadharFile) {
+        data.append("aadharFile", aadharFile);
+      }
+      if (panFile) {
+        data.append("panFile", panFile);
+      }
+
       await axios.patch(
         `http://localhost:3000/api/user/${selectedUser.id}`,
-        { ...selectedUser },
+        data,
         {
-          headers: { Authorization: `Bearer ${accessToken}` },
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "multipart/form-data",
+          },
         }
       );
       setEditOpen(false);
@@ -134,27 +162,154 @@ export default function UserTable({ user, setUser, getUser }: IUserTableProps) {
           },
         }}
       >
-        <DialogTitle>Edit Category</DialogTitle>
+        <DialogTitle>Edit User</DialogTitle>
         <DialogeGenericComponent>
           {selectedUser && (
             <>
               <TextField
                 label="Name"
                 name="name"
-                value={selectedUser.name}
+                value={selectedUser.name || ""}
                 onChange={handleEditChange}
                 fullWidth
               />
               <TextField
-                label="Email Id"
-                name="emailId"
-                value={selectedUser.emailId}
+                label="Username"
+                name="username"
+                value={selectedUser.username || ""}
                 onChange={handleEditChange}
                 fullWidth
               />
+              <TextField
+                label="Password"
+                name="password"
+                type="password"
+                value={selectedUser.password || ""}
+                onChange={handleEditChange}
+                fullWidth
+              />
+              <TextField
+                label="Contact No"
+                name="contactNo"
+                value={selectedUser.contactNo || ""}
+                onChange={handleEditChange}
+                fullWidth
+              />
+              <TextField
+                label="Email ID"
+                name="emailId"
+                value={selectedUser.emailId || ""}
+                onChange={handleEditChange}
+                fullWidth
+              />
+              <TextField
+                label="Emergency Contact Name"
+                name="emergencyContactName"
+                value={selectedUser.emergencyContactName || ""}
+                onChange={handleEditChange}
+                fullWidth
+              />
+              <TextField
+                label="Emergency Contact No"
+                name="emergencyContactNo"
+                value={selectedUser.emergencyContactNo || ""}
+                onChange={handleEditChange}
+                fullWidth
+              />
+              <TextField
+                label="Emergency Contact Email"
+                name="emergencyContactEmail"
+                value={selectedUser.emergencyContactEmail || ""}
+                onChange={handleEditChange}
+                fullWidth
+              />
+              <TextField
+                label="Emergency Contact Relation"
+                name="emergencyContactRelation"
+                value={selectedUser.emergencyContactRelation || ""}
+                onChange={handleEditChange}
+                fullWidth
+              />
+              <TextField
+                label="Address"
+                name="address"
+                value={selectedUser.address || ""}
+                onChange={handleEditChange}
+                fullWidth
+              />
+              <TextField
+                label="City"
+                name="city"
+                value={selectedUser.city || ""}
+                onChange={handleEditChange}
+                fullWidth
+              />
+              <TextField
+                label="State"
+                name="state"
+                value={selectedUser.state || ""}
+                onChange={handleEditChange}
+                fullWidth
+              />
+              <TextField
+                label="Country"
+                name="country"
+                value={selectedUser.country || ""}
+                onChange={handleEditChange}
+                fullWidth
+              />
+              <TextField
+                label="Zip Code"
+                name="zipCode"
+                value={selectedUser.zipCode || ""}
+                onChange={handleEditChange}
+                fullWidth
+              />
+              <TextField
+                label="Aadhar No"
+                name="aadharNo"
+                value={selectedUser.aadharNo || ""}
+                onChange={handleEditChange}
+                fullWidth
+              />
+              <TextField
+                label="PAN No"
+                name="panNo"
+                value={selectedUser.panNo || ""}
+                onChange={handleEditChange}
+                fullWidth
+              />
+              <TextField
+                label="Role"
+                name="role"
+                value={selectedUser.role || ""}
+                onChange={handleEditChange}
+                fullWidth
+              />
+
+              <Button component="label">
+                Upload Aadhar
+                <input
+                  type="file"
+                  hidden
+                  name="aadharFile"
+                  onChange={(e) => handleEditFileChange(e)}
+                />
+              </Button>
+
+              <Button component="label">
+                Upload PAN
+                <input
+                  type="file"
+                  hidden
+                  name="panFile"
+                  onChange={(e) => handleEditFileChange(e)}
+                />
+              </Button>
             </>
           )}
         </DialogeGenericComponent>
+
         <DialogActions>
           <Button onClick={() => setEditOpen(false)}>Cancel</Button>
           <Button
