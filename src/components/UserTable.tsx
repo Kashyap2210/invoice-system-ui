@@ -9,7 +9,7 @@ import {
   IconButton,
   TextField,
 } from "@mui/material";
-import axios from "axios";
+import axios, { type AxiosResponse } from "axios";
 import { UserRolesEnum, type IUserEntity } from "invoice-system-common";
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
@@ -55,14 +55,10 @@ export default function UserTable({ user, setUser, getUser }: IUserTableProps) {
         }
       });
 
-      if (aadharFile) {
-        data.append("aadharFile", aadharFile);
-      }
-      if (panFile) {
-        data.append("panFile", panFile);
-      }
+      if (aadharFile) data.append("aadharFile", aadharFile);
+      if (panFile) data.append("panFile", panFile);
 
-      await axios.patch(
+      const response: AxiosResponse<IUserEntity> = await axios.patch(
         `http://localhost:3000/api/user/${selectedUser.id}`,
         data,
         {
@@ -73,6 +69,9 @@ export default function UserTable({ user, setUser, getUser }: IUserTableProps) {
         }
       );
       setEditOpen(false);
+      setUser((prevUsers) =>
+        prevUsers.map((u) => (u.id === response.data.id ? response.data : u))
+      );
       getUser();
     } catch (error) {
       console.error("Failed to update user", error);
