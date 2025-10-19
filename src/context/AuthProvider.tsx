@@ -13,12 +13,14 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const login = (data: ILoginResponse) => {
     setUser(data.currentUser);
     setToken(data.accessToken);
+    localStorage.setItem("user", JSON.stringify(data.currentUser));
     localStorage.setItem("accessToken", data.accessToken);
   };
 
   const logOut = () => {
     setUser(null);
     setToken(null);
+    localStorage.removeItem("user");
     localStorage.removeItem("accessToken");
   };
 
