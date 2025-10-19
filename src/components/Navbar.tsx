@@ -14,14 +14,17 @@ import {
   Typography,
 } from "@mui/material";
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthProvider";
 
 const Navbar = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, logOut } = useAuth();
+
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const links = [
-    { path: "/", label: "Home" },
     { path: "/users", label: "Users" },
     { path: "/category", label: "Category" },
     { path: "/inventory", label: "Inventory" },
@@ -31,6 +34,11 @@ const Navbar = () => {
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
+  };
+
+  const handleLogout = () => {
+    logOut();
+    navigate("/login"); // redirect to login page after logout
   };
 
   const drawer = (
@@ -63,6 +71,25 @@ const Navbar = () => {
             </ListItemButton>
           </ListItem>
         ))}
+        <ListItem disablePadding>
+          <ListItemButton
+            onClick={handleLogout}
+            sx={{ textAlign: "center", color: "inherit" }}
+          >
+            <ListItemText primary="Logout" />
+          </ListItemButton>
+        </ListItem>
+
+        {user && (
+          <ListItem disablePadding>
+            <ListItemButton
+              onClick={handleLogout}
+              sx={{ textAlign: "center", color: "inherit" }}
+            >
+              <ListItemText primary="Logout" />
+            </ListItemButton>
+          </ListItem>
+        )}
       </List>
     </Box>
   );
@@ -77,7 +104,6 @@ const Navbar = () => {
         }}
       >
         <Toolbar>
-          {/* Logo / App Name */}
           <Typography
             variant="h6"
             component={Link}
@@ -111,6 +137,15 @@ const Navbar = () => {
                 {link.label}
               </Button>
             ))}
+            <Button
+              onClick={handleLogout}
+              sx={{
+                color: "#fff",
+                textTransform: "none",
+              }}
+            >
+              Logout
+            </Button>
           </Box>
 
           {/* Mobile Menu Button */}
