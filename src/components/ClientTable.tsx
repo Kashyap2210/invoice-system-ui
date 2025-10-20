@@ -9,7 +9,6 @@ import {
   IconButton,
   TextField,
 } from "@mui/material";
-import type { AxiosResponse } from "axios";
 import axios from "axios";
 import { UserRolesEnum, type IClientEntity } from "invoice-system-common";
 import { useState } from "react";
@@ -17,7 +16,11 @@ import { useAuth } from "../context/AuthProvider";
 import type { ClientTableProps } from "../interfaces/props/clients.props.interface";
 import DialogeGenericComponent from "./common/DialougeContent";
 
-export default function ClientTable({ clients, setClients }: ClientTableProps) {
+export default function ClientTable({
+  clients,
+  setClients,
+  getClients,
+}: ClientTableProps) {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState<IClientEntity | null>(
     null
@@ -25,23 +28,6 @@ export default function ClientTable({ clients, setClients }: ClientTableProps) {
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
   const { user, accessToken } = useAuth();
-
-  const getClients = async () => {
-    try {
-      const response: AxiosResponse<IClientEntity[]> = await axios.post(
-        "http://localhost:3000/api/client/search",
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
-      setClients(response.data);
-    } catch (error) {
-      console.error("Failed to fetch clients", error);
-    }
-  };
 
   const handleEditClick = (client: IClientEntity) => {
     setSelectedClient(client);

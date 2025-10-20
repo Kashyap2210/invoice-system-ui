@@ -4,6 +4,7 @@ import axios, { type AxiosResponse } from "axios";
 import type { ILoginDto, ILoginResponse } from "invoice-system-common";
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import { useNavigate } from "react-router";
 
 export default function Login() {
   const [formData, setFormData] = useState<ILoginDto>({
@@ -15,6 +16,8 @@ export default function Login() {
   const [_errorMessage, setErrorMessage] = useState("");
 
   const { login } = useAuth();
+
+  const navigate = useNavigate();
 
   const [errors, setErrors] = useState({
     username: false,
@@ -53,6 +56,7 @@ export default function Login() {
       );
       console.log(5);
       login(response.data);
+      navigate("/clients");
       console.log("response.data.login", response.data);
       setResponseMessage("Login successful!");
       console.log(6);

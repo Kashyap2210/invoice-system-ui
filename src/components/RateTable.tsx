@@ -10,7 +10,6 @@ import {
   MenuItem,
   TextField,
 } from "@mui/material";
-import type { AxiosResponse } from "axios";
 import axios from "axios";
 import { UserRolesEnum, type IRateEntity } from "invoice-system-common";
 import { useState } from "react";
@@ -23,29 +22,13 @@ export default function RateTable({
   rates,
   setRates,
   currencyOptions,
+  getRates,
 }: IRateTableProps) {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedRate, setSelectedRate] = useState<IRateEntity | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
   const { user, accessToken } = useAuth();
-
-  const getRates = async () => {
-    try {
-      const response: AxiosResponse<IRateEntity[]> = await axios.post(
-        "http://localhost:3000/api/rate/search",
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
-      setRates(response.data);
-    } catch (error) {
-      console.error("Failed to fetch rates", error);
-    }
-  };
 
   const handleEditClick = (rate: IRateEntity) => {
     setSelectedRate(rate);
