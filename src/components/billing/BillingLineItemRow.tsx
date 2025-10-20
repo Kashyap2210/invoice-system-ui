@@ -4,15 +4,15 @@ import type { AxiosResponse } from "axios";
 import axios from "axios";
 import type {
   IBillingLineItemCreateDto,
-  IRateEntity,
   IInventoryEntity,
+  IRateEntity,
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
 
 interface Props {
   item: IBillingLineItemCreateDto;
-  inventoryList: IInventoryEntity[]; // <-- new prop
+  inventoryList: IInventoryEntity[];
   onChange: (updated: Partial<IBillingLineItemCreateDto>) => void;
   onRemove: () => void;
 }
@@ -43,14 +43,15 @@ export default function BillingLineItemRow({
     getRates();
   }, []);
 
-  // Helper to calculate totalAmount
   const calculateTotal = (quantity: number, rateAmount?: number) =>
     (rateAmount ?? 0) * quantity;
 
-  // Handle inventory selection
   const handleInventoryChange = (inventoryId: number) => {
+    // Find rate corresponding to this inventory
     const matchedRate =
       rates.find((r) => r.inventoryId === inventoryId)?.rate ?? 0;
+
+    // Update billing line item
     onChange({
       inventoryId,
       rateAmount: matchedRate,
@@ -74,7 +75,7 @@ export default function BillingLineItemRow({
           select
           label="Inventory"
           fullWidth
-          value={item.inventoryId}
+          value={item.inventoryId || ""}
           onChange={(e) => handleInventoryChange(Number(e.target.value))}
         >
           {inventoryList.map((inv) => (
@@ -90,7 +91,7 @@ export default function BillingLineItemRow({
           label="Rate Amount"
           type="number"
           fullWidth
-          value={item.rateAmount}
+          value={item.rateAmount || 0}
           onChange={(e) => {
             const rateAmount = Number(e.target.value);
             onChange({
@@ -106,7 +107,7 @@ export default function BillingLineItemRow({
           label="Quantity"
           type="number"
           fullWidth
-          value={item.quantity}
+          value={item.quantity || 0}
           onChange={(e) => {
             const quantity = Number(e.target.value);
             onChange({
@@ -122,7 +123,7 @@ export default function BillingLineItemRow({
           label="Tenure Value"
           type="number"
           fullWidth
-          value={item.tenureValue}
+          value={item.tenureValue || 1}
           onChange={(e) => onChange({ tenureValue: Number(e.target.value) })}
         />
       </Grid>
