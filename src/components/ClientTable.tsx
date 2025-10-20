@@ -29,23 +29,6 @@ export default function ClientTable({
 
   const { user, accessToken } = useAuth();
 
-  // const getClients = async () => {
-  //   try {
-  //     const response: AxiosResponse<IClientEntity[]> = await axios.post(
-  //       "http://localhost:3000/api/client/search",
-  //       {},
-  //       {
-  //         headers: {
-  //           Authorization: `Bearer ${accessToken}`,
-  //         },
-  //       }
-  //     );
-  //     setClients(response.data);
-  //   } catch (error) {
-  //     console.error("Failed to fetch clients", error);
-  //   }
-  // };
-
   const handleEditClick = (client: IClientEntity) => {
     setSelectedClient(client);
     setEditOpen(true);

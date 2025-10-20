@@ -30,23 +30,6 @@ export default function RateTable({
 
   const { user, accessToken } = useAuth();
 
-  // const getRates = async () => {
-  //   try {
-  //     const response: AxiosResponse<IRateEntity[]> = await axios.post(
-  //       "http://localhost:3000/api/rate/search",
-  //       {},
-  //       {
-  //         headers: {
-  //           Authorization: `Bearer ${accessToken}`,
-  //         },
-  //       }
-  //     );
-  //     setRates(response.data);
-  //   } catch (error) {
-  //     console.error("Failed to fetch rates", error);
-  //   }
-  // };
-
   const handleEditClick = (rate: IRateEntity) => {
     setSelectedRate(rate);
     setEditOpen(true);
