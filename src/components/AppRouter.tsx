@@ -7,6 +7,7 @@ import Login from "./Login";
 import RatesPage from "./RatesPage";
 import UserPage from "./UserPage";
 import RequireAuth from "../context/RequireAuth";
+import BillingTable from "./billing/BillingTable";
 
 const AppRouter = () => {
   return (
@@ -22,6 +23,7 @@ const AppRouter = () => {
           <Route path="inventory" element={<InventoryPage />} />
           <Route path="rates" element={<RatesPage />} />
           <Route path="clients" element={<ClientsPage />} />
+          <Route path="billings" element={<BillingTable />} />
         </Route>
       </Route>
     </Routes>

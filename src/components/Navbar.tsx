@@ -30,6 +30,7 @@ const Navbar = () => {
     { path: "/inventory", label: "Inventory" },
     { path: "/rates", label: "Rates" },
     { path: "/clients", label: "Clients" },
+    { path: "/billings", label: "Billings" },
   ];
 
   const handleDrawerToggle = () => {
