@@ -1,6 +1,9 @@
 import { Box, Button } from "@mui/material";
+import type { AxiosResponse } from "axios";
+import axios from "axios";
 import { CurrencyEnum, type IRateEntity } from "invoice-system-common";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useAuth } from "../context/AuthProvider";
 import { enumToOptions } from "../helpers/enum.label";
 import RateCreateForm from "./RateCreateForm";
 import RateTable from "./RateTable";
@@ -8,6 +11,28 @@ import RateTable from "./RateTable";
 export default function RatesPage() {
   const [rates, setRates] = useState<IRateEntity[]>([]);
   const [showForm, setShowForm] = useState(false);
+  const { accessToken } = useAuth();
+
+  const getRates = async () => {
+    try {
+      const response: AxiosResponse<IRateEntity[]> = await axios.post(
+        "http://localhost:3000/api/rate/search",
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+      setRates(response.data);
+    } catch (error) {
+      console.error("Failed to fetch rates", error);
+    }
+  };
+
+  useEffect(() => {
+    getRates();
+  }, []);
 
   // Generate dropdown options once for both forms
   const currencyOptions = enumToOptions(CurrencyEnum);
@@ -32,6 +57,7 @@ export default function RatesPage() {
         rates={rates}
         setRates={setRates}
         currencyOptions={currencyOptions}
+        getRates={getRates}
       />
     </div>
   );

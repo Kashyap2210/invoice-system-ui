@@ -14,4 +14,5 @@ export interface IRateTableProps {
   rates: IRateEntity[];
   setRates: React.Dispatch<React.SetStateAction<IRateEntity[]>>;
   currencyOptions: Lorem<CurrencyEnum>[];
+  getRates(): void;
 }
