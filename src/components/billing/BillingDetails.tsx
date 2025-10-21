@@ -11,9 +11,14 @@ import type { IBillingResponse } from "invoice-system-common";
 interface Props {
   billingResponse: IBillingResponse;
   onBack: () => void;
+  clientName: string;
 }
 
-export default function BillingDetails({ billingResponse, onBack }: Props) {
+export default function BillingDetails({
+  billingResponse,
+  onBack,
+  clientName,
+}: Props) {
   const { billingEntity, billingLineItems } = billingResponse;
 
   return (
@@ -28,7 +33,7 @@ export default function BillingDetails({ billingResponse, onBack }: Props) {
           <strong>Invoice No:</strong> {billingEntity.invoiceNo}
         </p>
         <p>
-          <strong>Client ID:</strong> {billingEntity.clientId}
+          <strong>Client Name:</strong> {clientName}
         </p>
         <p>
           <strong>Start Date:</strong> {billingEntity.startDate}

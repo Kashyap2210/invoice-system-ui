@@ -8,10 +8,11 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
-import axios from "axios";
+import axios, { type AxiosResponse } from "axios";
 import type {
   IBillingResponse,
   IBillingSearchResponse,
+  IClientEntity,
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
@@ -20,6 +21,8 @@ import CreateBillingForm from "./CreateBillingForm";
 
 export default function BillingTable() {
   const [billings, setBillings] = useState<IBillingSearchResponse>([]);
+  const [clients, setClients] = useState<IClientEntity[]>([]);
+
   const [selectedBilling, setSelectedBilling] =
     useState<IBillingResponse | null>(null);
   const [openCreate, setOpenCreate] = useState(false);
@@ -43,8 +46,26 @@ export default function BillingTable() {
     }
   };
 
+  const getClients = async () => {
+    try {
+      const response: AxiosResponse<IClientEntity[]> = await axios.post(
+        "http://localhost:3000/api/client/search",
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+      setClients(response.data);
+    } catch (error) {
+      console.error("Failed to fetch clients", error);
+    }
+  };
+
   useEffect(() => {
     fetchBillings();
+    getClients();
   }, []);
 
   if (selectedBilling) {
@@ -52,6 +73,11 @@ export default function BillingTable() {
       <BillingDetails
         billingResponse={selectedBilling}
         onBack={() => setSelectedBilling(null)}
+        clientName={
+          clients.find(
+            (client) => client.id === selectedBilling.billingEntity.clientId
+          )?.name || "Unknown Client"
+        }
       />
     );
   }
