@@ -1,5 +1,7 @@
+import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import {
   Button,
+  IconButton,
   Table,
   TableBody,
   TableCell,
@@ -12,8 +14,8 @@ import type {
   IBillingSearchResponse,
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
-import BillingDetails from "./BillingDetails";
 import { useAuth } from "../../context/AuthProvider";
+import BillingDetails from "./BillingDetails";
 import CreateBillingForm from "./CreateBillingForm";
 
 export default function BillingTable() {
@@ -54,6 +56,14 @@ export default function BillingTable() {
     );
   }
 
+  const handleOpenPdf = (url: string | null) => {
+    if (!url) {
+      alert("No PDF available for this invoice.");
+      return;
+    }
+    window.open(url, "_blank");
+  };
+
   return (
     <div className="p-4">
       <h2 className="text-xl font-semibold mb-4">Billings</h2>
@@ -81,6 +91,7 @@ export default function BillingTable() {
             <TableCell>Total Amount</TableCell>
             <TableCell>Net Amount</TableCell>
             <TableCell>Status</TableCell>
+            <TableCell>Invoice PDF</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -100,6 +111,16 @@ export default function BillingTable() {
               <TableCell>{billing.billingEntity.totalAmount}</TableCell>
               <TableCell>{billing.billingEntity.netBillingAmount}</TableCell>
               <TableCell>{billing.billingEntity.status}</TableCell>
+              <TableCell>
+                <IconButton
+                  color="error"
+                  onClick={() =>
+                    handleOpenPdf(billing.billingEntity.invoiceUrl)
+                  }
+                >
+                  <PictureAsPdfIcon />
+                </IconButton>
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
