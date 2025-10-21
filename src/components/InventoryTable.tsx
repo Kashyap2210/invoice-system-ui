@@ -82,6 +82,7 @@ export default function InventoryTable({
         <thead className="bg-gray-100">
           <tr>
             <th className="p-2 border-b">Action</th>
+            <th className="p-2 border-b">ID</th>
             <th className="text-left p-2 border-b">Name</th>
             <th className="text-left p-2 border-b">Category ID</th>
             <th className="text-left p-2 border-b">Description</th>
@@ -115,6 +116,7 @@ export default function InventoryTable({
                     </>
                   )}
               </td>
+              <td className="p-2 border-b">{inventory.id}</td>
               <td className="p-2 border-b">{inventory.name}</td>
               <td className="p-2 border-b">{inventory.categoryId}</td>
               <td className="p-2 border-b">{inventory.description}</td>

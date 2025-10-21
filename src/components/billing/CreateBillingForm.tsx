@@ -18,8 +18,8 @@ import {
   type IInventoryEntity,
 } from "invoice-system-common";
 import React, { useEffect, useState } from "react";
-import BillingLineItemRow from "./BillingLineItemRow";
 import { useAuth } from "../../context/AuthProvider";
+import BillingLineItemRow from "./BillingLineItemRow";
 
 interface Props {
   open: boolean;
@@ -28,7 +28,7 @@ interface Props {
 }
 
 export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
-  const [billing, setBilling] = useState<IBillingCreateDtoV2>({
+  const getInitialBillingState = (): IBillingCreateDtoV2 => ({
     startDate: "",
     endDate: "",
     clientId: 0,
@@ -37,13 +37,25 @@ export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
     invoiceUrl: "",
     totalAmount: 0,
     discount: 0,
-    // netBillingAmount: 0,
     lineItems: [],
     organizationId: 0,
     referenceClientId: 0,
   });
+
+  const [billing, setBilling] = useState<IBillingCreateDtoV2>(
+    getInitialBillingState()
+  );
+
+  useEffect(() => {
+    if (open) {
+      setBilling(getInitialBillingState());
+      getClients();
+      getInventory();
+    }
+  }, [open]);
+
   const [clients, setClients] = useState<IClientEntity[]>([]);
-  const { accessToken } = useAuth();
+  const { user, accessToken } = useAuth();
   const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
 
   const handleChange = (
@@ -148,7 +160,18 @@ export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
 
   const handleSubmit = async () => {
     try {
-      await axios.post("http://localhost:3000/api/billing", billing);
+      console.log("billing", billing);
+      await axios.post(
+        "http://localhost:3000/api/billing",
+        {
+          ...billing,
+          organizationId: user?.organizationId,
+          referenceClientId: 1,
+        },
+        {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        }
+      );
       onClose();
       onSuccess();
     } catch (err) {

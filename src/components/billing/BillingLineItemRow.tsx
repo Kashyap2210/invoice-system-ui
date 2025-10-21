@@ -47,11 +47,11 @@ export default function BillingLineItemRow({
     (rateAmount ?? 0) * quantity;
 
   const handleInventoryChange = (inventoryId: number) => {
-    // Find rate corresponding to this inventory
-    const matchedRate =
-      rates.find((r) => r.inventoryId === inventoryId)?.rate ?? 0;
+    // find rate record for selected inventory
+    const matchedRate = Number(
+      rates.find((r) => r.inventoryId === inventoryId)?.rate ?? 0
+    );
 
-    // Update billing line item
     onChange({
       inventoryId,
       rateAmount: matchedRate,
