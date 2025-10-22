@@ -7,6 +7,8 @@ import {
   TableRow,
 } from "@mui/material";
 import type { IBillingResponse } from "invoice-system-common";
+import { useState } from "react";
+import UpdateBillingForm from "./UpdateBillingForm";
 
 interface Props {
   billingResponse: IBillingResponse;
@@ -20,6 +22,7 @@ export default function BillingDetails({
   clientName,
 }: Props) {
   const { billingEntity, billingLineItems } = billingResponse;
+  const [openUpdate, setOpenUpdate] = useState(false);
 
   return (
     <div className="p-4">
@@ -82,6 +85,19 @@ export default function BillingDetails({
           ))}
         </TableBody>
       </Table>
+      <Button variant="outlined" onClick={() => setOpenUpdate(true)}>
+        Edit Billing
+      </Button>
+
+      <UpdateBillingForm
+        open={openUpdate}
+        onClose={() => setOpenUpdate(false)}
+        billingData={billingResponse}
+        onSuccess={() => {
+          setOpenUpdate(false);
+          onBack();
+        }}
+      />
     </div>
   );
 }

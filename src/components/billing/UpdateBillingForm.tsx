@@ -12,11 +12,12 @@ import {
 import axios, { type AxiosResponse } from "axios";
 import {
   BillingActionEnum,
+  BillingLineItemsActionEnum,
+  type IBillingLineItemUpdateDto,
   type IBillingResponse,
+  type IBillingUpdateDto,
   type IClientEntity,
   type IInventoryEntity,
-  type IBillingLineItemUpdateDto,
-  type IBillingUpdateDto,
 } from "invoice-system-common";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
@@ -44,7 +45,7 @@ export default function UpdateBillingForm({
     endDate: billingData.billingEntity.endDate,
     clientId: billingData.billingEntity.clientId,
     invoiceNo: billingData.billingEntity.invoiceNo,
-    totalAmount: billingData.billingEntity.totalAmount,
+    totalAmount: Number(billingData.billingEntity.totalAmount),
     discount: billingData.billingEntity.discount,
     action: BillingActionEnum.EDIT,
     lineItems: billingData.billingLineItems.map((item) => ({
@@ -52,10 +53,10 @@ export default function UpdateBillingForm({
       description: item.description,
       inventoryId: item.inventoryId,
       quantity: item.quantity,
-      rateAmount: item.rateAmount,
-      totalAmount: item.totalAmount,
+      rateAmount: Number(item.rateAmount),
+      totalAmount: Number(item.totalAmount),
       tenureValue: item.tenureValue,
-      
+      action: BillingLineItemsActionEnum.UNCHANGE,
     })),
     accountNumber: billingData.billingEntity.accountNumber ?? "",
     ifscCode: billingData.billingEntity.ifscCode ?? "",
@@ -123,15 +124,27 @@ export default function UpdateBillingForm({
     setBilling((prev) => ({
       ...prev,
       lineItems: [
-        ...(prev.lineItems || []),
+        ...(prev.lineItems?.map((item) => ({
+          ...item,
+          id: item.id,
+          billId: item.billId,
+          rateAmount: Number(item.rateAmount),
+          totalAmount: Number((item.rateAmount ?? 0) * (item.quantity ?? 0)),
+          startDate: item.startDate,
+          endDate: item.endDate,
+        })) || []),
         {
-          id: 0,
+          // id: 0,
           inventoryId: 0,
           description: "",
           rateAmount: 0,
           quantity: 0,
           totalAmount: 0,
           tenureValue: 1,
+          action: BillingLineItemsActionEnum.CREATE,
+          billId: billingData.billingEntity.id,
+          startDate: billingData.billingEntity.startDate,
+          endDate: billingData.billingEntity.endDate,
         },
       ],
     }));

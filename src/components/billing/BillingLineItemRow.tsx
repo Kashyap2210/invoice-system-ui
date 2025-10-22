@@ -4,6 +4,7 @@ import type { AxiosResponse } from "axios";
 import axios from "axios";
 import type {
   IBillingLineItemCreateDto,
+  IBillingLineItemUpdateDto,
   IInventoryEntity,
   IRateEntity,
 } from "invoice-system-common";
@@ -11,12 +12,13 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
 
 interface Props {
-  item: IBillingLineItemCreateDto;
+  item: IBillingLineItemCreateDto | IBillingLineItemUpdateDto; // ✅ accept both
   inventoryList: IInventoryEntity[];
-  onChange: (updated: Partial<IBillingLineItemCreateDto>) => void;
+  onChange: (
+    updated: Partial<IBillingLineItemCreateDto | IBillingLineItemUpdateDto>
+  ) => void;
   onRemove: () => void;
 }
-
 export default function BillingLineItemRow({
   item,
   inventoryList,
@@ -55,7 +57,7 @@ export default function BillingLineItemRow({
     onChange({
       inventoryId,
       rateAmount: matchedRate,
-      totalAmount: calculateTotal(item.quantity, matchedRate),
+      totalAmount: calculateTotal(item.quantity ?? 0, matchedRate),
     });
   };
 
@@ -96,7 +98,7 @@ export default function BillingLineItemRow({
             const rateAmount = Number(e.target.value);
             onChange({
               rateAmount,
-              totalAmount: calculateTotal(item.quantity, rateAmount),
+              totalAmount: calculateTotal(item.quantity ?? 0, rateAmount),
             });
           }}
         />
