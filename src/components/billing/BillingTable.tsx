@@ -2,6 +2,8 @@ import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import {
   Button,
   IconButton,
+  Menu,
+  MenuItem,
   Table,
   TableBody,
   TableCell,
@@ -14,6 +16,7 @@ import type {
   IBillingSearchResponse,
   IClientEntity,
 } from "invoice-system-common";
+import { BillingActionEnum } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
 import BillingDetails from "./BillingDetails";
@@ -22,23 +25,23 @@ import CreateBillingForm from "./CreateBillingForm";
 export default function BillingTable() {
   const [billings, setBillings] = useState<IBillingSearchResponse>([]);
   const [clients, setClients] = useState<IClientEntity[]>([]);
-
   const [selectedBilling, setSelectedBilling] =
     useState<IBillingResponse | null>(null);
   const [openCreate, setOpenCreate] = useState(false);
 
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [selectedActionBilling, setSelectedActionBilling] =
+    useState<IBillingResponse | null>(null);
+
   const { accessToken } = useAuth();
 
+  // Fetch all billings
   const fetchBillings = async () => {
     try {
       const response = await axios.post<IBillingSearchResponse>(
         "http://localhost:3000/api/billing/search",
         {},
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
+        { headers: { Authorization: `Bearer ${accessToken}` } }
       );
       setBillings(response.data);
     } catch (error) {
@@ -46,16 +49,13 @@ export default function BillingTable() {
     }
   };
 
+  // Fetch clients
   const getClients = async () => {
     try {
       const response: AxiosResponse<IClientEntity[]> = await axios.post(
         "http://localhost:3000/api/client/search",
         {},
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
+        { headers: { Authorization: `Bearer ${accessToken}` } }
       );
       setClients(response.data);
     } catch (error) {
@@ -67,6 +67,43 @@ export default function BillingTable() {
     fetchBillings();
     getClients();
   }, []);
+
+  const handleOpenPdf = (url: string | null) => {
+    if (!url) {
+      alert("No PDF available for this invoice.");
+      return;
+    }
+    window.open(url, "_blank");
+  };
+
+  const handleActionClick = (
+    event: React.MouseEvent<HTMLButtonElement>,
+    billing: IBillingResponse
+  ) => {
+    setAnchorEl(event.currentTarget);
+    setSelectedActionBilling(billing);
+  };
+
+  const handleActionClose = () => {
+    setAnchorEl(null);
+    setSelectedActionBilling(null);
+  };
+
+  const handlePerformAction = async (action: BillingActionEnum) => {
+    if (!selectedActionBilling) return;
+
+    try {
+      await axios.patch(
+        `http://localhost:3000/api/billing/${selectedActionBilling.billingEntity.id}`,
+        { action },
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      fetchBillings(); // Refresh table after action
+      handleActionClose();
+    } catch (err) {
+      console.error("Failed to perform action", err);
+    }
+  };
 
   if (selectedBilling) {
     return (
@@ -81,14 +118,6 @@ export default function BillingTable() {
       />
     );
   }
-
-  const handleOpenPdf = (url: string | null) => {
-    if (!url) {
-      alert("No PDF available for this invoice.");
-      return;
-    }
-    window.open(url, "_blank");
-  };
 
   return (
     <div className="p-4">
@@ -107,6 +136,7 @@ export default function BillingTable() {
         onClose={() => setOpenCreate(false)}
         onSuccess={fetchBillings}
       />
+
       <Table>
         <TableHead>
           <TableRow>
@@ -118,8 +148,10 @@ export default function BillingTable() {
             <TableCell>Net Amount</TableCell>
             <TableCell>Status</TableCell>
             <TableCell>Invoice PDF</TableCell>
+            <TableCell>Action</TableCell> {/* New Action Column */}
           </TableRow>
         </TableHead>
+
         <TableBody>
           {billings.map((billing) => (
             <TableRow key={billing.billingEntity.id} hover>
@@ -147,10 +179,31 @@ export default function BillingTable() {
                   <PictureAsPdfIcon />
                 </IconButton>
               </TableCell>
+              <TableCell>
+                <Button
+                  variant="outlined"
+                  onClick={(e) => handleActionClick(e, billing)}
+                >
+                  Action
+                </Button>
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
+
+      {/* Action Menu */}
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={handleActionClose}
+      >
+        {Object.values(BillingActionEnum).map((action) => (
+          <MenuItem key={action} onClick={() => handlePerformAction(action)}>
+            {action}
+          </MenuItem>
+        ))}
+      </Menu>
     </div>
   );
 }
