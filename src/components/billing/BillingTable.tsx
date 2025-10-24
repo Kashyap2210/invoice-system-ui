@@ -109,7 +109,10 @@ export default function BillingTable() {
     return (
       <BillingDetails
         billingResponse={selectedBilling}
-        onBack={() => setSelectedBilling(null)}
+        onBack={() => {
+          fetchBillings();
+          setSelectedBilling(null);
+        }}
         clientName={
           clients.find(
             (client) => client.id === selectedBilling.billingEntity.clientId

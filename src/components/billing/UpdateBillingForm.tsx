@@ -46,7 +46,7 @@ export default function UpdateBillingForm({
     clientId: billingData.billingEntity.clientId,
     invoiceNo: billingData.billingEntity.invoiceNo,
     totalAmount: Number(billingData.billingEntity.totalAmount),
-    discount: billingData.billingEntity.discount,
+    discount: Number(billingData.billingEntity.discount),
     action: BillingActionEnum.EDIT,
     lineItems: billingData.billingLineItems.map((item) => ({
       id: item.id,
@@ -101,7 +101,11 @@ export default function UpdateBillingForm({
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
-    setBilling((prev) => ({ ...prev, [name]: value }));
+    setBilling((prev) => ({
+      ...prev,
+      [name]:
+        name === "discount" || name === "totalAmount" ? Number(value) : value,
+    }));
   };
 
   const handleLineItemChange = (
