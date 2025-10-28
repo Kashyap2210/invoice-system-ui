@@ -13,9 +13,30 @@ import {
   Toolbar,
   Typography,
 } from "@mui/material";
-import { useState } from "react";
+import { UserRolesEnum } from "invoice-system-common";
+import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthProvider";
+
+const navLinksMap: Record<UserRolesEnum, { path: string; label: string }[]> = {
+  [UserRolesEnum.TOAA]: [{ path: "/superadmin", label: "Organizations" }],
+
+  [UserRolesEnum.OWNER]: [
+    { path: "/", label: "Dashboard" },
+    { path: "/users", label: "Users" },
+    { path: "/category", label: "Category" },
+    { path: "/inventory", label: "Inventory" },
+    { path: "/rates", label: "Rates" },
+    { path: "/clients", label: "Clients" },
+    { path: "/billings", label: "Billings" },
+  ],
+
+  [UserRolesEnum.STAFF]: [
+    { path: "/staff", label: "Inventory" },
+    { path: "/staff/category", label: "Category" },
+    { path: "/staff/rates", label: "Rates" },
+  ],
+};
 
 const Navbar = () => {
   const location = useLocation();
@@ -24,14 +45,10 @@ const Navbar = () => {
 
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const links = [
-    { path: "/users", label: "Users" },
-    { path: "/category", label: "Category" },
-    { path: "/inventory", label: "Inventory" },
-    { path: "/rates", label: "Rates" },
-    { path: "/clients", label: "Clients" },
-    { path: "/billings", label: "Billings" },
-  ];
+  const links = useMemo(() => {
+    if (!user?.role) return [];
+    return navLinksMap[user.role] || [];
+  }, [user]);
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
@@ -81,7 +98,7 @@ const Navbar = () => {
           </ListItemButton>
         </ListItem>
 
-        {user && (
+        {/* {user && (
           <ListItem disablePadding>
             <ListItemButton
               onClick={handleLogout}
@@ -90,7 +107,7 @@ const Navbar = () => {
               <ListItemText primary="Logout" />
             </ListItemButton>
           </ListItem>
-        )}
+        )} */}
       </List>
     </Box>
   );
