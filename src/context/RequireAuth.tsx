@@ -10,7 +10,7 @@ export default function RequireAuth() {
 
   // 1️⃣ Not logged in at all
   if (!user && authType !== AuthType.ORGANIZATION) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/" replace />;
   }
 
   // 2️⃣ Logged in, decide if redirect needed

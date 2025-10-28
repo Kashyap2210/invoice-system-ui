@@ -8,26 +8,27 @@ import {
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import type { IUserCreateFormProps } from "../interfaces/props/user.props.interface";
+import { useNavigate } from "react-router";
 
 const userInitialFormData = {
-  name: "",
-  username: "",
-  password: "",
-  contactNo: "",
-  emailId: "",
-  organizationId: 0,
-  emergencyContactName: "",
-  emergencyContactNo: "",
-  emergencyContactEmail: "",
-  emergencyContactRelation: "",
-  address: "",
-  city: "",
-  state: "",
-  country: "",
-  zipCode: "",
-  aadharNo: "",
-  panNo: "",
-  isResponsiblePerson: false,
+  name: "John Doe",
+  username: "john.doe",
+  password: "lorem-ipsum",
+  contactNo: "+91 9876543210",
+  emailId: "john.doe@example.com",
+  organizationId: 1,
+  emergencyContactName: "Jane Doe",
+  emergencyContactNo: "+91 9123456780",
+  emergencyContactEmail: "jane.doe@example.com",
+  emergencyContactRelation: "Sister",
+  address: "123 MG Road, Indiranagar",
+  city: "Bengaluru",
+  state: "Karnataka",
+  country: "India",
+  zipCode: "560038",
+  aadharNo: "1234 5678 9012",
+  panNo: "ABCDE1234F",
+  isResponsiblePerson: true,
   role: UserRolesEnum.STAFF,
 };
 
@@ -35,8 +36,8 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
   const [formData, setFormData] = useState<IUserCreateDto>(userInitialFormData);
   const [aadharFile, setAadharFile] = useState<File | null>(null);
   const [panFile, setPanFile] = useState<File | null>(null);
-
-  const { user: currentUser, accessToken } = useAuth();
+  const navigate = useNavigate();
+  const { user, accessToken } = useAuth();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -59,7 +60,7 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
       Object.entries({
         ...formData,
         isResponsiblePerson: isResponsiblePersonForOrg,
-        organizationId: currentUser?.organizationId ?? 1,
+        // organizationId: currentUser?.organizationId ?? organization?.id,
       }).forEach(([key, value]) => {
         data.append(key, value as string);
       });
@@ -83,6 +84,10 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
       setFormData(userInitialFormData);
       setAadharFile(null);
       setPanFile(null);
+      if (!user) {
+        alert("Please Login Using New User Account!");
+        navigate("/");
+      }
     } catch (error) {
       console.error("Failed to create user", error);
     }
