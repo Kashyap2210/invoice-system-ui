@@ -81,6 +81,7 @@ export default function Login() {
       if (data.organizationDetails) {
         const org = data.organizationDetails;
 
+        login(data);
         if (org.status === OrganizationStatusEnum.PENDING) {
           navigate("/organization-status", { state: { organization: org } });
           return;

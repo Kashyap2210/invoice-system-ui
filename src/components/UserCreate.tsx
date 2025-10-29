@@ -37,7 +37,7 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
   const [aadharFile, setAadharFile] = useState<File | null>(null);
   const [panFile, setPanFile] = useState<File | null>(null);
   const navigate = useNavigate();
-  const { user, accessToken } = useAuth();
+  const { user, accessToken, organization } = useAuth();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -55,12 +55,14 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
     try {
       const isResponsiblePersonForOrg =
         formData.role === UserRolesEnum.OWNER ? true : false;
-
+      console.log("organization?.id", organization?.id);
+      console.log("user", user);
       const data = new FormData();
+      // throw new Error("Error");
       Object.entries({
         ...formData,
         isResponsiblePerson: isResponsiblePersonForOrg,
-        // organizationId: currentUser?.organizationId ?? organization?.id,
+        organizationId: user?.organizationId ?? organization?.id,
       }).forEach(([key, value]) => {
         data.append(key, value as string);
       });
@@ -68,7 +70,6 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
       if (panFile) data.append("panFile", panFile);
 
       console.log("formData", formData);
-      console.log("data", data);
       const newUser: AxiosResponse<IUserEntity> = await axios.post(
         "http://localhost:3000/api/user",
         data,

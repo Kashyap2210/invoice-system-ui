@@ -22,13 +22,13 @@ const navLinksMap: Record<UserRolesEnum, { path: string; label: string }[]> = {
   [UserRolesEnum.TOAA]: [{ path: "/superadmin", label: "Organizations" }],
 
   [UserRolesEnum.OWNER]: [
-    { path: "/", label: "Dashboard" },
-    { path: "/users", label: "Users" },
-    { path: "/category", label: "Category" },
-    { path: "/inventory", label: "Inventory" },
-    { path: "/rates", label: "Rates" },
-    { path: "/clients", label: "Clients" },
-    { path: "/billings", label: "Billings" },
+    // { path: "/", label: "Dashboard" },
+    { path: "/owner/users", label: "Users" },
+    { path: "/owner/category", label: "Category" },
+    { path: "/owner/inventory", label: "Inventory" },
+    { path: "/owner/rates", label: "Rates" },
+    { path: "/owner/clients", label: "Clients" },
+    { path: "/owner/billings", label: "Billings" },
   ],
 
   [UserRolesEnum.STAFF]: [

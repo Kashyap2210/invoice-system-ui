@@ -9,13 +9,15 @@ import UserTable from "./UserTable";
 export default function UserPage() {
   const [user, setUser] = useState<IUserEntity[]>([]);
   const [showForm, setShowForm] = useState(false);
-  const { accessToken } = useAuth();
+  const { accessToken, user: currentUser } = useAuth();
 
   const getUser = async () => {
     try {
       const response: AxiosResponse<IUserEntity[]> = await axios.post(
         "http://localhost:3000/api/user/search",
-        {},
+        {
+          organizationId: [currentUser?.organizationId],
+        },
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );
       setUser(response.data);
