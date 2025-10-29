@@ -5,6 +5,7 @@ import type { AxiosResponse } from "axios";
 import type { ICategoryEntity } from "invoice-system-common";
 import axios from "axios";
 import { Box, Button, TextField } from "@mui/material";
+import { getWebBaseUrl } from "../helpers/constants";
 
 export default function CategoryCreateForm({
   setCategory,
@@ -24,7 +25,7 @@ export default function CategoryCreateForm({
     try {
       console.log("formData", formData);
       const newCategory: AxiosResponse<ICategoryEntity> = await axios.post(
-        "http://localhost:3000/api/category",
+        `${getWebBaseUrl()}/category`,
         { ...formData, categoryId: Number(formData.categoryId) },
         {
           headers: { Authorization: `Bearer ${accessToken}` },

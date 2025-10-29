@@ -19,6 +19,7 @@ import type {
 import { BillingActionEnum } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
+import { getWebBaseUrl } from "../../helpers/constants";
 import BillingDetails from "./BillingDetails";
 import CreateBillingForm from "./CreateBillingForm";
 
@@ -39,7 +40,7 @@ export default function BillingTable() {
   const fetchBillings = async () => {
     try {
       const response = await axios.post<IBillingSearchResponse>(
-        "http://localhost:3000/api/billing/search",
+        `${getWebBaseUrl()}/billing/search`,
         {},
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );
@@ -53,7 +54,7 @@ export default function BillingTable() {
   const getClients = async () => {
     try {
       const response: AxiosResponse<IClientEntity[]> = await axios.post(
-        "http://localhost:3000/api/client/search",
+        `${getWebBaseUrl()}/client/search`,
         {},
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );
@@ -94,7 +95,7 @@ export default function BillingTable() {
 
     try {
       await axios.patch(
-        `http://localhost:3000/api/billing/${selectedActionBilling.billingEntity.id}`,
+        `${getWebBaseUrl()}/billing/${selectedActionBilling.billingEntity.id}`,
         { action },
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );

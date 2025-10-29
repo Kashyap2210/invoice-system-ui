@@ -13,6 +13,7 @@ import axios from "axios";
 import { UserRolesEnum, type IInventoryEntity } from "invoice-system-common";
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import { getWebBaseUrl } from "../helpers/constants";
 import type { IInventoryTableProps } from "../interfaces/props/inventory.props.interface";
 import DialogeGenericComponent from "./common/DialougeContent";
 
@@ -43,7 +44,7 @@ export default function InventoryTable({
     if (!selectedInventory) return;
     try {
       await axios.patch(
-        `http://localhost:3000/api/inventory/${selectedInventory.id}`,
+        `${getWebBaseUrl()}/inventory/${selectedInventory.id}`,
         { ...selectedInventory },
         {
           headers: { Authorization: `Bearer ${accessToken}` },
@@ -59,7 +60,7 @@ export default function InventoryTable({
   const deleteInventory = async () => {
     if (!deleteId) return;
     try {
-      await axios.delete(`http://localhost:3000/api/inventory/${deleteId}`, {
+      await axios.delete(`${getWebBaseUrl()}/inventory/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       setInventory((prev: IInventoryEntity[]) =>

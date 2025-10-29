@@ -15,6 +15,7 @@ import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import type { ICategoryTableProps } from "../interfaces/props/category.props.interface";
 import DialogeGenericComponent from "./common/DialougeContent";
+import { getWebBaseUrl } from "../helpers/constants";
 
 export default function CategoryTable({
   category,
@@ -43,7 +44,7 @@ export default function CategoryTable({
     if (!selectedCategory) return;
     try {
       await axios.patch(
-        `http://localhost:3000/api/category/${selectedCategory.id}`,
+        `${getWebBaseUrl()}/category/${selectedCategory.id}`,
         { ...selectedCategory },
         {
           headers: { Authorization: `Bearer ${accessToken}` },
@@ -59,7 +60,7 @@ export default function CategoryTable({
   const deleteCategory = async () => {
     if (!deleteId) return;
     try {
-      await axios.delete(`http://localhost:3000/api/category/${deleteId}`, {
+      await axios.delete(`${getWebBaseUrl()}/category/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       setCategory((prev: ICategoryEntity[]) =>

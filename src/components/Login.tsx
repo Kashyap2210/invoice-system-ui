@@ -8,8 +8,9 @@ import {
   type ILoginResponse,
 } from "invoice-system-common";
 import { useState } from "react";
-import { useAuth } from "../context/AuthProvider";
 import { useNavigate } from "react-router";
+import { useAuth } from "../context/AuthProvider";
+import { getWebBaseUrl } from "../helpers/constants";
 
 export default function Login() {
   const [formData, setFormData] = useState<ILoginDto>({
@@ -52,7 +53,7 @@ export default function Login() {
 
     try {
       const response: AxiosResponse<ILoginResponse> = await axios.post(
-        "http://localhost:3000/api/auth",
+        `${getWebBaseUrl()}/auth`,
         formData
       );
 

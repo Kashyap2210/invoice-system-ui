@@ -20,6 +20,7 @@ import {
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
 import BillingLineItemRow from "./BillingLineItemRow";
+import { getWebBaseUrl } from "../../helpers/constants";
 
 interface Props {
   open: boolean;
@@ -113,7 +114,7 @@ export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
   const getClients = async () => {
     try {
       const response: AxiosResponse<IClientEntity[]> = await axios.post(
-        "http://localhost:3000/api/client/search",
+        `${getWebBaseUrl()}/client/search`,
         {},
         {
           headers: {
@@ -136,7 +137,7 @@ export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
   const getInventory = async () => {
     try {
       const response: AxiosResponse<IInventoryEntity[]> = await axios.post(
-        "http://localhost:3000/api/inventory/search",
+        `${getWebBaseUrl()}/inventory/search`,
         {},
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );
@@ -162,7 +163,7 @@ export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
     try {
       console.log("billing", billing);
       await axios.post(
-        "http://localhost:3000/api/billing",
+        `${getWebBaseUrl()}/billing`,
         {
           ...billing,
           organizationId: user?.organizationId,

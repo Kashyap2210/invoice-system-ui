@@ -3,6 +3,7 @@ import axios, { type AxiosResponse } from "axios";
 import type { IClientEntity } from "invoice-system-common";
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import { getWebBaseUrl } from "../helpers/constants";
 import type { ClientCreateFormProps } from "../interfaces/props/clients.props.interface";
 
 export default function CreateClientForm({
@@ -31,7 +32,7 @@ export default function CreateClientForm({
     e.preventDefault();
     try {
       const res: AxiosResponse<IClientEntity> = await axios.post(
-        "http://localhost:3000/api/client",
+        `${getWebBaseUrl()}/client`,
         {
           ...formData,
           referenceClientId: formData.referenceClientId

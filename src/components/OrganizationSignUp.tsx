@@ -12,11 +12,9 @@ import {
 import axios from "axios";
 import { TemplateNameEnum } from "invoice-system-common";
 import { useState } from "react";
-import { useAuth } from "../context/AuthProvider";
 import { useNavigate } from "react-router";
-
-const API_BASE =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api";
+import { useAuth } from "../context/AuthProvider";
+import { getWebBaseUrl } from "../helpers/constants";
 
 const OrganizationSignup = () => {
   const [formData, setFormData] = useState({
@@ -56,7 +54,7 @@ const OrganizationSignup = () => {
     setErrorMsg("");
 
     try {
-      await axios.post(`${API_BASE}/organization`, formData, {
+      await axios.post(`${getWebBaseUrl()}/organization`, formData, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       setSuccessMsg("Organization created successfully!");

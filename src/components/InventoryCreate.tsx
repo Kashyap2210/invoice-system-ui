@@ -3,6 +3,7 @@ import axios, { type AxiosResponse } from "axios";
 import type { IInventoryEntity } from "invoice-system-common";
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import { getWebBaseUrl } from "../helpers/constants";
 import type { IInventoryCreateFormProps } from "../interfaces/props/inventory.props.interface";
 
 export default function InventoryCreateForm({
@@ -23,7 +24,7 @@ export default function InventoryCreateForm({
     try {
       console.log("formData", formData);
       const newInventory: AxiosResponse<IInventoryEntity> = await axios.post(
-        "http://localhost:3000/api/inventory",
+        `${getWebBaseUrl()}/inventory`,
         { ...formData, categoryId: Number(formData.categoryId) },
         {
           headers: { Authorization: `Bearer ${accessToken}` },

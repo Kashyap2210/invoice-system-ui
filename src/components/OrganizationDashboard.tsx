@@ -20,9 +20,7 @@ import {
 } from "invoice-system-common";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
-
-const API_BASE =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api";
+import { getWebBaseUrl } from "../helpers/constants";
 
 const statusColorMap: Record<OrganizationStatusEnum, string> = {
   [OrganizationStatusEnum.PENDING]: "#fbc02d",
@@ -33,7 +31,6 @@ const statusColorMap: Record<OrganizationStatusEnum, string> = {
 };
 
 const OrganizationDashboard: React.FC = () => {
-  console.log(1);
   const [organizations, setOrganizations] = useState<
     IOrganizationSearchResponse[]
   >([]);
@@ -45,7 +42,7 @@ const OrganizationDashboard: React.FC = () => {
     setLoading(true);
     try {
       const res = await axios.post<IOrganizationSearchResponse[]>(
-        `${API_BASE}/organization/search`,
+        `${getWebBaseUrl()}/organization/search`,
         {},
         {
           headers: {
@@ -69,7 +66,7 @@ const OrganizationDashboard: React.FC = () => {
     setActionLoading(id);
     try {
       await axios.patch(
-        `${API_BASE}/organization/${id}`,
+        `${getWebBaseUrl()}/organization/${id}`,
         { action },
         {
           headers: {

@@ -13,6 +13,7 @@ import axios, { type AxiosResponse } from "axios";
 import { UserRolesEnum, type IUserEntity } from "invoice-system-common";
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import { getWebBaseUrl } from "../helpers/constants";
 import type { IUserTableProps } from "../interfaces/props/user.props.interface";
 import DialogeGenericComponent from "./common/DialougeContent";
 
@@ -59,7 +60,7 @@ export default function UserTable({ user, setUser, getUser }: IUserTableProps) {
       if (panFile) data.append("panFile", panFile);
 
       const response: AxiosResponse<IUserEntity> = await axios.patch(
-        `http://localhost:3000/api/user/${selectedUser.id}`,
+        `${getWebBaseUrl()}/user/${selectedUser.id}`,
         data,
         {
           headers: {
@@ -81,7 +82,7 @@ export default function UserTable({ user, setUser, getUser }: IUserTableProps) {
   const deleteUser = async () => {
     if (!deleteId) return;
     try {
-      await axios.delete(`http://localhost:3000/api/user/${deleteId}`, {
+      await axios.delete(`${getWebBaseUrl()}/user/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       setUser((prev: IUserEntity[]) => prev.filter((r) => r.id !== deleteId));
