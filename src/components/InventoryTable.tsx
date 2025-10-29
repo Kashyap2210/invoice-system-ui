@@ -9,9 +9,13 @@ import {
   IconButton,
   TextField,
 } from "@mui/material";
-import axios from "axios";
-import { UserRolesEnum, type IInventoryEntity } from "invoice-system-common";
-import { useState } from "react";
+import axios, { type AxiosResponse } from "axios";
+import {
+  UserRolesEnum,
+  type ICategoryEntity,
+  type IInventoryEntity,
+} from "invoice-system-common";
+import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { getWebBaseUrl } from "../helpers/constants";
 import type { IInventoryTableProps } from "../interfaces/props/inventory.props.interface";
@@ -26,6 +30,7 @@ export default function InventoryTable({
   const [selectedInventory, setSelectedInventory] =
     useState<IInventoryEntity | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [category, setCategory] = useState<ICategoryEntity[]>([]);
 
   const { user, accessToken } = useAuth();
 
@@ -39,6 +44,22 @@ export default function InventoryTable({
     const { name, value } = e.target;
     setSelectedInventory((prev) => prev && { ...prev, [name]: value });
   };
+
+  const getCategory = async () => {
+    try {
+      const response: AxiosResponse<ICategoryEntity[]> = await axios.post(
+        `${getWebBaseUrl()}/category/search`,
+        {},
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      setCategory(response.data);
+    } catch (error) {
+      console.error("Failed to fetch category", error);
+    }
+  };
+  useEffect(() => {
+    getCategory();
+  }, []);
 
   const handleEditSubmit = async () => {
     if (!selectedInventory) return;
@@ -72,6 +93,11 @@ export default function InventoryTable({
     }
   };
 
+  const getCategoryName = (categoryId: number) => {
+    const match = category.find((c) => c.id === categoryId);
+    return match ? match.name : "—";
+  };
+
   return (
     <div className="p-4 my-4">
       <Button onClick={getInventory} variant="contained" color="primary">
@@ -85,7 +111,7 @@ export default function InventoryTable({
             <th className="p-2 border-b">Action</th>
             <th className="p-2 border-b">ID</th>
             <th className="text-left p-2 border-b">Name</th>
-            <th className="text-left p-2 border-b">Category ID</th>
+            <th className="text-left p-2 border-b">Category</th>
             <th className="text-left p-2 border-b">Description</th>
             <th className="text-left p-2 border-b">Created By</th>
             <th className="text-left p-2 border-b">Created On</th>
@@ -119,7 +145,9 @@ export default function InventoryTable({
               </td>
               <td className="p-2 border-b">{inventory.id}</td>
               <td className="p-2 border-b">{inventory.name}</td>
-              <td className="p-2 border-b">{inventory.categoryId}</td>
+              <td className="p-2 border-b">
+                {getCategoryName(inventory.categoryId)}
+              </td>
               <td className="p-2 border-b">{inventory.description}</td>
               <td className="p-2 border-b">{inventory.createdBy}</td>
               <td className="p-2 border-b">

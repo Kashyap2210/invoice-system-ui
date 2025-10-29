@@ -10,9 +10,13 @@ import {
   MenuItem,
   TextField,
 } from "@mui/material";
-import axios from "axios";
-import { UserRolesEnum, type IRateEntity } from "invoice-system-common";
-import { useState } from "react";
+import axios, { type AxiosResponse } from "axios";
+import {
+  UserRolesEnum,
+  type IRateEntity,
+  type IInventoryEntity,
+} from "invoice-system-common";
+import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { getWebBaseUrl } from "../helpers/constants";
 import { formatDate } from "../helpers/date.code";
@@ -28,8 +32,33 @@ export default function RateTable({
   const [editOpen, setEditOpen] = useState(false);
   const [selectedRate, setSelectedRate] = useState<IRateEntity | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
 
   const { user, accessToken } = useAuth();
+
+  // ✅ Fetch all inventory for mapping names
+  const getInventory = async () => {
+    try {
+      const response: AxiosResponse<IInventoryEntity[]> = await axios.post(
+        `${getWebBaseUrl()}/inventory/search`,
+        {},
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      setInventory(response.data);
+    } catch (error) {
+      console.error("Failed to fetch inventory", error);
+    }
+  };
+
+  useEffect(() => {
+    getInventory();
+  }, []);
+
+  // 🔹 Helper to get inventory name
+  const getInventoryName = (inventoryId: number) => {
+    const item = inventory.find((inv) => inv.id === inventoryId);
+    return item ? item.name : "—";
+  };
 
   const handleEditClick = (rate: IRateEntity) => {
     setSelectedRate(rate);
@@ -44,7 +73,6 @@ export default function RateTable({
 
   const handleEditSubmit = async () => {
     if (!selectedRate) return;
-    console.log(typeof selectedRate.rate);
     try {
       await axios.patch(
         `${getWebBaseUrl()}/rate/${selectedRate.id}`,
@@ -76,17 +104,15 @@ export default function RateTable({
   return (
     <div className="p-4 my-4">
       <Button onClick={getRates} variant="contained" color="primary">
-        Get Rates
+        Refresh Rates
       </Button>
       <h2 className="text-xl font-semibold mb-4 mt-4">Rates Table</h2>
 
       <table className="min-w-full border border-gray-300 rounded-xl overflow-hidden">
         <thead className="bg-gray-100">
           <tr>
-            <th className="p-2 border-b">Action</th>
-            <th className="text-left p-2 border-b">ID</th>
-            <th className="text-left p-2 border-b">Inventory ID</th>
-            <th className="text-left p-2 border-b">Organization ID</th>
+            <th className="p-2 border-b text-center">Action</th>
+            <th className="text-left p-2 border-b">Inventory</th>
             <th className="text-left p-2 border-b">Rate</th>
             <th className="text-left p-2 border-b">Currency</th>
             <th className="text-left p-2 border-b">Start Date</th>
@@ -121,9 +147,11 @@ export default function RateTable({
                   )}
               </td>
 
-              <td className="p-2 border-b">{rate.id}</td>
-              <td className="p-2 border-b">{rate.inventoryId}</td>
-              <td className="p-2 border-b">{rate.organizationId}</td>
+              {/* ✅ Show Inventory Name Instead of ID */}
+              <td className="p-2 border-b">
+                {getInventoryName(rate.inventoryId)}
+              </td>
+
               <td className="p-2 border-b">{rate.rate}</td>
               <td className="p-2 border-b">{rate.currency}</td>
               <td className="p-2 border-b">{formatDate(rate.startDate)}</td>
@@ -136,7 +164,7 @@ export default function RateTable({
         </tbody>
       </table>
 
-      {/* Edit Dialog */}
+      {/* ✏️ Edit Dialog */}
       <Dialog
         open={editOpen}
         onClose={() => setEditOpen(false)}
@@ -144,9 +172,7 @@ export default function RateTable({
         fullWidth
         slotProps={{
           paper: {
-            sx: {
-              minHeight: "70vh", // increases dialog height
-            },
+            sx: { minHeight: "70vh" },
           },
         }}
       >
@@ -154,6 +180,21 @@ export default function RateTable({
         <DialogeGenericComponent>
           {selectedRate && (
             <>
+              <TextField
+                select
+                label="Inventory"
+                name="inventoryId"
+                value={selectedRate.inventoryId}
+                onChange={handleEditChange}
+                fullWidth
+              >
+                {inventory.map((inv) => (
+                  <MenuItem key={inv.id} value={inv.id}>
+                    {inv.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+
               <TextField
                 select
                 label="Currency"
@@ -168,20 +209,7 @@ export default function RateTable({
                   </MenuItem>
                 ))}
               </TextField>
-              <TextField
-                label="Inventory ID"
-                name="inventoryId"
-                value={selectedRate.inventoryId}
-                onChange={handleEditChange}
-                fullWidth
-              />
-              <TextField
-                label="Organization ID"
-                name="organizationId"
-                value={selectedRate.organizationId}
-                onChange={handleEditChange}
-                fullWidth
-              />
+
               <TextField
                 label="Rate"
                 name="rate"
@@ -218,7 +246,7 @@ export default function RateTable({
         </DialogActions>
       </Dialog>
 
-      {/* Delete confirmation dialog */}
+      {/* ❌ Delete Confirmation */}
       <Dialog open={!!deleteId} onClose={() => setDeleteId(null)}>
         <DialogTitle>Delete Rate</DialogTitle>
         <DialogContent>
