@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import UserCreateForm from "./UserCreate";
 import UserTable from "./UserTable";
+import { getWebBaseUrl } from "../helpers/constants";
 
 export default function UserPage() {
   const [user, setUser] = useState<IUserEntity[]>([]);
@@ -14,7 +15,7 @@ export default function UserPage() {
   const getUser = async () => {
     try {
       const response: AxiosResponse<IUserEntity[]> = await axios.post(
-        "http://localhost:3000/api/user/search",
+        `${getWebBaseUrl()}/user/search`,
         {
           organizationId: [currentUser?.organizationId],
         },

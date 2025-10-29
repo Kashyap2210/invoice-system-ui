@@ -14,6 +14,7 @@ import axios from "axios";
 import { UserRolesEnum, type IRateEntity } from "invoice-system-common";
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import { getWebBaseUrl } from "../helpers/constants";
 import { formatDate } from "../helpers/date.code";
 import type { IRateTableProps } from "../interfaces/props/rates.props.interface";
 import DialogeGenericComponent from "./common/DialougeContent";
@@ -46,7 +47,7 @@ export default function RateTable({
     console.log(typeof selectedRate.rate);
     try {
       await axios.patch(
-        `http://localhost:3000/api/rate/${selectedRate.id}`,
+        `${getWebBaseUrl()}/rate/${selectedRate.id}`,
         { ...selectedRate },
         {
           headers: { Authorization: `Bearer ${accessToken}` },
@@ -62,7 +63,7 @@ export default function RateTable({
   const deleteRate = async () => {
     if (!deleteId) return;
     try {
-      await axios.delete(`http://localhost:3000/api/rate/${deleteId}`, {
+      await axios.delete(`${getWebBaseUrl()}/rate/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       setRates((prev) => prev.filter((r) => r.id !== deleteId));

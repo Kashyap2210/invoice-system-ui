@@ -10,6 +10,7 @@ import type {
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
+import { getWebBaseUrl } from "../../helpers/constants";
 
 interface Props {
   item: IBillingLineItemCreateDto | IBillingLineItemUpdateDto; // ✅ accept both
@@ -31,7 +32,7 @@ export default function BillingLineItemRow({
   const getRates = async () => {
     try {
       const response: AxiosResponse<IRateEntity[]> = await axios.post(
-        "http://localhost:3000/api/rate/search",
+        `${getWebBaseUrl()}/rate/search`,
         {},
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );

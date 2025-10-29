@@ -21,6 +21,7 @@ import {
 } from "invoice-system-common";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
+import { getWebBaseUrl } from "../../helpers/constants";
 import BillingLineItemRow from "./BillingLineItemRow";
 
 interface Props {
@@ -67,7 +68,7 @@ export default function UpdateBillingForm({
   const getClients = async () => {
     try {
       const res: AxiosResponse<IClientEntity[]> = await axios.post(
-        "http://localhost:3000/api/client/search",
+        `${getWebBaseUrl()}/client/search`,
         {},
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );
@@ -80,7 +81,7 @@ export default function UpdateBillingForm({
   const getInventory = async () => {
     try {
       const res: AxiosResponse<IInventoryEntity[]> = await axios.post(
-        "http://localhost:3000/api/inventory/search",
+        `${getWebBaseUrl()}/inventory/search`,
         {},
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );
@@ -163,7 +164,7 @@ export default function UpdateBillingForm({
   const handleSubmit = async () => {
     try {
       await axios.patch(
-        `http://localhost:3000/api/billing/${billingData.billingEntity.id}`,
+        `${getWebBaseUrl()}/billing/${billingData.billingEntity.id}`,
         {
           ...billing,
           action: BillingActionEnum.EDIT,

@@ -3,6 +3,7 @@ import axios, { type AxiosResponse } from "axios";
 import type { IInventoryEntity } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import { getWebBaseUrl } from "../helpers/constants";
 import InventoryCreateForm from "./InventoryCreate";
 import InventoryTable from "./InventoryTable";
 
@@ -14,7 +15,7 @@ export default function InventoryPage() {
   const getInventory = async () => {
     try {
       const response: AxiosResponse<IInventoryEntity[]> = await axios.post(
-        "http://localhost:3000/api/inventory/search",
+        `${getWebBaseUrl()}/inventory/search`,
         {},
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );

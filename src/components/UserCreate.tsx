@@ -9,6 +9,7 @@ import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import type { IUserCreateFormProps } from "../interfaces/props/user.props.interface";
 import { useNavigate } from "react-router";
+import { getWebBaseUrl } from "../helpers/constants";
 
 const userInitialFormData = {
   name: "John Doe",
@@ -71,7 +72,7 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
 
       console.log("formData", formData);
       const newUser: AxiosResponse<IUserEntity> = await axios.post(
-        "http://localhost:3000/api/user",
+        `${getWebBaseUrl()}/user`,
         data,
         {
           headers: {

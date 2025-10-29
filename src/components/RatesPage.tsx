@@ -4,6 +4,7 @@ import axios from "axios";
 import { CurrencyEnum, type IRateEntity } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import { getWebBaseUrl } from "../helpers/constants";
 import { enumToOptions } from "../helpers/enum.label";
 import RateCreateForm from "./RateCreateForm";
 import RateTable from "./RateTable";
@@ -16,7 +17,7 @@ export default function RatesPage() {
   const getRates = async () => {
     try {
       const response: AxiosResponse<IRateEntity[]> = await axios.post(
-        "http://localhost:3000/api/rate/search",
+        `${getWebBaseUrl()}/rate/search`,
         {},
         {
           headers: {

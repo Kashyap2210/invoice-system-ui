@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import CategoryCreateForm from "./CategoryCreate";
 import CategoryTable from "./CategoryTable";
+import { getWebBaseUrl } from "../helpers/constants";
 
 export default function CategoryPage() {
   const [category, setCategory] = useState<ICategoryEntity[]>([]);
@@ -14,7 +15,7 @@ export default function CategoryPage() {
   const getCategory = async () => {
     try {
       const response: AxiosResponse<ICategoryEntity[]> = await axios.post(
-        "http://localhost:3000/api/category/search",
+        `${getWebBaseUrl()}/category/search`,
         {},
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );

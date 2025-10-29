@@ -4,6 +4,7 @@ import { type IRateEntity, CurrencyEnum } from "invoice-system-common";
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import type { IRateCreateFormProps } from "../interfaces/props/rates.props.interface";
+import { getWebBaseUrl } from "../helpers/constants";
 
 export default function RateCreateForm({ setRates }: IRateCreateFormProps) {
   const [formData, setFormData] = useState({
@@ -25,7 +26,7 @@ export default function RateCreateForm({ setRates }: IRateCreateFormProps) {
     e.preventDefault();
     try {
       const res: AxiosResponse<IRateEntity> = await axios.post(
-        "http://localhost:3000/api/rate",
+        `${getWebBaseUrl()}/rate`,
         {
           currency: formData.currency,
           inventoryId: Number(formData.inventoryId),

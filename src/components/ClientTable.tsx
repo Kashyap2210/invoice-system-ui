@@ -15,6 +15,7 @@ import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import type { ClientTableProps } from "../interfaces/props/clients.props.interface";
 import DialogeGenericComponent from "./common/DialougeContent";
+import { getWebBaseUrl } from "../helpers/constants";
 
 export default function ClientTable({
   clients,
@@ -44,7 +45,7 @@ export default function ClientTable({
     if (!selectedClient) return;
     try {
       await axios.patch(
-        `http://localhost:3000/api/client/${selectedClient.id}`,
+        `${getWebBaseUrl()}/client/${selectedClient.id}`,
         selectedClient,
         {
           headers: { Authorization: `Bearer ${accessToken}` },
@@ -60,7 +61,7 @@ export default function ClientTable({
   const deleteClient = async () => {
     if (!deleteId) return;
     try {
-      await axios.delete(`http://localhost:3000/api/client/${deleteId}`, {
+      await axios.delete(`${getWebBaseUrl()}/client/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       setClients((prev) => prev.filter((c) => c.id !== deleteId));
