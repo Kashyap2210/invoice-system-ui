@@ -1,16 +1,40 @@
-import { Navigate, Outlet } from "react-router";
+// context/RequireAuth.tsx
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "./AuthProvider";
+import { AuthType } from "./auth-type";
+import { UserRolesEnum } from "invoice-system-common";
 
-const RequireAuth = () => {
-  const { user, accessToken } = useAuth();
+export default function RequireAuth() {
+  const { user, authType } = useAuth();
+  const location = useLocation();
 
-  // If user or token not found → redirect to login
-  if (!user || !accessToken) {
-    return <Navigate to="/login" replace />;
+  // 1️⃣ Not logged in at all
+  if (!user && authType !== AuthType.ORGANIZATION) {
+    return <Navigate to="/" replace />;
   }
 
-  // Otherwise render child routes
-  return <Outlet />;
-};
+  // 2️⃣ Logged in, decide if redirect needed
+  if (
+    user?.role === UserRolesEnum.TOAA &&
+    location.pathname !== "/superadmin"
+  ) {
+    return <Navigate to="/superadmin" replace />;
+  }
 
-export default RequireAuth;
+  if (
+    user?.role === UserRolesEnum.OWNER &&
+    location.pathname.startsWith("/staff")
+  ) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (
+    user?.role === UserRolesEnum.STAFF &&
+    !location.pathname.startsWith("/staff")
+  ) {
+    return <Navigate to="/staff" replace />;
+  }
+
+  // 3️⃣ ✅ Allow nested routes to render
+  return <Outlet />;
+}

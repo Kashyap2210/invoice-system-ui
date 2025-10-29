@@ -1,38 +1,83 @@
-import type { ILoginResponse, IUserEntity } from "invoice-system-common";
+import type {
+  ILoginResponse,
+  IUserEntity,
+  IOrganizationEntity,
+} from "invoice-system-common";
 import React, { useContext, useState, type ReactNode } from "react";
 import { AuthContext } from "./AuthContext";
+import { AuthType } from "./auth-type";
 
 const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const storedInfo = localStorage.getItem("user")
+  // ✅ Load stored user and organization info
+  const storedUser = localStorage.getItem("user")
     ? JSON.parse(localStorage.getItem("user") || "{}")
     : null;
+  const storedOrganization = localStorage.getItem("organization")
+    ? JSON.parse(localStorage.getItem("organization") || "{}")
+    : null;
 
-  const [user, setUser] = useState<IUserEntity | null>(storedInfo);
-  const [token, setToken] = useState<string | null>(storedInfo?.token || null);
+  const storedAccessToken = localStorage.getItem("accessToken");
 
+  // ✅ State
+  const [user, setUser] = useState<IUserEntity | null>(storedUser);
+  const [organization, setOrganization] = useState<IOrganizationEntity | null>(
+    storedOrganization
+  );
+  const [accessToken, setAccessToken] = useState<string | null>(
+    storedAccessToken
+  );
+
+  // ✅ Determine current auth type
+  const authType: AuthType = user
+    ? AuthType.USER
+    : organization
+    ? AuthType.ORGANIZATION
+    : AuthType.NONE;
+
+  // ✅ login handler
   const login = (data: ILoginResponse) => {
-    setUser(data.currentUser);
-    setToken(data.accessToken);
-    localStorage.setItem("user", JSON.stringify(data.currentUser));
-    localStorage.setItem("accessToken", data.accessToken);
+    if (data.currentUser) {
+      setUser(data.currentUser);
+      localStorage.setItem("user", JSON.stringify(data.currentUser));
+    }
+    if (data.organizationDetails) {
+      console.log("data.organizationDetails", data.organizationDetails);
+      setOrganization(data.organizationDetails);
+      localStorage.setItem(
+        "organization",
+        JSON.stringify(data.organizationDetails)
+      );
+    }
+    if (data.accessToken) {
+      setAccessToken(data.accessToken);
+      localStorage.setItem("accessToken", data.accessToken);
+    }
   };
 
+  // ✅ logout handler
   const logOut = () => {
     setUser(null);
-    setToken(null);
+    setOrganization(null);
+    setAccessToken(null);
     localStorage.removeItem("user");
+    localStorage.removeItem("organization");
     localStorage.removeItem("accessToken");
   };
 
+  // ✅ Final value
   const valueReturn = {
+    authType,
     user,
-    accessToken: token,
+    organization,
+    accessToken,
     login,
     logOut,
   };
 
-  console.log("this is the user from auth provider", valueReturn.user);
-  console.log("this is the JWT from auth provider", valueReturn.accessToken);
+  console.log("🔹 AuthProvider user:", valueReturn.user);
+  console.log("🔹 AuthProvider organization:", valueReturn.organization);
+  console.log("🔹 AuthProvider token:", valueReturn.accessToken);
+  console.log("🔹 AuthProvider authType:", valueReturn.authType);
 
   return (
     <AuthContext.Provider value={valueReturn}>{children}</AuthContext.Provider>

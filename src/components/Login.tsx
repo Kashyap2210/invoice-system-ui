@@ -1,7 +1,12 @@
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import { Button, Input } from "@mui/material";
 import axios, { type AxiosResponse } from "axios";
-import type { ILoginDto, ILoginResponse } from "invoice-system-common";
+import {
+  OrganizationStatusEnum,
+  UserRolesEnum,
+  type ILoginDto,
+  type ILoginResponse,
+} from "invoice-system-common";
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { useNavigate } from "react-router";
@@ -34,32 +39,74 @@ export default function Login() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log(1);
 
     const isUsernameEmpty = formData.username.trim().length === 0;
     const isPasswordEmpty = formData.password.trim().length === 0;
-    console.log(2);
 
     setErrors({
       username: isUsernameEmpty,
       password: isPasswordEmpty,
     });
 
-    console.log(3);
     if (isUsernameEmpty || isPasswordEmpty) return;
 
     try {
-      console.log(4);
       const response: AxiosResponse<ILoginResponse> = await axios.post(
         "http://localhost:3000/api/auth",
         formData
       );
-      console.log(5);
-      login(response.data);
-      navigate("/clients");
-      console.log("response.data.login", response.data);
-      setResponseMessage("Login successful!");
-      console.log(6);
+
+      const data = response.data;
+      console.log("🔐 Login Response:", data);
+
+      // Standard user login
+      if (data.currentUser) {
+        login(data);
+
+        const userRole = data.currentUser.role;
+        if (userRole === UserRolesEnum.TOAA) {
+          navigate("/superadmin");
+        } else if (userRole === UserRolesEnum.OWNER) {
+          navigate("/owner");
+        } else if (userRole === UserRolesEnum.STAFF) {
+          navigate("/staff");
+        } else {
+          navigate("/");
+        }
+
+        setResponseMessage("Login successful!");
+        return;
+      }
+
+      if (data.organizationDetails) {
+        const org = data.organizationDetails;
+
+        login(data);
+        if (org.status === OrganizationStatusEnum.PENDING) {
+          navigate("/organization-status", { state: { organization: org } });
+          return;
+        }
+
+        if (org.status === OrganizationStatusEnum.REJECTED) {
+          window.alert(
+            "Your organization has been rejected. Please contact support."
+          );
+          return;
+        }
+
+        // 🟢 Approved
+        if (org.status === OrganizationStatusEnum.APPROVED) {
+          // You can check this via the backend or send the count of users in the org
+          if (org.users && org.users.length === 0) {
+            navigate("/create-owner", { state: { organization: org } });
+          } else {
+            window.alert(
+              "Organization approved. Please log in with your created user credentials."
+            );
+            navigate("/login");
+          }
+        }
+      }
     } catch (error) {
       setResponseMessage("");
       if (axios.isAxiosError(error) && error?.response) {
