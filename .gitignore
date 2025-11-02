@@ -25,5 +25,6 @@ dist-ssr
 
 # env files
 .env
+.env.production
 
 src/helpers/constants.ts
