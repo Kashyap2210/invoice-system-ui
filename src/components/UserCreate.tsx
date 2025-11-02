@@ -60,6 +60,8 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
       // console.log("user", user);
       const data = new FormData();
       // throw new Error("Error");
+      // console.log("user?.organizationId", user?.organizationId);
+      // console.log("organization?.id", organization?.id);
       Object.entries({
         ...formData,
         isResponsiblePerson: isResponsiblePersonForOrg,
