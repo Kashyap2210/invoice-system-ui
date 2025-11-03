@@ -22,7 +22,7 @@ export default function InventoryCreateForm({
 
   const handleSubmit = async () => {
     try {
-      console.log("formData", formData);
+      // console.log("formData", formData);
       const newInventory: AxiosResponse<IInventoryEntity> = await axios.post(
         `${getWebBaseUrl()}/inventory`,
         { ...formData, categoryId: Number(formData.categoryId) },

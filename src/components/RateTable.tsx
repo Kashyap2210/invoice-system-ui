@@ -247,7 +247,7 @@ export default function RateTable({
       </Dialog>
 
       {/* ❌ Delete Confirmation */}
-      <Dialog open={!!deleteId} onClose={() => setDeleteId(null)}>
+        <Dialog open={!!deleteId} onClose={() => setDeleteId(null)}>
         <DialogTitle>Delete Rate</DialogTitle>
         <DialogContent>
           Are you sure you want to delete this rate?

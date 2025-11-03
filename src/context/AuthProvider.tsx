@@ -41,7 +41,7 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       localStorage.setItem("user", JSON.stringify(data.currentUser));
     }
     if (data.organizationDetails) {
-      console.log("data.organizationDetails", data.organizationDetails);
+      // console.log("data.organizationDetails", data.organizationDetails);
       setOrganization(data.organizationDetails);
       localStorage.setItem(
         "organization",
@@ -74,10 +74,10 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     logOut,
   };
 
-  console.log("🔹 AuthProvider user:", valueReturn.user);
-  console.log("🔹 AuthProvider organization:", valueReturn.organization);
-  console.log("🔹 AuthProvider token:", valueReturn.accessToken);
-  console.log("🔹 AuthProvider authType:", valueReturn.authType);
+  // console.log("🔹 AuthProvider user:", valueReturn.user);
+  // console.log("🔹 AuthProvider organization:", valueReturn.organization);
+  // console.log("🔹 AuthProvider token:", valueReturn.accessToken);
+  // console.log("🔹 AuthProvider authType:", valueReturn.authType);
 
   return (
     <AuthContext.Provider value={valueReturn}>{children}</AuthContext.Provider>

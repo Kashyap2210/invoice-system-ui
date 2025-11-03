@@ -56,10 +56,12 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
     try {
       const isResponsiblePersonForOrg =
         formData.role === UserRolesEnum.OWNER ? true : false;
-      console.log("organization?.id", organization?.id);
-      console.log("user", user);
+      // console.log("organization?.id", organization?.id);
+      // console.log("user", user);
       const data = new FormData();
       // throw new Error("Error");
+      // console.log("user?.organizationId", user?.organizationId);
+      // console.log("organization?.id", organization?.id);
       Object.entries({
         ...formData,
         isResponsiblePerson: isResponsiblePersonForOrg,
@@ -70,7 +72,7 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
       if (aadharFile) data.append("aadharFile", aadharFile);
       if (panFile) data.append("panFile", panFile);
 
-      console.log("formData", formData);
+      // console.log("formData", formData);
       const newUser: AxiosResponse<IUserEntity> = await axios.post(
         `${getWebBaseUrl()}/user`,
         data,

@@ -161,7 +161,7 @@ export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
 
   const handleSubmit = async () => {
     try {
-      console.log("billing", billing);
+      // console.log("billing", billing);
       await axios.post(
         `${getWebBaseUrl()}/billing`,
         {

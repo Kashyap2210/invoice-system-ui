@@ -23,7 +23,7 @@ export default function CategoryCreateForm({
 
   const handleSubmit = async () => {
     try {
-      console.log("formData", formData);
+      // console.log("formData", formData);
       const newCategory: AxiosResponse<ICategoryEntity> = await axios.post(
         `${getWebBaseUrl()}/category`,
         { ...formData, categoryId: Number(formData.categoryId) },

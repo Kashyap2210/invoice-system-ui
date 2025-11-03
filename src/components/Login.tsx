@@ -58,7 +58,7 @@ export default function Login() {
       );
 
       const data = response.data;
-      console.log("🔐 Login Response:", data);
+      // console.log("🔐 Login Response:", data);
 
       // Standard user login
       if (data.currentUser) {
