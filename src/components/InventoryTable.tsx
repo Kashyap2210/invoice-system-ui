@@ -7,6 +7,7 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
+  MenuItem,
   TextField,
 } from "@mui/material";
 import axios, { type AxiosResponse } from "axios";
@@ -184,12 +185,27 @@ export default function InventoryTable({
                 fullWidth
               />
               <TextField
-                label="Category ID"
+                select
+                label="Category"
                 name="categoryId"
-                value={selectedInventory.categoryId}
-                onChange={handleEditChange}
+                value={selectedInventory.categoryId || ""}
+                onChange={(e) =>
+                  setSelectedInventory((prev) =>
+                    prev
+                      ? { ...prev, categoryId: Number(e.target.value) }
+                      : prev
+                  )
+                }
                 fullWidth
-              />
+                margin="normal"
+              >
+                {category.map((cat) => (
+                  <MenuItem key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+
               <TextField
                 label="Description"
                 name="description"

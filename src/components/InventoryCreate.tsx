@@ -1,4 +1,4 @@
-import { Box, Button, TextField } from "@mui/material";
+import { Box, Button, MenuItem, TextField } from "@mui/material";
 import axios, { type AxiosResponse } from "axios";
 import type { IInventoryEntity } from "invoice-system-common";
 import { useState } from "react";
@@ -8,6 +8,7 @@ import type { IInventoryCreateFormProps } from "../interfaces/props/inventory.pr
 
 export default function InventoryCreateForm({
   setInventory,
+  category,
 }: IInventoryCreateFormProps) {
   const [formData, setFormData] = useState({
     name: "",
@@ -57,13 +58,21 @@ export default function InventoryCreateForm({
         onChange={handleChange}
       />
       <TextField
-        label="Category ID"
+        select
+        label="Category"
         name="categoryId"
-        type="number"
-        value={formData.categoryId}
+        value={formData.categoryId || ""}
         onChange={handleChange}
-        required
-      />
+        fullWidth
+        margin="normal"
+      >
+        {category.map((cat) => (
+          <MenuItem key={cat.id} value={cat.id}>
+            {cat.name}
+          </MenuItem>
+        ))}
+      </TextField>
+
       <Button variant="contained" color="primary" onClick={handleSubmit}>
         Create
       </Button>

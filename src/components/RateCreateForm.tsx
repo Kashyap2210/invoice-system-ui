@@ -6,7 +6,10 @@ import { useAuth } from "../context/AuthProvider";
 import type { IRateCreateFormProps } from "../interfaces/props/rates.props.interface";
 import { getWebBaseUrl } from "../helpers/constants";
 
-export default function RateCreateForm({ setRates }: IRateCreateFormProps) {
+export default function RateCreateForm({
+  setRates,
+  inventory,
+}: IRateCreateFormProps) {
   const [formData, setFormData] = useState({
     currency: "" as keyof typeof CurrencyEnum | "",
     inventoryId: "",
@@ -88,13 +91,23 @@ export default function RateCreateForm({ setRates }: IRateCreateFormProps) {
         </TextField>
 
         <TextField
-          label="Inventory ID"
+          select
+          label="Select Inventory"
           name="inventoryId"
-          type="number"
           value={formData.inventoryId}
           onChange={handleChange}
           required
-        />
+        >
+          {inventory.length > 0 ? (
+            inventory.map((inv) => (
+              <MenuItem key={inv.id} value={inv.id}>
+                {inv.name}
+              </MenuItem>
+            ))
+          ) : (
+            <MenuItem disabled>No inventory available</MenuItem>
+          )}
+        </TextField>
 
         <TextField
           label="Rate"
