@@ -1,7 +1,11 @@
 import { Box, Button } from "@mui/material";
 import type { AxiosResponse } from "axios";
 import axios from "axios";
-import { CurrencyEnum, type IRateEntity } from "invoice-system-common";
+import {
+  CurrencyEnum,
+  type IInventoryEntity,
+  type IRateEntity,
+} from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { getWebBaseUrl } from "../helpers/constants";
@@ -11,6 +15,7 @@ import RateTable from "./RateTable";
 
 export default function RatesPage() {
   const [rates, setRates] = useState<IRateEntity[]>([]);
+  const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
   const [showForm, setShowForm] = useState(false);
   const { accessToken } = useAuth();
 
@@ -31,8 +36,22 @@ export default function RatesPage() {
     }
   };
 
+  const getInventory = async () => {
+    try {
+      const response: AxiosResponse<IInventoryEntity[]> = await axios.post(
+        `${getWebBaseUrl()}/inventory/search`,
+        {},
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      setInventory(response.data);
+    } catch (error) {
+      console.error("Failed to fetch inventory", error);
+    }
+  };
+
   useEffect(() => {
     getRates();
+    getInventory();
   }, []);
 
   // Generate dropdown options once for both forms
@@ -51,7 +70,11 @@ export default function RatesPage() {
       </Box>
 
       {showForm && (
-        <RateCreateForm setRates={setRates} currencyOptions={currencyOptions} />
+        <RateCreateForm
+          setRates={setRates}
+          currencyOptions={currencyOptions}
+          inventory={inventory}
+        />
       )}
 
       <RateTable
