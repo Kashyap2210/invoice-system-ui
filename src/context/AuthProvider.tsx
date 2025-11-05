@@ -3,7 +3,7 @@ import type {
   IUserEntity,
   IOrganizationEntity,
 } from "invoice-system-common";
-import React, { useContext, useState, type ReactNode } from "react";
+import React, { useContext, useEffect, useState, type ReactNode } from "react";
 import { AuthContext } from "./AuthContext";
 import { AuthType } from "./auth-type";
 
@@ -26,6 +26,19 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [accessToken, setAccessToken] = useState<string | null>(
     storedAccessToken
   );
+  const [initialized, setInitialized] = useState(false);
+  // ✅ Load stored auth only once on mount
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    const storedOrg = localStorage.getItem("organization");
+    const storedToken = localStorage.getItem("accessToken");
+
+    if (storedUser) setUser(JSON.parse(storedUser));
+    if (storedOrg) setOrganization(JSON.parse(storedOrg));
+    if (storedToken) setAccessToken(storedToken);
+
+    setInitialized(true);
+  }, []);
 
   // ✅ Determine current auth type
   const authType: AuthType = user
@@ -72,6 +85,7 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     accessToken,
     login,
     logOut,
+    initialized,
   };
 
   // console.log("🔹 AuthProvider user:", valueReturn.user);
