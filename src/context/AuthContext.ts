@@ -13,6 +13,7 @@ export interface IAuthContextProps {
   accessToken: string | null;
   login: (data: ILoginResponse) => void;
   logOut: () => void;
+  initialized: boolean;
 }
 
 export const AuthContext = createContext<IAuthContextProps>({
@@ -26,4 +27,5 @@ export const AuthContext = createContext<IAuthContextProps>({
   logOut: () => {
     throw new Error("logOut function not implemented");
   },
+  initialized: false,
 });

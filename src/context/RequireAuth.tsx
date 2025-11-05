@@ -5,8 +5,13 @@ import { AuthType } from "./auth-type";
 import { UserRolesEnum } from "invoice-system-common";
 
 export default function RequireAuth() {
-  const { user, authType } = useAuth();
+  const { initialized, authType, user } = useAuth();
+  console.log("initialized", initialized);
   const location = useLocation();
+
+  if (!initialized) {
+    return;
+  }
 
   // 1️⃣ Not logged in at all
   if (!user && authType !== AuthType.ORGANIZATION) {
@@ -15,6 +20,7 @@ export default function RequireAuth() {
 
   // 2️⃣ Logged in, decide if redirect needed
   if (
+    initialized &&
     user?.role === UserRolesEnum.TOAA &&
     location.pathname !== "/superadmin"
   ) {
@@ -22,6 +28,7 @@ export default function RequireAuth() {
   }
 
   if (
+    initialized &&
     user?.role === UserRolesEnum.OWNER &&
     location.pathname.startsWith("/staff")
   ) {
