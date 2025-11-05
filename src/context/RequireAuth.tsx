@@ -10,7 +10,7 @@ export default function RequireAuth() {
   const location = useLocation();
 
   if (!initialized) {
-    return;
+    return <div>Loading...</div>;
   }
 
   // 1️⃣ Not logged in at all
