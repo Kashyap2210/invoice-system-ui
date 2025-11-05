@@ -18,21 +18,21 @@ import { getWebBaseUrl } from "../helpers/constants";
 
 const OrganizationSignup = () => {
   const [formData, setFormData] = useState({
-    name: "Royal Steel Furniture",
-    responsiblePersonName: "John Doe",
-    primaryContactNo: "+91 9876543210",
-    secondaryContactNo: "+91 9123456780",
-    email: "info@royalsteelfurniture.com",
-    address: "123 Industrial Estate, Phase 2",
-    city: "Mumbai",
-    zipcode: "400001",
-    state: "Maharashtra",
-    country: "India",
-    accountNumber: "123456789012",
-    ifscCode: "HDFC0001234",
-    gstNumber: "27ABCDE1234F1Z5",
-    templateName: TemplateNameEnum.ROYAL_STEEL_FURNITURE,
-    tempPassword: "lorem-ipsum",
+    name: "",
+    responsiblePersonName: "",
+    primaryContactNo: "",
+    secondaryContactNo: "",
+    email: "",
+    address: "",
+    city: "",
+    zipcode: "",
+    state: "",
+    country: "",
+    accountNumber: "",
+    ifscCode: "",
+    gstNumber: "",
+    templateName: TemplateNameEnum.ROYAL_STEEL_FURNITURE, // keep a default or set to "" if optional
+    tempPassword: "",
   });
 
   const { accessToken } = useAuth();
