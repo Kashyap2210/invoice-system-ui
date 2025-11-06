@@ -5,5 +5,8 @@ import tailwindcss from "@tailwindcss/vite";
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  base: "https://mecd-tech-invoice-system-lziu.onrender.com",
+  base: "/",
+  build: {
+    outDir: "dist", // optional but good for clarity
+  },
 });
