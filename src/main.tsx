@@ -12,7 +12,7 @@ createRoot(document.getElementById("root")!).render(
       <HashRouter>
         <AppRouter />
       </HashRouter>
-      <ToastContainer position="top-right" autoClose={1500} />
+      <ToastContainer position="bottom-right" autoClose={1500} />
     </AuthProvider>
   </StrictMode>
 );

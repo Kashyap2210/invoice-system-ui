@@ -3,6 +3,7 @@ import { Button, Input } from "@mui/material";
 import axios, { type AxiosResponse } from "axios";
 import {
   OrganizationStatusEnum,
+  ToasterMessage,
   UserRolesEnum,
   type ILoginDto,
   type ILoginResponse,
@@ -60,7 +61,7 @@ export default function Login() {
 
       const data = response.data;
       if (response.data) {
-        toast.success("Login Successful");
+        toast.success(ToasterMessage.LOGIN_SUCCESSFUL);
       }
       // console.log("🔐 Login Response:", data);
 
