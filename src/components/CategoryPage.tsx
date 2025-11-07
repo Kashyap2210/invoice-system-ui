@@ -1,11 +1,11 @@
 import { Box, Button } from "@mui/material";
-import axios, { type AxiosResponse } from "axios";
-import type { ICategoryEntity } from "invoice-system-common";
+import { type AxiosResponse } from "axios";
+import { EntityList, type ICategoryEntity } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import { BaseService } from "../service/base.service";
 import CategoryCreateForm from "./CategoryCreate";
 import CategoryTable from "./CategoryTable";
-import { getWebBaseUrl } from "../helpers/constants";
 
 export default function CategoryPage() {
   const [category, setCategory] = useState<ICategoryEntity[]>([]);
@@ -14,11 +14,11 @@ export default function CategoryPage() {
 
   const getCategory = async () => {
     try {
-      const response: AxiosResponse<ICategoryEntity[]> = await axios.post(
-        `${getWebBaseUrl()}/category/search`,
-        {},
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
+      const response: AxiosResponse<ICategoryEntity[]> =
+        await new BaseService<ICategoryEntity>().baseSearch(
+          accessToken,
+          EntityList.CATEGORY
+        );
       setCategory(response.data);
     } catch (error) {
       console.error("Failed to fetch category", error);
