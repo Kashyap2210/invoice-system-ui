@@ -9,6 +9,7 @@ import {
 } from "invoice-system-common";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 import { getWebBaseUrl } from "../helpers/constants";
 
@@ -58,6 +59,9 @@ export default function Login() {
       );
 
       const data = response.data;
+      if (response.data) {
+        toast.success("Login Successful");
+      }
       // console.log("🔐 Login Response:", data);
 
       // Standard user login

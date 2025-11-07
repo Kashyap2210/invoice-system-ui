@@ -4,6 +4,7 @@ import { HashRouter } from "react-router-dom";
 import AppRouter from "./components/AppRouter";
 import AuthProvider from "./context/AuthProvider";
 import "./index.css";
+import { ToastContainer } from "react-toastify";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -11,6 +12,7 @@ createRoot(document.getElementById("root")!).render(
       <HashRouter>
         <AppRouter />
       </HashRouter>
+      <ToastContainer position="top-right" autoClose={1500} />
     </AuthProvider>
   </StrictMode>
 );
