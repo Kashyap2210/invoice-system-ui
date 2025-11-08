@@ -25,13 +25,10 @@ export default function CategoryPage() {
   const categoryService = RegistryService.instance.get(EntityList.CATEGORY);
 
   const getCategory = async () => {
-    try {
-      const categories: EntityType<EntityList.CATEGORY>[] =
-        await categoryService.search(accessToken!);
-      setCategory(categories);
-    } catch (error) {
-      console.error("Failed to fetch category", error);
-    }
+    // EntityType<EntityList.CATEGORY>[] = ICategoryEntity[]
+    const categories: EntityType<EntityList.CATEGORY>[] =
+      await categoryService.search(accessToken!);
+    setCategory(categories);
   };
 
   // Fetch on mount

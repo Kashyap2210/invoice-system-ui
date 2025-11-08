@@ -1,24 +1,24 @@
 import { Box, Button } from "@mui/material";
 import axios, { type AxiosResponse } from "axios";
-import type {
+import {
   EntityList,
-  EntityType,
-  ICategoryEntity,
-  IInventoryEntity,
+  type EntityType,
+  type ICategoryEntity,
+  type IInventoryEntity,
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { getWebBaseUrl } from "../helpers/constants";
+import { RegistryService } from "../helpers/registry.service";
 import InventoryCreateForm from "./InventoryCreate";
 import InventoryTable from "./InventoryTable";
-import { CategoryService } from "../service/category.service";
 
 export default function InventoryPage() {
   const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
   const [category, setCategory] = useState<ICategoryEntity[]>([]);
   const [showForm, setShowForm] = useState(false);
   const { accessToken } = useAuth();
-  const categoryService = new CategoryService();
+  const categoryService = RegistryService.instance.get(EntityList.CATEGORY);
 
   const getCategory = async () => {
     try {
