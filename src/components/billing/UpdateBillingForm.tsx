@@ -9,7 +9,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import axios, { type AxiosResponse } from "axios";
+import axios from "axios";
 import {
   BillingActionEnum,
   BillingLineItemsActionEnum,
@@ -24,8 +24,8 @@ import {
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
 import { getWebBaseUrl } from "../../helpers/constants";
-import BillingLineItemRow from "./BillingLineItemRow";
 import { RegistryService } from "../../helpers/registry.service";
+import BillingLineItemRow from "./BillingLineItemRow";
 
 interface Props {
   open: boolean;
@@ -44,6 +44,7 @@ export default function UpdateBillingForm({
   const [clients, setClients] = useState<IClientEntity[]>([]);
   const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
   const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
+  const clientService = RegistryService.instance.get(EntityList.CLIENT);
 
   const [billing, setBilling] = useState<IBillingUpdateDto>({
     startDate: billingData.billingEntity.startDate,
@@ -69,18 +70,6 @@ export default function UpdateBillingForm({
   });
 
   // Fetch clients & inventory
-  const getClients = async () => {
-    try {
-      const res: AxiosResponse<IClientEntity[]> = await axios.post(
-        `${getWebBaseUrl()}/client/search`,
-        {},
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
-      setClients(res.data);
-    } catch (e) {
-      console.error("Failed to fetch clients", e);
-    }
-  };
 
   const getInventory = async () => {
     try {
@@ -94,6 +83,16 @@ export default function UpdateBillingForm({
       setInventory(inventories);
     } catch (error) {
       console.error("Failed to fetch inventory", error);
+    }
+  };
+
+  const getClients = async () => {
+    try {
+      const clients: EntityType<EntityList.CLIENT>[] =
+        await clientService.search(accessToken!);
+      setClients(clients);
+    } catch (error) {
+      console.error("Failed to fetch clients", error);
     }
   };
 

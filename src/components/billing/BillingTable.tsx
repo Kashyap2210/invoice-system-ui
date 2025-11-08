@@ -10,16 +10,18 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
-import axios, { type AxiosResponse } from "axios";
+import axios from "axios";
 import type {
+  EntityType,
   IBillingResponse,
   IBillingSearchResponse,
   IClientEntity,
 } from "invoice-system-common";
-import { BillingActionEnum } from "invoice-system-common";
+import { BillingActionEnum, EntityList } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
 import { getWebBaseUrl } from "../../helpers/constants";
+import { RegistryService } from "../../helpers/registry.service";
 import BillingDetails from "./BillingDetails";
 import CreateBillingForm from "./CreateBillingForm";
 
@@ -29,10 +31,10 @@ export default function BillingTable() {
   const [selectedBilling, setSelectedBilling] =
     useState<IBillingResponse | null>(null);
   const [openCreate, setOpenCreate] = useState(false);
-
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedActionBilling, setSelectedActionBilling] =
     useState<IBillingResponse | null>(null);
+  const clientService = RegistryService.instance.get(EntityList.CLIENT);
 
   const { accessToken } = useAuth();
 
@@ -51,23 +53,16 @@ export default function BillingTable() {
   };
 
   // Fetch clients
+
   const getClients = async () => {
     try {
-      const response: AxiosResponse<IClientEntity[]> = await axios.post(
-        `${getWebBaseUrl()}/client/search`,
-        {},
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
-      setClients(response.data);
+      const clients: EntityType<EntityList.CLIENT>[] =
+        await clientService.search(accessToken!);
+      setClients(clients);
     } catch (error) {
       console.error("Failed to fetch clients", error);
     }
   };
-
-  useEffect(() => {
-    fetchBillings();
-    getClients();
-  }, []);
 
   const handleOpenPdf = (url: string | null) => {
     if (!url) {
@@ -123,6 +118,10 @@ export default function BillingTable() {
     );
   }
 
+  useEffect(() => {
+    fetchBillings();
+    getClients();
+  }, []);
   return (
     <div className="p-4">
       <h2 className="text-xl font-semibold mb-4">Billings</h2>
