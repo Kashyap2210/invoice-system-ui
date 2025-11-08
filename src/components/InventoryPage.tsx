@@ -1,26 +1,30 @@
 import { Box, Button } from "@mui/material";
 import axios, { type AxiosResponse } from "axios";
-import type { ICategoryEntity, IInventoryEntity } from "invoice-system-common";
+import type {
+  EntityList,
+  EntityType,
+  ICategoryEntity,
+  IInventoryEntity,
+} from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { getWebBaseUrl } from "../helpers/constants";
 import InventoryCreateForm from "./InventoryCreate";
 import InventoryTable from "./InventoryTable";
+import { CategoryService } from "../service/category.service";
 
 export default function InventoryPage() {
   const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
   const [category, setCategory] = useState<ICategoryEntity[]>([]);
   const [showForm, setShowForm] = useState(false);
   const { accessToken } = useAuth();
+  const categoryService = new CategoryService();
 
   const getCategory = async () => {
     try {
-      const response: AxiosResponse<ICategoryEntity[]> = await axios.post(
-        `${getWebBaseUrl()}/category/search`,
-        {},
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
-      setCategory(response.data);
+      const categories: EntityType<EntityList.CATEGORY>[] =
+        await categoryService.search(accessToken!);
+      setCategory(categories);
     } catch (error) {
       console.error("Failed to fetch category", error);
     }
