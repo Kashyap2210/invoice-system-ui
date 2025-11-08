@@ -13,6 +13,8 @@ import axios, { type AxiosResponse } from "axios";
 import {
   BillingActionEnum,
   BillingLineItemsActionEnum,
+  EntityList,
+  type EntityType,
   type IBillingLineItemUpdateDto,
   type IBillingResponse,
   type IBillingUpdateDto,
@@ -23,6 +25,7 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
 import { getWebBaseUrl } from "../../helpers/constants";
 import BillingLineItemRow from "./BillingLineItemRow";
+import { RegistryService } from "../../helpers/registry.service";
 
 interface Props {
   open: boolean;
@@ -40,6 +43,7 @@ export default function UpdateBillingForm({
   const { accessToken } = useAuth();
   const [clients, setClients] = useState<IClientEntity[]>([]);
   const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
+  const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
 
   const [billing, setBilling] = useState<IBillingUpdateDto>({
     startDate: billingData.billingEntity.startDate,
@@ -80,14 +84,16 @@ export default function UpdateBillingForm({
 
   const getInventory = async () => {
     try {
-      const res: AxiosResponse<IInventoryEntity[]> = await axios.post(
-        `${getWebBaseUrl()}/inventory/search`,
-        {},
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
-      setInventory(res.data);
-    } catch (e) {
-      console.error("Failed to fetch inventory", e);
+      const inventories: EntityType<EntityList.INVENTORY>[] =
+        await inventoryService.search(accessToken!);
+      // const response: AxiosResponse<IInventoryEntity[]> = await axios.post(
+      //   `${getWebBaseUrl()}/inventory/search`,
+      //   {},
+      //   { headers: { Authorization: `Bearer ${accessToken}` } }
+      // );
+      setInventory(inventories);
+    } catch (error) {
+      console.error("Failed to fetch inventory", error);
     }
   };
 

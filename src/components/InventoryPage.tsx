@@ -1,5 +1,4 @@
 import { Box, Button } from "@mui/material";
-import axios, { type AxiosResponse } from "axios";
 import {
   EntityList,
   type EntityType,
@@ -8,7 +7,6 @@ import {
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
-import { getWebBaseUrl } from "../helpers/constants";
 import { RegistryService } from "../helpers/registry.service";
 import InventoryCreateForm from "./InventoryCreate";
 import InventoryTable from "./InventoryTable";
@@ -19,6 +17,7 @@ export default function InventoryPage() {
   const [showForm, setShowForm] = useState(false);
   const { accessToken } = useAuth();
   const categoryService = RegistryService.instance.get(EntityList.CATEGORY);
+  const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
 
   const getCategory = async () => {
     try {
@@ -32,12 +31,14 @@ export default function InventoryPage() {
 
   const getInventory = async () => {
     try {
-      const response: AxiosResponse<IInventoryEntity[]> = await axios.post(
-        `${getWebBaseUrl()}/inventory/search`,
-        {},
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
-      setInventory(response.data);
+      const inventories: EntityType<EntityList.INVENTORY>[] =
+        await inventoryService.search(accessToken!);
+      // const response: AxiosResponse<IInventoryEntity[]> = await axios.post(
+      //   `${getWebBaseUrl()}/inventory/search`,
+      //   {},
+      //   { headers: { Authorization: `Bearer ${accessToken}` } }
+      // );
+      setInventory(inventories);
     } catch (error) {
       console.error("Failed to fetch inventory", error);
     }

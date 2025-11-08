@@ -12,6 +12,8 @@ import {
 import axios, { type AxiosResponse } from "axios";
 import {
   BillingRateTenureEnum,
+  EntityList,
+  type EntityType,
   type IBillingCreateDtoV2,
   type IBillingLineItemCreateDto,
   type IClientEntity,
@@ -21,6 +23,7 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
 import BillingLineItemRow from "./BillingLineItemRow";
 import { getWebBaseUrl } from "../../helpers/constants";
+import { RegistryService } from "../../helpers/registry.service";
 
 interface Props {
   open: boolean;
@@ -29,6 +32,11 @@ interface Props {
 }
 
 export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
+  const [clients, setClients] = useState<IClientEntity[]>([]);
+  const { user, accessToken } = useAuth();
+  const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
+  const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
+
   const getInitialBillingState = (): IBillingCreateDtoV2 => ({
     startDate: "",
     endDate: "",
@@ -46,18 +54,6 @@ export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
   const [billing, setBilling] = useState<IBillingCreateDtoV2>(
     getInitialBillingState()
   );
-
-  useEffect(() => {
-    if (open) {
-      setBilling(getInitialBillingState());
-      getClients();
-      getInventory();
-    }
-  }, [open]);
-
-  const [clients, setClients] = useState<IClientEntity[]>([]);
-  const { user, accessToken } = useAuth();
-  const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -127,31 +123,10 @@ export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
       console.error("Failed to fetch clients", error);
     }
   };
-  useEffect(() => {
-    if (open) getClients();
-  }, [open]);
+
   const handleClientChange = (clientId: number) => {
     setBilling((prev) => ({ ...prev, clientId }));
   };
-
-  const getInventory = async () => {
-    try {
-      const response: AxiosResponse<IInventoryEntity[]> = await axios.post(
-        `${getWebBaseUrl()}/inventory/search`,
-        {},
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
-      setInventory(response.data);
-    } catch (error) {
-      console.error("Failed to fetch inventory", error);
-    }
-  };
-  useEffect(() => {
-    if (open) getInventory();
-  }, [open]);
-  //   const handleClientChange = (clientId: number) => {
-  //     setBilling((prev) => ({ ...prev, clientId }));
-  //   };
 
   const removeLineItem = (index: number) => {
     const updatedItems = [...billing.lineItems];
@@ -179,6 +154,27 @@ export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
       console.error("Failed to create billing", err);
     }
   };
+
+  const getInventory = async () => {
+    try {
+      const inventories: EntityType<EntityList.INVENTORY>[] =
+        await inventoryService.search(accessToken!);
+      setInventory(inventories);
+    } catch (error) {
+      console.error("Failed to fetch inventory", error);
+    }
+  };
+
+  useEffect(() => {
+    if (!open) return;
+
+    // Reset state
+    setBilling(getInitialBillingState());
+
+    // Fetch required data in parallel
+    getClients();
+    getInventory();
+  }, [open]);
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg">

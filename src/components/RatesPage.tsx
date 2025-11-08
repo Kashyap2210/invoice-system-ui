@@ -3,6 +3,8 @@ import type { AxiosResponse } from "axios";
 import axios from "axios";
 import {
   CurrencyEnum,
+  EntityList,
+  type EntityType,
   type IInventoryEntity,
   type IRateEntity,
 } from "invoice-system-common";
@@ -12,12 +14,14 @@ import { getWebBaseUrl } from "../helpers/constants";
 import { enumToOptions } from "../helpers/enum.label";
 import RateCreateForm from "./RateCreateForm";
 import RateTable from "./RateTable";
+import { RegistryService } from "../helpers/registry.service";
 
 export default function RatesPage() {
   const [rates, setRates] = useState<IRateEntity[]>([]);
   const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
   const [showForm, setShowForm] = useState(false);
   const { accessToken } = useAuth();
+  const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
 
   const getRates = async () => {
     try {
@@ -38,12 +42,14 @@ export default function RatesPage() {
 
   const getInventory = async () => {
     try {
-      const response: AxiosResponse<IInventoryEntity[]> = await axios.post(
-        `${getWebBaseUrl()}/inventory/search`,
-        {},
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
-      setInventory(response.data);
+      const inventories: EntityType<EntityList.INVENTORY>[] =
+        await inventoryService.search(accessToken!);
+      // const response: AxiosResponse<IInventoryEntity[]> = await axios.post(
+      //   `${getWebBaseUrl()}/inventory/search`,
+      //   {},
+      //   { headers: { Authorization: `Bearer ${accessToken}` } }
+      // );
+      setInventory(inventories);
     } catch (error) {
       console.error("Failed to fetch inventory", error);
     }
@@ -82,6 +88,7 @@ export default function RatesPage() {
         setRates={setRates}
         currencyOptions={currencyOptions}
         getRates={getRates}
+        getInventory={getInventory}
       />
     </div>
   );
