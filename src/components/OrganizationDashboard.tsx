@@ -14,6 +14,7 @@ import {
 } from "@mui/material";
 import axios from "axios";
 import {
+  EntityList,
   OrganizationActionEnum,
   OrganizationStatusEnum,
   type IOrganizationSearchResponse,
@@ -21,6 +22,7 @@ import {
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { getWebBaseUrl } from "../helpers/constants";
+import { RegistryService } from "../helpers/registry.service";
 
 const statusColorMap: Record<OrganizationStatusEnum, string> = {
   [OrganizationStatusEnum.PENDING]: "#fbc02d",
@@ -37,30 +39,19 @@ const OrganizationDashboard: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState<number | null>(null);
   const { accessToken } = useAuth();
+  const organizationService = RegistryService.instance.get(
+    EntityList.ORGANIZATION
+  );
 
   const fetchOrganizations = async () => {
     setLoading(true);
     try {
-      const res = await axios.post<IOrganizationSearchResponse[]>(
-        `${getWebBaseUrl()}/organization/search`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
-      setOrganizations(res.data);
-    } catch (err) {
-      console.error("Failed to load organizations", err);
+      const organizations = await organizationService.search(accessToken!);
+      setOrganizations(organizations);
     } finally {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    fetchOrganizations();
-  }, []);
 
   const handleAction = async (id: number, action: OrganizationActionEnum) => {
     setActionLoading(id);
@@ -89,6 +80,10 @@ const OrganizationDashboard: React.FC = () => {
       </Box>
     );
   }
+
+  useEffect(() => {
+    fetchOrganizations();
+  }, []);
 
   return (
     <Box p={3}>

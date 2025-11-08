@@ -10,12 +10,8 @@ import {
   MenuItem,
   TextField,
 } from "@mui/material";
-import axios, { type AxiosResponse } from "axios";
-import {
-  UserRolesEnum,
-  type ICategoryEntity,
-  type IInventoryEntity,
-} from "invoice-system-common";
+import axios from "axios";
+import { UserRolesEnum, type IInventoryEntity } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { getWebBaseUrl } from "../helpers/constants";
@@ -24,14 +20,15 @@ import DialogeGenericComponent from "./common/DialougeContent";
 
 export default function InventoryTable({
   inventory,
+  category,
   setInventory,
   getInventory,
+  getCategory,
 }: IInventoryTableProps) {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedInventory, setSelectedInventory] =
     useState<IInventoryEntity | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
-  const [category, setCategory] = useState<ICategoryEntity[]>([]);
 
   const { user, accessToken } = useAuth();
 
@@ -45,22 +42,6 @@ export default function InventoryTable({
     const { name, value } = e.target;
     setSelectedInventory((prev) => prev && { ...prev, [name]: value });
   };
-
-  const getCategory = async () => {
-    try {
-      const response: AxiosResponse<ICategoryEntity[]> = await axios.post(
-        `${getWebBaseUrl()}/category/search`,
-        {},
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
-      setCategory(response.data);
-    } catch (error) {
-      console.error("Failed to fetch category", error);
-    }
-  };
-  useEffect(() => {
-    getCategory();
-  }, []);
 
   const handleEditSubmit = async () => {
     if (!selectedInventory) return;
@@ -98,6 +79,10 @@ export default function InventoryTable({
     const match = category.find((c) => c.id === categoryId);
     return match ? match.name : "—";
   };
+
+  useEffect(() => {
+    getCategory();
+  }, []);
 
   return (
     <div className="p-4 my-4">
