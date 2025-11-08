@@ -35,33 +35,25 @@ export default function BillingTable() {
   const [selectedActionBilling, setSelectedActionBilling] =
     useState<IBillingResponse | null>(null);
   const clientService = RegistryService.instance.get(EntityList.CLIENT);
+  const billingService = RegistryService.instance.get(EntityList.BILLING);
 
   const { accessToken } = useAuth();
 
   // Fetch all billings
   const fetchBillings = async () => {
-    try {
-      const response = await axios.post<IBillingSearchResponse>(
-        `${getWebBaseUrl()}/billing/search`,
-        {},
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
-      setBillings(response.data);
-    } catch (error) {
-      console.error("Error fetching billings:", error);
+    const billings = await billingService.search(accessToken!);
+    if (billings) {
+      setBillings(billings);
     }
   };
 
   // Fetch clients
 
   const getClients = async () => {
-    try {
-      const clients: EntityType<EntityList.CLIENT>[] =
-        await clientService.search(accessToken!);
-      setClients(clients);
-    } catch (error) {
-      console.error("Failed to fetch clients", error);
-    }
+    const clients: EntityType<EntityList.CLIENT>[] = await clientService.search(
+      accessToken!
+    );
+    setClients(clients);
   };
 
   const handleOpenPdf = (url: string | null) => {
@@ -122,6 +114,7 @@ export default function BillingTable() {
     fetchBillings();
     getClients();
   }, []);
+
   return (
     <div className="p-4">
       <h2 className="text-xl font-semibold mb-4">Billings</h2>

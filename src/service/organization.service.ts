@@ -1,5 +1,11 @@
-import { EntityList, type EntityType } from "invoice-system-common";
+import axios from "axios";
+import {
+  EntityList,
+  type EntityType,
+  type IOrganizationSearchResponse,
+} from "invoice-system-common";
 import { BaseService } from "../helpers/base.service";
+import { getWebBaseUrl } from "../helpers/constants";
 import { RegistryService } from "../helpers/registry.service";
 
 export class OrganizationService extends BaseService<
@@ -12,7 +18,22 @@ export class OrganizationService extends BaseService<
     RegistryService.instance.register(this.entity, this);
   }
 
-  search(accessToken: string) {
-    return this.baseSearch(accessToken, this.entity);
+  async search(accessToken: string): Promise<IOrganizationSearchResponse[]> {
+    try {
+      const res = await axios.post<IOrganizationSearchResponse[]>(
+        `${getWebBaseUrl()}/${EntityList.ORGANIZATION}/search`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        }
+      );
+      return res.data;
+    } catch (error: any) {
+      console.error("Error fetching billings:", error);
+
+      throw new Error(error);
+    }
   }
 }

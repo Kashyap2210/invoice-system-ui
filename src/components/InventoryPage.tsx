@@ -20,28 +20,15 @@ export default function InventoryPage() {
   const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
 
   const getCategory = async () => {
-    try {
-      const categories: EntityType<EntityList.CATEGORY>[] =
-        await categoryService.search(accessToken!);
-      setCategory(categories);
-    } catch (error) {
-      console.error("Failed to fetch category", error);
-    }
+    const categories: EntityType<EntityList.CATEGORY>[] =
+      await categoryService.search(accessToken!);
+    setCategory(categories);
   };
 
   const getInventory = async () => {
-    try {
-      const inventories: EntityType<EntityList.INVENTORY>[] =
-        await inventoryService.search(accessToken!);
-      // const response: AxiosResponse<IInventoryEntity[]> = await axios.post(
-      //   `${getWebBaseUrl()}/inventory/search`,
-      //   {},
-      //   { headers: { Authorization: `Bearer ${accessToken}` } }
-      // );
-      setInventory(inventories);
-    } catch (error) {
-      console.error("Failed to fetch inventory", error);
-    }
+    const inventories: EntityType<EntityList.INVENTORY>[] =
+      await inventoryService.search(accessToken!);
+    setInventory(inventories);
   };
 
   // Fetch on mount
@@ -68,8 +55,10 @@ export default function InventoryPage() {
 
       <InventoryTable
         inventory={inventory}
+        category={category}
         setInventory={setInventory}
         getInventory={getInventory}
+        getCategory={getCategory}
       />
     </div>
   );

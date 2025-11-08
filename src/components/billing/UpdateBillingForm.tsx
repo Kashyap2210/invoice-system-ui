@@ -72,36 +72,17 @@ export default function UpdateBillingForm({
   // Fetch clients & inventory
 
   const getInventory = async () => {
-    try {
-      const inventories: EntityType<EntityList.INVENTORY>[] =
-        await inventoryService.search(accessToken!);
-      // const response: AxiosResponse<IInventoryEntity[]> = await axios.post(
-      //   `${getWebBaseUrl()}/inventory/search`,
-      //   {},
-      //   { headers: { Authorization: `Bearer ${accessToken}` } }
-      // );
-      setInventory(inventories);
-    } catch (error) {
-      console.error("Failed to fetch inventory", error);
-    }
+    const inventories: EntityType<EntityList.INVENTORY>[] =
+      await inventoryService.search(accessToken!);
+    setInventory(inventories);
   };
 
   const getClients = async () => {
-    try {
-      const clients: EntityType<EntityList.CLIENT>[] =
-        await clientService.search(accessToken!);
-      setClients(clients);
-    } catch (error) {
-      console.error("Failed to fetch clients", error);
-    }
+    const clients: EntityType<EntityList.CLIENT>[] = await clientService.search(
+      accessToken!
+    );
+    setClients(clients);
   };
-
-  useEffect(() => {
-    if (open) {
-      getClients();
-      getInventory();
-    }
-  }, [open]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -184,6 +165,13 @@ export default function UpdateBillingForm({
       console.error("Failed to update billing", err);
     }
   };
+
+  useEffect(() => {
+    if (open) {
+      getClients();
+      getInventory();
+    }
+  }, [open]);
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg">

@@ -1,16 +1,16 @@
 import { Remove } from "@mui/icons-material";
 import { Grid, IconButton, MenuItem, TextField } from "@mui/material";
-import type { AxiosResponse } from "axios";
-import axios from "axios";
-import type {
-  IBillingLineItemCreateDto,
-  IBillingLineItemUpdateDto,
-  IInventoryEntity,
-  IRateEntity,
+import {
+  EntityList,
+  type EntityType,
+  type IBillingLineItemCreateDto,
+  type IBillingLineItemUpdateDto,
+  type IInventoryEntity,
+  type IRateEntity,
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
-import { getWebBaseUrl } from "../../helpers/constants";
+import { RegistryService } from "../../helpers/registry.service";
 
 interface Props {
   item: IBillingLineItemCreateDto | IBillingLineItemUpdateDto; // ✅ accept both
@@ -28,23 +28,14 @@ export default function BillingLineItemRow({
 }: Props) {
   const [rates, setRates] = useState<IRateEntity[]>([]);
   const { accessToken } = useAuth();
+  const rateService = RegistryService.instance.get(EntityList.RATE);
 
   const getRates = async () => {
-    try {
-      const response: AxiosResponse<IRateEntity[]> = await axios.post(
-        `${getWebBaseUrl()}/rate/search`,
-        {},
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
-      setRates(response.data);
-    } catch (error) {
-      console.error("Failed to fetch rates", error);
-    }
+    const rates: EntityType<EntityList.RATE>[] = await rateService.search(
+      accessToken!
+    );
+    setRates(rates);
   };
-
-  useEffect(() => {
-    getRates();
-  }, []);
 
   const calculateTotal = (quantity: number, rateAmount?: number) =>
     (rateAmount ?? 0) * quantity;
@@ -61,6 +52,10 @@ export default function BillingLineItemRow({
       totalAmount: calculateTotal(item.quantity ?? 0, matchedRate),
     });
   };
+
+  useEffect(() => {
+    getRates();
+  }, []);
 
   return (
     <Grid container spacing={2} alignItems="center" className="mb-2">

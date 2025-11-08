@@ -1,6 +1,4 @@
 import { Box, Button } from "@mui/material";
-import type { AxiosResponse } from "axios";
-import axios from "axios";
 import {
   CurrencyEnum,
   EntityList,
@@ -10,11 +8,10 @@ import {
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
-import { getWebBaseUrl } from "../helpers/constants";
 import { enumToOptions } from "../helpers/enum.label";
+import { RegistryService } from "../helpers/registry.service";
 import RateCreateForm from "./RateCreateForm";
 import RateTable from "./RateTable";
-import { RegistryService } from "../helpers/registry.service";
 
 export default function RatesPage() {
   const [rates, setRates] = useState<IRateEntity[]>([]);
@@ -22,46 +19,28 @@ export default function RatesPage() {
   const [showForm, setShowForm] = useState(false);
   const { accessToken } = useAuth();
   const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
+  const rateService = RegistryService.instance.get(EntityList.RATE);
 
   const getRates = async () => {
-    try {
-      const response: AxiosResponse<IRateEntity[]> = await axios.post(
-        `${getWebBaseUrl()}/rate/search`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
-      setRates(response.data);
-    } catch (error) {
-      console.error("Failed to fetch rates", error);
-    }
+    const rates: EntityType<EntityList.RATE>[] = await rateService.search(
+      accessToken!
+    );
+    setRates(rates);
   };
 
   const getInventory = async () => {
-    try {
-      const inventories: EntityType<EntityList.INVENTORY>[] =
-        await inventoryService.search(accessToken!);
-      // const response: AxiosResponse<IInventoryEntity[]> = await axios.post(
-      //   `${getWebBaseUrl()}/inventory/search`,
-      //   {},
-      //   { headers: { Authorization: `Bearer ${accessToken}` } }
-      // );
-      setInventory(inventories);
-    } catch (error) {
-      console.error("Failed to fetch inventory", error);
-    }
+    const inventories: EntityType<EntityList.INVENTORY>[] =
+      await inventoryService.search(accessToken!);
+    setInventory(inventories);
   };
+
+  // Generate dropdown options once for both forms
+  const currencyOptions = enumToOptions(CurrencyEnum);
 
   useEffect(() => {
     getRates();
     getInventory();
   }, []);
-
-  // Generate dropdown options once for both forms
-  const currencyOptions = enumToOptions(CurrencyEnum);
 
   return (
     <div className="my-8 mx-4">
