@@ -1,27 +1,9 @@
 import { EntityList } from "invoice-system-common";
-import { BillingLineItemService } from "../service/billing-line-item.service";
-import { BillingService } from "../service/billing.service";
-import { CategoryService } from "../service/category.service";
-import { ClientService } from "../service/client.service";
-import { InventoryService } from "../service/inventory.service";
-import { OrganizationService } from "../service/organization.service";
-import { RateService } from "../service/rate.service";
-import { UserService } from "../service/user.service";
-
-export interface ServiceMap {
-  [EntityList.CATEGORY]: CategoryService;
-  [EntityList.CLIENT]: ClientService;
-  [EntityList.INVENTORY]: InventoryService;
-  [EntityList.RATE]: RateService;
-  [EntityList.ORGANIZATION]: OrganizationService;
-  [EntityList.USER]: UserService;
-  [EntityList.BILLING]: BillingService;
-  [EntityList.BILLING_LINE_ITEM]: BillingLineItemService;
-}
+import type { ServiceMap } from "./service-map";
 
 export class RegistryService {
   private static _instance: RegistryService;
-  private registry = new Map<EntityList, ServiceMap[EntityList]>(); // ✅ no `any`
+  private registry = new Map<EntityList, ServiceMap[EntityList]>();
 
   private constructor() {}
 
@@ -48,7 +30,6 @@ export class RegistryService {
     console.log(`✅ Registered service for: ${entity}`);
   }
 
-  /** Get a typed service by its entity type */
   public get<K extends EntityList>(entity: K): ServiceMap[K] {
     const service = this.registry.get(entity);
     if (!service) {
@@ -56,23 +37,4 @@ export class RegistryService {
     }
     return service as ServiceMap[K];
   }
-
-  /** Print all registered services */
-  public printMap() {
-    console.log("🧩 Registered services:");
-    console.table([...this.registry.keys()]);
-  }
-}
-
-export function registerAllServices() {
-  new CategoryService();
-  new ClientService();
-  new InventoryService();
-  new RateService();
-  new OrganizationService();
-  new UserService();
-  new BillingService();
-  new BillingLineItemService();
-
-  RegistryService.instance.printMap();
 }
