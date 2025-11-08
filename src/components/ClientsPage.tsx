@@ -1,10 +1,12 @@
 import { Box, Button } from "@mui/material";
-import type { AxiosResponse } from "axios";
-import axios from "axios";
-import type { IClientEntity } from "invoice-system-common";
+import {
+  EntityList,
+  type EntityType,
+  type IClientEntity,
+} from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
-import { getWebBaseUrl } from "../helpers/constants";
+import { RegistryService } from "../helpers/registry.service";
 import CreateClientForm from "./ClientCreate";
 import ClientTable from "./ClientTable";
 
@@ -12,19 +14,13 @@ export default function ClientsPage() {
   const [clients, setClients] = useState<IClientEntity[]>([]);
   const [showForm, setShowForm] = useState(false);
   const { accessToken } = useAuth();
+  const clientService = RegistryService.instance.get(EntityList.CLIENT);
 
   const getClients = async () => {
     try {
-      const response: AxiosResponse<IClientEntity[]> = await axios.post(
-        `${getWebBaseUrl()}/client/search`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        }
-      );
-      setClients(response.data);
+      const clients: EntityType<EntityList.CLIENT>[] =
+        await clientService.search(accessToken!);
+      setClients(clients);
     } catch (error) {
       console.error("Failed to fetch clients", error);
     }

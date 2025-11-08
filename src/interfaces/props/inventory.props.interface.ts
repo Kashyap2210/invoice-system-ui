@@ -8,6 +8,8 @@ export interface IInventoryCreateFormProps {
 
 export interface IInventoryTableProps {
   inventory: IInventoryEntity[];
+  category: ICategoryEntity[];
   setInventory: React.Dispatch<React.SetStateAction<IInventoryEntity[]>>;
   getInventory(): void;
+  getCategory(): void;
 }

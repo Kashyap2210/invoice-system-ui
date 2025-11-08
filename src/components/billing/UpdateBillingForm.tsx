@@ -9,10 +9,12 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import axios, { type AxiosResponse } from "axios";
+import axios from "axios";
 import {
   BillingActionEnum,
   BillingLineItemsActionEnum,
+  EntityList,
+  type EntityType,
   type IBillingLineItemUpdateDto,
   type IBillingResponse,
   type IBillingUpdateDto,
@@ -22,6 +24,7 @@ import {
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
 import { getWebBaseUrl } from "../../helpers/constants";
+import { RegistryService } from "../../helpers/registry.service";
 import BillingLineItemRow from "./BillingLineItemRow";
 
 interface Props {
@@ -40,6 +43,8 @@ export default function UpdateBillingForm({
   const { accessToken } = useAuth();
   const [clients, setClients] = useState<IClientEntity[]>([]);
   const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
+  const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
+  const clientService = RegistryService.instance.get(EntityList.CLIENT);
 
   const [billing, setBilling] = useState<IBillingUpdateDto>({
     startDate: billingData.billingEntity.startDate,
@@ -65,38 +70,19 @@ export default function UpdateBillingForm({
   });
 
   // Fetch clients & inventory
-  const getClients = async () => {
-    try {
-      const res: AxiosResponse<IClientEntity[]> = await axios.post(
-        `${getWebBaseUrl()}/client/search`,
-        {},
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
-      setClients(res.data);
-    } catch (e) {
-      console.error("Failed to fetch clients", e);
-    }
-  };
 
   const getInventory = async () => {
-    try {
-      const res: AxiosResponse<IInventoryEntity[]> = await axios.post(
-        `${getWebBaseUrl()}/inventory/search`,
-        {},
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
-      setInventory(res.data);
-    } catch (e) {
-      console.error("Failed to fetch inventory", e);
-    }
+    const inventories: EntityType<EntityList.INVENTORY>[] =
+      await inventoryService.search(accessToken!);
+    setInventory(inventories);
   };
 
-  useEffect(() => {
-    if (open) {
-      getClients();
-      getInventory();
-    }
-  }, [open]);
+  const getClients = async () => {
+    const clients: EntityType<EntityList.CLIENT>[] = await clientService.search(
+      accessToken!
+    );
+    setClients(clients);
+  };
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -179,6 +165,13 @@ export default function UpdateBillingForm({
       console.error("Failed to update billing", err);
     }
   };
+
+  useEffect(() => {
+    if (open) {
+      getClients();
+      getInventory();
+    }
+  }, [open]);
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg">

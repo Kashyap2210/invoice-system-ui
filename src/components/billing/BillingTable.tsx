@@ -10,16 +10,18 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
-import axios, { type AxiosResponse } from "axios";
+import axios from "axios";
 import type {
+  EntityType,
   IBillingResponse,
   IBillingSearchResponse,
   IClientEntity,
 } from "invoice-system-common";
-import { BillingActionEnum } from "invoice-system-common";
+import { BillingActionEnum, EntityList } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
 import { getWebBaseUrl } from "../../helpers/constants";
+import { RegistryService } from "../../helpers/registry.service";
 import BillingDetails from "./BillingDetails";
 import CreateBillingForm from "./CreateBillingForm";
 
@@ -29,45 +31,30 @@ export default function BillingTable() {
   const [selectedBilling, setSelectedBilling] =
     useState<IBillingResponse | null>(null);
   const [openCreate, setOpenCreate] = useState(false);
-
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedActionBilling, setSelectedActionBilling] =
     useState<IBillingResponse | null>(null);
+  const clientService = RegistryService.instance.get(EntityList.CLIENT);
+  const billingService = RegistryService.instance.get(EntityList.BILLING);
 
   const { accessToken } = useAuth();
 
   // Fetch all billings
   const fetchBillings = async () => {
-    try {
-      const response = await axios.post<IBillingSearchResponse>(
-        `${getWebBaseUrl()}/billing/search`,
-        {},
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
-      setBillings(response.data);
-    } catch (error) {
-      console.error("Error fetching billings:", error);
+    const billings = await billingService.search(accessToken!);
+    if (billings) {
+      setBillings(billings);
     }
   };
 
   // Fetch clients
-  const getClients = async () => {
-    try {
-      const response: AxiosResponse<IClientEntity[]> = await axios.post(
-        `${getWebBaseUrl()}/client/search`,
-        {},
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
-      setClients(response.data);
-    } catch (error) {
-      console.error("Failed to fetch clients", error);
-    }
-  };
 
-  useEffect(() => {
-    fetchBillings();
-    getClients();
-  }, []);
+  const getClients = async () => {
+    const clients: EntityType<EntityList.CLIENT>[] = await clientService.search(
+      accessToken!
+    );
+    setClients(clients);
+  };
 
   const handleOpenPdf = (url: string | null) => {
     if (!url) {
@@ -122,6 +109,11 @@ export default function BillingTable() {
       />
     );
   }
+
+  useEffect(() => {
+    fetchBillings();
+    getClients();
+  }, []);
 
   return (
     <div className="p-4">

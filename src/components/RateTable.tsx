@@ -10,11 +10,11 @@ import {
   MenuItem,
   TextField,
 } from "@mui/material";
-import axios, { type AxiosResponse } from "axios";
+import axios from "axios";
 import {
   UserRolesEnum,
-  type IRateEntity,
   type IInventoryEntity,
+  type IRateEntity,
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
@@ -28,27 +28,14 @@ export default function RateTable({
   setRates,
   currencyOptions,
   getRates,
+  getInventory,
 }: IRateTableProps) {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedRate, setSelectedRate] = useState<IRateEntity | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
-  const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
+  const [inventory, _setInventory] = useState<IInventoryEntity[]>([]);
 
   const { user, accessToken } = useAuth();
-
-  // ✅ Fetch all inventory for mapping names
-  const getInventory = async () => {
-    try {
-      const response: AxiosResponse<IInventoryEntity[]> = await axios.post(
-        `${getWebBaseUrl()}/inventory/search`,
-        {},
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
-      setInventory(response.data);
-    } catch (error) {
-      console.error("Failed to fetch inventory", error);
-    }
-  };
 
   useEffect(() => {
     getInventory();
@@ -247,7 +234,7 @@ export default function RateTable({
       </Dialog>
 
       {/* ❌ Delete Confirmation */}
-        <Dialog open={!!deleteId} onClose={() => setDeleteId(null)}>
+      <Dialog open={!!deleteId} onClose={() => setDeleteId(null)}>
         <DialogTitle>Delete Rate</DialogTitle>
         <DialogContent>
           Are you sure you want to delete this rate?
