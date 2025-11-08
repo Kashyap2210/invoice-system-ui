@@ -1,4 +1,8 @@
-import { EntityList, type EntityType } from "invoice-system-common";
+import {
+  EntityList,
+  type EntityType,
+  type IEntityFilterData,
+} from "invoice-system-common";
 import { BaseService } from "../helpers/base.service";
 import { RegistryService } from "../helpers/registry.service";
 
@@ -10,7 +14,10 @@ export class UserService extends BaseService<EntityType<EntityList.USER>> {
     RegistryService.instance.register(this.entity, this);
   }
 
-  search(accessToken: string) {
-    return this.baseSearch(accessToken, this.entity);
+  search(
+    accessToken: string,
+    filters?: IEntityFilterData<EntityType<EntityList.USER>>
+  ) {
+    return this.baseSearch(accessToken, this.entity, filters);
   }
 }
