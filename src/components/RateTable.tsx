@@ -12,12 +12,13 @@ import {
 } from "@mui/material";
 import axios from "axios";
 import {
+  EntityList,
   UserRolesEnum,
-  type IInventoryEntity,
-  type IRateEntity,
+  type IRateEntity
 } from "invoice-system-common";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import { appRootStore } from "../custom-state-store/app-root-store";
 import { getWebBaseUrl } from "../helpers/constants";
 import { formatDate } from "../helpers/date.code";
 import type { IRateTableProps } from "../interfaces/props/rates.props.interface";
@@ -28,18 +29,21 @@ export default function RateTable({
   setRates,
   currencyOptions,
   getRates,
-  getInventory,
-}: IRateTableProps) {
+}: // getInventory,
+IRateTableProps) {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedRate, setSelectedRate] = useState<IRateEntity | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
-  const [inventory, _setInventory] = useState<IInventoryEntity[]>([]);
+  // const [inventory, _setInventory] = useState<IInventoryEntity[]>([]);
 
   const { user, accessToken } = useAuth();
 
-  useEffect(() => {
-    getInventory();
-  }, []);
+  const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
+  const inventory = inventoryStore.getAll();
+
+  // useEffect(() => {
+  //   // getInventory();
+  // }, []);
 
   // 🔹 Helper to get inventory name
   const getInventoryName = (inventoryId: number) => {

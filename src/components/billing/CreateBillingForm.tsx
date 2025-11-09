@@ -17,13 +17,14 @@ import {
   type IBillingCreateDtoV2,
   type IBillingLineItemCreateDto,
   type IClientEntity,
-  type IInventoryEntity,
 } from "invoice-system-common";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
+import { appRootStore } from "../../custom-state-store/app-root-store";
 import { getWebBaseUrl } from "../../helpers/constants";
 import { RegistryService } from "../../helpers/registry.service";
 import BillingLineItemRow from "./BillingLineItemRow";
+import { useStore } from "../../custom-state-store/useStore";
 
 interface Props {
   open: boolean;
@@ -34,9 +35,12 @@ interface Props {
 export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
   const [clients, setClients] = useState<IClientEntity[]>([]);
   const { user, accessToken } = useAuth();
-  const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
-  const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
+  // const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
+  // const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
   const clientService = RegistryService.instance.get(EntityList.CLIENT);
+
+  const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
+  const inventory = useStore(inventoryStore);
 
   const getInitialBillingState = (): IBillingCreateDtoV2 => ({
     startDate: "",
@@ -149,15 +153,15 @@ export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
     }
   };
 
-  const getInventory = async () => {
-    try {
-      const inventories: EntityType<EntityList.INVENTORY>[] =
-        await inventoryService.search(accessToken!);
-      setInventory(inventories);
-    } catch (error) {
-      console.error("Failed to fetch inventory", error);
-    }
-  };
+  // const getInventory = async () => {
+  //   try {
+  //     const inventories: EntityType<EntityList.INVENTORY>[] =
+  //       await inventoryService.search(accessToken!);
+  //     setInventory(inventories);
+  //   } catch (error) {
+  //     console.error("Failed to fetch inventory", error);
+  //   }
+  // };
 
   useEffect(() => {
     if (!open) return;
@@ -167,7 +171,7 @@ export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
 
     // Fetch required data in parallel
     getClients();
-    getInventory();
+    // getInventory();
   }, [open]);
 
   return (

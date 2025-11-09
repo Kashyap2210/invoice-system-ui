@@ -1,35 +1,33 @@
 import { Box, Button } from "@mui/material";
-import {
-  EntityList,
-  type EntityType,
-  type ICategoryEntity,
-} from "invoice-system-common";
+import { EntityList, type EntityType } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import { appRootStore } from "../custom-state-store/app-root-store";
 import { RegistryService } from "../helpers/registry.service";
 import { BaseService } from "../service/base.service";
 import CategoryCreateForm from "./CategoryCreate";
 import CategoryTable from "./CategoryTable";
-import type { BillingLineItemService } from "../service/billing-line-item.service";
-import type { BillingService } from "../service/billing.service";
-import type { CategoryService } from "../service/category.service";
-import type { ClientService } from "../service/client.service";
-import type { InventoryService } from "../service/inventory.service";
-import type { OrganizationService } from "../service/organization.service";
-import type { RateService } from "../service/rate.service";
-import type { UserService } from "../service/user.service";
 
 export default function CategoryPage() {
-  const [category, setCategory] = useState<ICategoryEntity[]>([]);
+  // const [
+  //category,
+  // setCategory,
+  // ] = useState<ICategoryEntity[]>([]);
   const [showForm, setShowForm] = useState(false);
   const { accessToken } = useAuth();
+
   const categoryService = RegistryService.instance.get(EntityList.CATEGORY);
+
+  const categoryStore = appRootStore.getStore(EntityList.CATEGORY);
+  const category = categoryStore.getAll();
+  // console.log("category", category);
 
   const getCategory = async () => {
     // EntityType<EntityList.CATEGORY>[] = ICategoryEntity[]
     const categories: EntityType<EntityList.CATEGORY>[] =
       await categoryService.search(accessToken!);
-    setCategory(categories);
+    categoryStore.clear();
+    categoryStore.setMany(categories);
   };
 
   // Fetch on mount
@@ -49,24 +47,13 @@ export default function CategoryPage() {
         </Button>
       </Box>
 
-      {showForm && <CategoryCreateForm setCategory={setCategory} />}
+      {showForm && <CategoryCreateForm />}
 
       <CategoryTable
         category={category}
-        setCategory={setCategory}
+        // setCategory={setCategory}
         getCategory={getCategory}
       />
     </div>
   );
-}
-
-export interface ServiceMap {
-  [EntityList.CATEGORY]: CategoryService;
-  [EntityList.CLIENT]: ClientService;
-  [EntityList.INVENTORY]: InventoryService;
-  [EntityList.RATE]: RateService;
-  [EntityList.ORGANIZATION]: OrganizationService;
-  [EntityList.USER]: UserService;
-  [EntityList.BILLING]: BillingService;
-  [EntityList.BILLING_LINE_ITEM]: BillingLineItemService;
 }

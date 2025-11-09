@@ -1,15 +1,20 @@
 import { Box, Button, MenuItem, TextField, Typography } from "@mui/material";
 import axios, { type AxiosResponse } from "axios";
-import { type IRateEntity, CurrencyEnum } from "invoice-system-common";
+import {
+  type IRateEntity,
+  CurrencyEnum,
+  EntityList,
+} from "invoice-system-common";
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import type { IRateCreateFormProps } from "../interfaces/props/rates.props.interface";
 import { getWebBaseUrl } from "../helpers/constants";
+import { appRootStore } from "../custom-state-store/app-root-store";
 
 export default function RateCreateForm({
   setRates,
-  inventory,
-}: IRateCreateFormProps) {
+}: // inventory,
+IRateCreateFormProps) {
   const [formData, setFormData] = useState({
     currency: "" as keyof typeof CurrencyEnum | "",
     inventoryId: "",
@@ -17,6 +22,9 @@ export default function RateCreateForm({
     startDate: "",
     endDate: "",
   });
+
+  const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
+  const inventory = inventoryStore.getAll();
 
   const { accessToken } = useAuth();
 

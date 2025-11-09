@@ -11,26 +11,39 @@ import {
   TextField,
 } from "@mui/material";
 import axios from "axios";
-import { UserRolesEnum, type IInventoryEntity } from "invoice-system-common";
-import { useEffect, useState } from "react";
+import {
+  EntityList,
+  UserRolesEnum,
+  type IInventoryEntity,
+} from "invoice-system-common";
+import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import { appRootStore } from "../custom-state-store/app-root-store";
+import { useStore } from "../custom-state-store/useStore";
 import { getWebBaseUrl } from "../helpers/constants";
 import type { IInventoryTableProps } from "../interfaces/props/inventory.props.interface";
+import type { InventoryStore } from "../states/inventory.store";
 import DialogeGenericComponent from "./common/DialougeContent";
 
 export default function InventoryTable({
-  inventory,
-  category,
-  setInventory,
+  // category,
   getInventory,
-  getCategory,
-}: IInventoryTableProps) {
+}: // getCategory,
+IInventoryTableProps) {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedInventory, setSelectedInventory] =
     useState<IInventoryEntity | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
-
   const { user, accessToken } = useAuth();
+
+  const inventoryStore: InventoryStore = appRootStore.getStore(
+    EntityList.INVENTORY
+  );
+  const categoryStore = appRootStore.getStore(EntityList.CATEGORY);
+
+  const inventory: IInventoryEntity[] = useStore(inventoryStore);
+  const category = categoryStore.getAll();
+  // console.log("inventory", inventory);
 
   const handleEditClick = (inventory: IInventoryEntity) => {
     setSelectedInventory(inventory);
@@ -46,7 +59,7 @@ export default function InventoryTable({
   const handleEditSubmit = async () => {
     if (!selectedInventory) return;
     try {
-      await axios.patch(
+      const updatedEntity = await axios.patch(
         `${getWebBaseUrl()}/inventory/${selectedInventory.id}`,
         { ...selectedInventory },
         {
@@ -54,7 +67,9 @@ export default function InventoryTable({
         }
       );
       setEditOpen(false);
-      await getInventory();
+      inventoryStore.update(selectedInventory.id, updatedEntity.data);
+      // await getInventory();
+      inventoryStore.printStore();
     } catch (error) {
       console.error("Failed to update inventory", error);
     }
@@ -66,10 +81,9 @@ export default function InventoryTable({
       await axios.delete(`${getWebBaseUrl()}/inventory/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
-      setInventory((prev: IInventoryEntity[]) =>
-        prev.filter((r) => r.id !== deleteId)
-      );
+      inventoryStore.delete(deleteId);
       setDeleteId(null);
+      inventoryStore.printStore();
     } catch (err) {
       console.error("Failed to delete Inventory", err);
     }
@@ -80,9 +94,9 @@ export default function InventoryTable({
     return match ? match.name : "—";
   };
 
-  useEffect(() => {
-    getCategory();
-  }, []);
+  // useEffect(() => {
+  //   getCategory();
+  // }, []);
 
   return (
     <div className="p-4 my-4">
