@@ -6,7 +6,7 @@ import { UserRolesEnum } from "invoice-system-common";
 
 export default function RequireAuth() {
   const { initialized, authType, user } = useAuth();
-  console.log("initialized", initialized);
+  // console.log("initialized", initialized);
   const location = useLocation();
 
   if (!initialized) {

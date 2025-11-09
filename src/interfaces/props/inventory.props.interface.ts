@@ -1,15 +1,9 @@
-import type { ICategoryEntity, IInventoryEntity } from "invoice-system-common";
-import type React from "react";
-
 export interface IInventoryCreateFormProps {
-  setInventory: React.Dispatch<React.SetStateAction<IInventoryEntity[]>>;
-  category: ICategoryEntity[];
+  // category: ICategoryEntity[];
 }
 
 export interface IInventoryTableProps {
-  inventory: IInventoryEntity[];
-  category: ICategoryEntity[];
-  setInventory: React.Dispatch<React.SetStateAction<IInventoryEntity[]>>;
+  // category: ICategoryEntity[];
   getInventory(): void;
-  getCategory(): void;
+  // getCategory(): void;
 }

@@ -3,7 +3,6 @@ import {
   CurrencyEnum,
   EntityList,
   type EntityType,
-  type IInventoryEntity,
   type IRateEntity,
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
@@ -15,10 +14,10 @@ import RateTable from "./RateTable";
 
 export default function RatesPage() {
   const [rates, setRates] = useState<IRateEntity[]>([]);
-  const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
+  // const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
   const [showForm, setShowForm] = useState(false);
   const { accessToken } = useAuth();
-  const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
+  // const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
   const rateService = RegistryService.instance.get(EntityList.RATE);
 
   const getRates = async () => {
@@ -28,18 +27,18 @@ export default function RatesPage() {
     setRates(rates);
   };
 
-  const getInventory = async () => {
-    const inventories: EntityType<EntityList.INVENTORY>[] =
-      await inventoryService.search(accessToken!);
-    setInventory(inventories);
-  };
+  // const getInventory = async () => {
+  //   const inventories: EntityType<EntityList.INVENTORY>[] =
+  //     await inventoryService.search(accessToken!);
+  //   setInventory(inventories);
+  // };
 
   // Generate dropdown options once for both forms
   const currencyOptions = enumToOptions(CurrencyEnum);
 
   useEffect(() => {
     getRates();
-    getInventory();
+    // getInventory();
   }, []);
 
   return (
@@ -58,7 +57,7 @@ export default function RatesPage() {
         <RateCreateForm
           setRates={setRates}
           currencyOptions={currencyOptions}
-          inventory={inventory}
+          // inventory={inventory}
         />
       )}
 
@@ -67,7 +66,7 @@ export default function RatesPage() {
         setRates={setRates}
         currencyOptions={currencyOptions}
         getRates={getRates}
-        getInventory={getInventory}
+        // getInventory={getInventory}
       />
     </div>
   );

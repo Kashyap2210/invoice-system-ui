@@ -19,10 +19,10 @@ import {
   type IBillingResponse,
   type IBillingUpdateDto,
   type IClientEntity,
-  type IInventoryEntity,
 } from "invoice-system-common";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
+import { appRootStore } from "../../custom-state-store/app-root-store";
 import { getWebBaseUrl } from "../../helpers/constants";
 import { RegistryService } from "../../helpers/registry.service";
 import BillingLineItemRow from "./BillingLineItemRow";
@@ -42,8 +42,8 @@ export default function UpdateBillingForm({
 }: Props) {
   const { accessToken } = useAuth();
   const [clients, setClients] = useState<IClientEntity[]>([]);
-  const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
-  const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
+  // const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
+  // const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
   const clientService = RegistryService.instance.get(EntityList.CLIENT);
 
   const [billing, setBilling] = useState<IBillingUpdateDto>({
@@ -71,11 +71,14 @@ export default function UpdateBillingForm({
 
   // Fetch clients & inventory
 
-  const getInventory = async () => {
-    const inventories: EntityType<EntityList.INVENTORY>[] =
-      await inventoryService.search(accessToken!);
-    setInventory(inventories);
-  };
+  // const getInventory = async () => {
+  //   const inventories: EntityType<EntityList.INVENTORY>[] =
+  //     await inventoryService.search(accessToken!);
+  //   setInventory(inventories);
+  // };
+
+  const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
+  const inventory = inventoryStore.getAll();
 
   const getClients = async () => {
     const clients: EntityType<EntityList.CLIENT>[] = await clientService.search(
@@ -169,7 +172,7 @@ export default function UpdateBillingForm({
   useEffect(() => {
     if (open) {
       getClients();
-      getInventory();
+      // getInventory();
     }
   }, [open]);
 

@@ -27,7 +27,7 @@ export class RegistryService {
     }
 
     this.registry.set(entity, service);
-    console.log(`✅ Registered service for: ${entity}`);
+    // console.log(`✅ Registered service for: ${entity}`);
   }
 
   public get<K extends EntityList>(entity: K): ServiceMap[K] {
