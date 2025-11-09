@@ -43,7 +43,7 @@ IInventoryCreateFormProps) {
         }
       );
       inventoryStore.set(newInventory.data);
-      inventoryStore.printStore();
+      // inventoryStore.printStore();
       // setInventory((prev) => [...prev, newInventory.data]);
       alert("Inventory created successfully!");
       setFormData({
