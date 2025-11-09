@@ -1,4 +1,3 @@
-// custom-state-store/useStore.ts
 import { useSyncExternalStore } from "react";
 import type { BaseStore } from "./base-store";
 
