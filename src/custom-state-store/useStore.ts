@@ -9,6 +9,6 @@ export function useStore<T, K extends keyof T>(store: BaseStore<T, K>): T[] {
     (listener) => store.subscribe(listener), // subscribe
     () => store.getAll() // snapshot getter
   );
-  console.log("useStore snapshot:", store.getAll());
+  // console.log("useStore snapshot:", store.getAll());
   return lorem;
 }
