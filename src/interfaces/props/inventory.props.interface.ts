@@ -1,11 +1,9 @@
-import type { ICategoryEntity } from "invoice-system-common";
-
 export interface IInventoryCreateFormProps {
-  category: ICategoryEntity[];
+  // category: ICategoryEntity[];
 }
 
 export interface IInventoryTableProps {
-  category: ICategoryEntity[];
+  // category: ICategoryEntity[];
   getInventory(): void;
-  getCategory(): void;
+  // getCategory(): void;
 }

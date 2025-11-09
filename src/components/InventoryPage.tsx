@@ -1,9 +1,5 @@
 import { Box, Button } from "@mui/material";
-import {
-  EntityList,
-  type EntityType,
-  type ICategoryEntity,
-} from "invoice-system-common";
+import { EntityList, type EntityType } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
@@ -14,7 +10,7 @@ import InventoryTable from "./InventoryTable";
 
 export default function InventoryPage() {
   // const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
-  const [category, setCategory] = useState<ICategoryEntity[]>([]);
+  // const [category, setCategory] = useState<ICategoryEntity[]>([]);
   const [showForm, setShowForm] = useState(false);
   const { accessToken } = useAuth();
 
@@ -24,14 +20,14 @@ export default function InventoryPage() {
   );
 
   // services
-  const categoryService = RegistryService.instance.get(EntityList.CATEGORY);
+  // const categoryService = RegistryService.instance.get(EntityList.CATEGORY);
   const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
 
-  const getCategory = async () => {
-    const categories: EntityType<EntityList.CATEGORY>[] =
-      await categoryService.search(accessToken!);
-    setCategory(categories);
-  };
+  // const getCategory = async () => {
+  //   const categories: EntityType<EntityList.CATEGORY>[] =
+  //     await categoryService.search(accessToken!);
+  //   setCategory(categories);
+  // };
 
   // this route returns all the
   const getInventory = async () => {
@@ -45,7 +41,7 @@ export default function InventoryPage() {
   // Fetch on mount
   useEffect(() => {
     getInventory();
-    getCategory();
+    // getCategory();
   }, []);
 
   return (
@@ -60,12 +56,12 @@ export default function InventoryPage() {
         </Button>
       </Box>
 
-      {showForm && <InventoryCreateForm category={category} />}
+      {showForm && <InventoryCreateForm />}
 
       <InventoryTable
-        category={category}
+        // category={category}
         getInventory={getInventory}
-        getCategory={getCategory}
+        // getCategory={getCategory}
       />
     </div>
   );

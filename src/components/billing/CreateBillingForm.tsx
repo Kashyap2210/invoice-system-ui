@@ -24,6 +24,7 @@ import { appRootStore } from "../../custom-state-store/app-root-store";
 import { getWebBaseUrl } from "../../helpers/constants";
 import { RegistryService } from "../../helpers/registry.service";
 import BillingLineItemRow from "./BillingLineItemRow";
+import { useStore } from "../../custom-state-store/useStore";
 
 interface Props {
   open: boolean;
@@ -39,7 +40,7 @@ export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
   const clientService = RegistryService.instance.get(EntityList.CLIENT);
 
   const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
-  const inventory = inventoryStore.getAll();
+  const inventory = useStore(inventoryStore);
 
   const getInitialBillingState = (): IBillingCreateDtoV2 => ({
     startDate: "",

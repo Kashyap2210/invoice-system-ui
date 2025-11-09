@@ -1,21 +1,24 @@
-import { useState } from "react";
-import type { ICategoryCreateFormProps } from "../interfaces/props/category.props.interface";
-import { useAuth } from "../context/AuthProvider";
-import type { AxiosResponse } from "axios";
-import type { ICategoryEntity } from "invoice-system-common";
-import axios from "axios";
 import { Box, Button, TextField } from "@mui/material";
+import type { AxiosResponse } from "axios";
+import axios from "axios";
+import { EntityList, type ICategoryEntity } from "invoice-system-common";
+import { useState } from "react";
+import { useAuth } from "../context/AuthProvider";
+import { appRootStore } from "../custom-state-store/app-root-store";
 import { getWebBaseUrl } from "../helpers/constants";
+import type { ICategoryCreateFormProps } from "../interfaces/props/category.props.interface";
 
-export default function CategoryCreateForm({
-  setCategory,
-}: ICategoryCreateFormProps) {
+export default function CategoryCreateForm({}: // setCategory,
+ICategoryCreateFormProps) {
   const [formData, setFormData] = useState({
     name: "",
     description: "",
     categoryId: 0,
   });
   const { accessToken } = useAuth();
+
+  const categoryStore = appRootStore.getStore(EntityList.CATEGORY);
+  // const category = categoryStore.getAll();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -31,7 +34,8 @@ export default function CategoryCreateForm({
           headers: { Authorization: `Bearer ${accessToken}` },
         }
       );
-      setCategory((prev: ICategoryEntity[]) => [...prev, newCategory.data]);
+      // setCategory((prev: ICategoryEntity[]) => [...prev, newCategory.data]);
+      categoryStore.set(newCategory.data);
       alert("Category created successfully!");
       setFormData({
         name: "",

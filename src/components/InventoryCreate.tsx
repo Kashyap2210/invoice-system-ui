@@ -4,13 +4,14 @@ import { EntityList, type IInventoryEntity } from "invoice-system-common";
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
+import { useStore } from "../custom-state-store/useStore";
 import { getWebBaseUrl } from "../helpers/constants";
 import type { IInventoryCreateFormProps } from "../interfaces/props/inventory.props.interface";
+import type { CategoryStore } from "../states/category.store";
 import type { InventoryStore } from "../states/inventory.store";
 
-export default function InventoryCreateForm({
-  category,
-}: IInventoryCreateFormProps) {
+export default function InventoryCreateForm({}: // category,
+IInventoryCreateFormProps) {
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -21,6 +22,11 @@ export default function InventoryCreateForm({
   const inventoryStore: InventoryStore = appRootStore.getStore(
     EntityList.INVENTORY
   );
+
+  const categoryStore: CategoryStore = appRootStore.getStore(
+    EntityList.CATEGORY
+  );
+  const category = useStore(categoryStore);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });

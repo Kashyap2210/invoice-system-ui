@@ -10,16 +10,22 @@ import {
   TextField,
 } from "@mui/material";
 import axios from "axios";
-import { UserRolesEnum, type ICategoryEntity } from "invoice-system-common";
+import {
+  EntityList,
+  UserRolesEnum,
+  type ICategoryEntity,
+} from "invoice-system-common";
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import { appRootStore } from "../custom-state-store/app-root-store";
+import { getWebBaseUrl } from "../helpers/constants";
 import type { ICategoryTableProps } from "../interfaces/props/category.props.interface";
 import DialogeGenericComponent from "./common/DialougeContent";
-import { getWebBaseUrl } from "../helpers/constants";
+import { useStore } from "../custom-state-store/useStore";
 
 export default function CategoryTable({
-  category,
-  setCategory,
+  // category,
+  // setCategory,
   getCategory,
 }: ICategoryTableProps) {
   const [editOpen, setEditOpen] = useState(false);
@@ -28,6 +34,9 @@ export default function CategoryTable({
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
   const { user, accessToken } = useAuth();
+
+  const categoryStore = appRootStore.getStore(EntityList.CATEGORY);
+  const category = useStore(categoryStore);
 
   const handleEditClick = (category: ICategoryEntity) => {
     setSelectedCategory(category);
@@ -43,7 +52,7 @@ export default function CategoryTable({
   const handleEditSubmit = async () => {
     if (!selectedCategory) return;
     try {
-      await axios.patch(
+      const updatedResponse = await axios.patch(
         `${getWebBaseUrl()}/category/${selectedCategory.id}`,
         { ...selectedCategory },
         {
@@ -51,7 +60,7 @@ export default function CategoryTable({
         }
       );
       setEditOpen(false);
-      getCategory();
+      categoryStore.update(selectedCategory.id, updatedResponse.data);
     } catch (error) {
       console.error("Failed to update category", error);
     }
@@ -63,9 +72,7 @@ export default function CategoryTable({
       await axios.delete(`${getWebBaseUrl()}/category/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
-      setCategory((prev: ICategoryEntity[]) =>
-        prev.filter((r) => r.id !== deleteId)
-      );
+      categoryStore.delete(deleteId);
       setDeleteId(null);
     } catch (err) {
       console.error("Failed to delete category", err);

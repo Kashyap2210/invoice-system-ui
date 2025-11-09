@@ -16,7 +16,7 @@ import {
   UserRolesEnum,
   type IInventoryEntity,
 } from "invoice-system-common";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import { useStore } from "../custom-state-store/useStore";
@@ -26,10 +26,10 @@ import type { InventoryStore } from "../states/inventory.store";
 import DialogeGenericComponent from "./common/DialougeContent";
 
 export default function InventoryTable({
-  category,
+  // category,
   getInventory,
-  getCategory,
-}: IInventoryTableProps) {
+}: // getCategory,
+IInventoryTableProps) {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedInventory, setSelectedInventory] =
     useState<IInventoryEntity | null>(null);
@@ -39,8 +39,11 @@ export default function InventoryTable({
   const inventoryStore: InventoryStore = appRootStore.getStore(
     EntityList.INVENTORY
   );
+  const categoryStore = appRootStore.getStore(EntityList.CATEGORY);
+
   const inventory: IInventoryEntity[] = useStore(inventoryStore);
-  console.log("inventory", inventory);
+  const category = categoryStore.getAll();
+  // console.log("inventory", inventory);
 
   const handleEditClick = (inventory: IInventoryEntity) => {
     setSelectedInventory(inventory);
@@ -91,9 +94,9 @@ export default function InventoryTable({
     return match ? match.name : "—";
   };
 
-  useEffect(() => {
-    getCategory();
-  }, []);
+  // useEffect(() => {
+  //   getCategory();
+  // }, []);
 
   return (
     <div className="p-4 my-4">
