@@ -1,13 +1,14 @@
 import { Box, Button, MenuItem, TextField } from "@mui/material";
 import axios, { type AxiosResponse } from "axios";
-import type { IInventoryEntity } from "invoice-system-common";
+import { EntityList, type IInventoryEntity } from "invoice-system-common";
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import { appRootStore } from "../custom-state-store/app-root-store";
 import { getWebBaseUrl } from "../helpers/constants";
 import type { IInventoryCreateFormProps } from "../interfaces/props/inventory.props.interface";
+import type { InventoryStore } from "../states/inventory.store";
 
 export default function InventoryCreateForm({
-  setInventory,
   category,
 }: IInventoryCreateFormProps) {
   const [formData, setFormData] = useState({
@@ -16,6 +17,10 @@ export default function InventoryCreateForm({
     categoryId: 0,
   });
   const { accessToken } = useAuth();
+
+  const inventoryStore: InventoryStore = appRootStore.getStore(
+    EntityList.INVENTORY
+  );
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -31,7 +36,9 @@ export default function InventoryCreateForm({
           headers: { Authorization: `Bearer ${accessToken}` },
         }
       );
-      setInventory((prev) => [...prev, newInventory.data]);
+      inventoryStore.set(newInventory.data);
+      inventoryStore.printStore();
+      // setInventory((prev) => [...prev, newInventory.data]);
       alert("Inventory created successfully!");
       setFormData({
         name: "",
