@@ -12,14 +12,14 @@ import {
 } from "@mui/material";
 import axios from "axios";
 import type {
-  EntityType,
   IBillingResponse,
   IBillingSearchResponse,
-  IClientEntity,
 } from "invoice-system-common";
 import { BillingActionEnum, EntityList } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
+import { appRootStore } from "../../custom-state-store/app-root-store";
+import { useStore } from "../../custom-state-store/useStore";
 import { getWebBaseUrl } from "../../helpers/constants";
 import { RegistryService } from "../../helpers/registry.service";
 import BillingDetails from "./BillingDetails";
@@ -27,15 +27,19 @@ import CreateBillingForm from "./CreateBillingForm";
 
 export default function BillingTable() {
   const [billings, setBillings] = useState<IBillingSearchResponse>([]);
-  const [clients, setClients] = useState<IClientEntity[]>([]);
   const [selectedBilling, setSelectedBilling] =
     useState<IBillingResponse | null>(null);
   const [openCreate, setOpenCreate] = useState(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedActionBilling, setSelectedActionBilling] =
     useState<IBillingResponse | null>(null);
+
   const clientService = RegistryService.instance.get(EntityList.CLIENT);
   const billingService = RegistryService.instance.get(EntityList.BILLING);
+
+  // Fetch clients
+  const clientStore = appRootStore.getStore(EntityList.CLIENT);
+  const clients = useStore(clientStore);
 
   const { accessToken } = useAuth();
 
@@ -45,15 +49,6 @@ export default function BillingTable() {
     if (billings) {
       setBillings(billings);
     }
-  };
-
-  // Fetch clients
-
-  const getClients = async () => {
-    const clients: EntityType<EntityList.CLIENT>[] = await clientService.search(
-      accessToken!
-    );
-    setClients(clients);
   };
 
   const handleOpenPdf = (url: string | null) => {
@@ -93,7 +88,28 @@ export default function BillingTable() {
     }
   };
 
+  useEffect(() => {
+    fetchBillings();
+  }, []);
+
+  useEffect(() => {
+    const getClient = async () => {
+      const fetchedClient = await clientService.search(accessToken!);
+      clientStore.setMany(fetchedClient);
+    };
+
+    if (clients.length === 0) {
+      getClient();
+    }
+  }, [clients.length, clientService, clientStore, accessToken]);
+
   if (selectedBilling) {
+    console.log("clients", clients);
+    const clientName =
+      clients.find(
+        (client) => client.id === selectedBilling.billingEntity.clientId
+      )?.name || "Unknown Client";
+    console.log("clientName", clientName);
     return (
       <BillingDetails
         billingResponse={selectedBilling}
@@ -109,11 +125,6 @@ export default function BillingTable() {
       />
     );
   }
-
-  useEffect(() => {
-    fetchBillings();
-    getClients();
-  }, []);
 
   return (
     <div className="p-4">
@@ -154,7 +165,10 @@ export default function BillingTable() {
               <TableCell>
                 <Button
                   variant="text"
-                  onClick={() => setSelectedBilling(billing)}
+                  onClick={() => {
+                    console.log("billing", billing);
+                    setSelectedBilling(billing);
+                  }}
                 >
                   {billing.billingEntity.invoiceNo}
                 </Button>

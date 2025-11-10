@@ -1,14 +1,12 @@
 import { Box, Button, TextField, Typography } from "@mui/material";
 import axios, { type AxiosResponse } from "axios";
-import type { IClientEntity } from "invoice-system-common";
+import { EntityList, type IClientEntity } from "invoice-system-common";
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import { appRootStore } from "../custom-state-store/app-root-store";
 import { getWebBaseUrl } from "../helpers/constants";
-import type { ClientCreateFormProps } from "../interfaces/props/clients.props.interface";
 
-export default function CreateClientForm({
-  setClients,
-}: ClientCreateFormProps) {
+export default function CreateClientForm() {
   const [formData, setFormData] = useState({
     name: "",
     referenceClientId: "",
@@ -22,6 +20,8 @@ export default function CreateClientForm({
     country: "",
   });
   const { accessToken } = useAuth();
+
+  const clientStore = appRootStore.getStore(EntityList.CLIENT);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -44,7 +44,7 @@ export default function CreateClientForm({
         }
       );
       const newClient = res.data;
-      setClients((prev: IClientEntity[]) => [...prev, newClient]); // add to table
+      clientStore.set(newClient); // add to table
       alert("Client created successfully!");
       setFormData({
         name: "",

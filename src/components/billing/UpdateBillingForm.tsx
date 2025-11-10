@@ -14,15 +14,14 @@ import {
   BillingActionEnum,
   BillingLineItemsActionEnum,
   EntityList,
-  type EntityType,
   type IBillingLineItemUpdateDto,
   type IBillingResponse,
   type IBillingUpdateDto,
-  type IClientEntity,
 } from "invoice-system-common";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
 import { appRootStore } from "../../custom-state-store/app-root-store";
+import { useStore } from "../../custom-state-store/useStore";
 import { getWebBaseUrl } from "../../helpers/constants";
 import { RegistryService } from "../../helpers/registry.service";
 import BillingLineItemRow from "./BillingLineItemRow";
@@ -41,7 +40,6 @@ export default function UpdateBillingForm({
   onSuccess,
 }: Props) {
   const { accessToken } = useAuth();
-  const [clients, setClients] = useState<IClientEntity[]>([]);
   // const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
   // const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
   const clientService = RegistryService.instance.get(EntityList.CLIENT);
@@ -80,12 +78,8 @@ export default function UpdateBillingForm({
   const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
   const inventory = inventoryStore.getAll();
 
-  const getClients = async () => {
-    const clients: EntityType<EntityList.CLIENT>[] = await clientService.search(
-      accessToken!
-    );
-    setClients(clients);
-  };
+  const clientStore = appRootStore.getStore(EntityList.CLIENT);
+  const clients = useStore(clientStore);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -170,11 +164,15 @@ export default function UpdateBillingForm({
   };
 
   useEffect(() => {
-    if (open) {
-      getClients();
-      // getInventory();
+    const getClient = async () => {
+      const fetchedClient = await clientService.search(accessToken!);
+      clientStore.setMany(fetchedClient);
+    };
+
+    if (clients.length === 0) {
+      getClient();
     }
-  }, [open]);
+  }, [clients.length, clientService, clientStore, accessToken]);
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg">
