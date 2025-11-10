@@ -13,18 +13,16 @@ import axios from "axios";
 import {
   BillingRateTenureEnum,
   EntityList,
-  type EntityType,
   type IBillingCreateDtoV2,
   type IBillingLineItemCreateDto,
-  type IClientEntity,
 } from "invoice-system-common";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
 import { appRootStore } from "../../custom-state-store/app-root-store";
+import { useStore } from "../../custom-state-store/useStore";
 import { getWebBaseUrl } from "../../helpers/constants";
 import { RegistryService } from "../../helpers/registry.service";
 import BillingLineItemRow from "./BillingLineItemRow";
-import { useStore } from "../../custom-state-store/useStore";
 
 interface Props {
   open: boolean;
@@ -33,7 +31,6 @@ interface Props {
 }
 
 export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
-  const [clients, setClients] = useState<IClientEntity[]>([]);
   const { user, accessToken } = useAuth();
   // const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
   // const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
@@ -41,6 +38,8 @@ export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
 
   const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
   const inventory = useStore(inventoryStore);
+  const clientStore = appRootStore.getStore(EntityList.CLIENT);
+  const clients = useStore(clientStore);
 
   const getInitialBillingState = (): IBillingCreateDtoV2 => ({
     startDate: "",
@@ -112,15 +111,15 @@ export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
     }));
   };
 
-  const getClients = async () => {
-    try {
-      const clients: EntityType<EntityList.CLIENT>[] =
-        await clientService.search(accessToken!);
-      setClients(clients);
-    } catch (error) {
-      console.error("Failed to fetch clients", error);
-    }
-  };
+  // const getClients = async () => {
+  //   try {
+  //     const clients: EntityType<EntityList.CLIENT>[] =
+  //       await clientService.search(accessToken!);
+  //     setClients(clients);
+  //   } catch (error) {
+  //     console.error("Failed to fetch clients", error);
+  //   }
+  // };
 
   const handleClientChange = (clientId: number) => {
     setBilling((prev) => ({ ...prev, clientId }));
@@ -170,9 +169,20 @@ export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
     setBilling(getInitialBillingState());
 
     // Fetch required data in parallel
-    getClients();
+    // getClients();
     // getInventory();
   }, [open]);
+
+  useEffect(() => {
+    const getClient = async () => {
+      const fetchedClient = await clientService.search(accessToken!);
+      clientStore.setMany(fetchedClient);
+    };
+
+    if (clients.length === 0) {
+      getClient();
+    }
+  }, [clients.length, clientService, clientStore, accessToken]);
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg">
