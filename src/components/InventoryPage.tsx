@@ -60,7 +60,7 @@ export default function InventoryPage() {
 
       <InventoryTable
         // category={category}
-        getInventory={getInventory}
+        // getInventory={getInventory}
         // getCategory={getCategory}
       />
     </div>

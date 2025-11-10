@@ -1,4 +1,4 @@
-import type { CurrencyEnum, IRateEntity } from "invoice-system-common";
+import type { CurrencyEnum } from "invoice-system-common";
 
 export interface Lorem<T> {
   label: string;
@@ -6,14 +6,14 @@ export interface Lorem<T> {
 }
 
 export interface IRateCreateFormProps {
-  setRates: React.Dispatch<React.SetStateAction<IRateEntity[]>>;
+  // setRates: React.Dispatch<React.SetStateAction<IRateEntity[]>>;
   currencyOptions: Lorem<CurrencyEnum>[];
   // inventory: IInventoryEntity[];
 }
 
 export interface IRateTableProps {
-  rates: IRateEntity[];
-  setRates: React.Dispatch<React.SetStateAction<IRateEntity[]>>;
+  // rates: IRateEntity[];
+  // setRates: React.Dispatch<React.SetStateAction<IRateEntity[]>>;
   currencyOptions: Lorem<CurrencyEnum>[];
   getRates(): void;
   // getInventory(): void;

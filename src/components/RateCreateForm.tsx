@@ -7,13 +7,13 @@ import {
 } from "invoice-system-common";
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
-import type { IRateCreateFormProps } from "../interfaces/props/rates.props.interface";
-import { getWebBaseUrl } from "../helpers/constants";
 import { appRootStore } from "../custom-state-store/app-root-store";
+import { getWebBaseUrl } from "../helpers/constants";
+import type { IRateCreateFormProps } from "../interfaces/props/rates.props.interface";
+import type { RateStore } from "../stores/rate.store";
 
-export default function RateCreateForm({
-  setRates,
-}: // inventory,
+export default function RateCreateForm({}: // setRates,
+// inventory,
 IRateCreateFormProps) {
   const [formData, setFormData] = useState({
     currency: "" as keyof typeof CurrencyEnum | "",
@@ -22,6 +22,8 @@ IRateCreateFormProps) {
     startDate: "",
     endDate: "",
   });
+
+  const rateStore: RateStore = appRootStore.getStore(EntityList.RATE);
 
   const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
   const inventory = inventoryStore.getAll();
@@ -50,7 +52,7 @@ IRateCreateFormProps) {
         }
       );
       const newRate = res.data;
-      setRates((prev) => [...prev, newRate]);
+      rateStore.set(newRate);
       alert("Rate created successfully!");
       setFormData({
         currency: "",
