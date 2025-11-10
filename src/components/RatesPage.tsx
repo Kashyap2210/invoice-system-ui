@@ -3,28 +3,31 @@ import {
   CurrencyEnum,
   EntityList,
   type EntityType,
-  type IRateEntity,
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import { appRootStore } from "../custom-state-store/app-root-store";
 import { enumToOptions } from "../helpers/enum.label";
 import { RegistryService } from "../helpers/registry.service";
+import type { RateStore } from "../stores/rate.store";
 import RateCreateForm from "./RateCreateForm";
 import RateTable from "./RateTable";
 
 export default function RatesPage() {
-  const [rates, setRates] = useState<IRateEntity[]>([]);
   // const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
   const [showForm, setShowForm] = useState(false);
   const { accessToken } = useAuth();
   // const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
   const rateService = RegistryService.instance.get(EntityList.RATE);
 
+  const rateStore: RateStore = appRootStore.getStore(EntityList.RATE);
+
   const getRates = async () => {
     const rates: EntityType<EntityList.RATE>[] = await rateService.search(
       accessToken!
     );
-    setRates(rates);
+    rateStore.clear();
+    rateStore.setMany(rates);
   };
 
   // const getInventory = async () => {
@@ -55,15 +58,15 @@ export default function RatesPage() {
 
       {showForm && (
         <RateCreateForm
-          setRates={setRates}
+          // setRates={setRates}
           currencyOptions={currencyOptions}
           // inventory={inventory}
         />
       )}
 
       <RateTable
-        rates={rates}
-        setRates={setRates}
+        // rates={rates}
+        // setRates={setRates}
         currencyOptions={currencyOptions}
         getRates={getRates}
         // getInventory={getInventory}

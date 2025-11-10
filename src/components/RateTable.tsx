@@ -14,22 +14,24 @@ import axios from "axios";
 import {
   EntityList,
   UserRolesEnum,
-  type IRateEntity
+  type IRateEntity,
 } from "invoice-system-common";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
+import { useStore } from "../custom-state-store/useStore";
 import { getWebBaseUrl } from "../helpers/constants";
 import { formatDate } from "../helpers/date.code";
+import { RegistryService } from "../helpers/registry.service";
 import type { IRateTableProps } from "../interfaces/props/rates.props.interface";
 import DialogeGenericComponent from "./common/DialougeContent";
 
 export default function RateTable({
-  rates,
-  setRates,
+  // rates,
+  // setRates,
   currencyOptions,
-  getRates,
-}: // getInventory,
+}: // getRates,
+// getInventory,
 IRateTableProps) {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedRate, setSelectedRate] = useState<IRateEntity | null>(null);
@@ -38,12 +40,12 @@ IRateTableProps) {
 
   const { user, accessToken } = useAuth();
 
+  const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
   const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
-  const inventory = inventoryStore.getAll();
+  const inventory = useStore(inventoryStore);
 
-  // useEffect(() => {
-  //   // getInventory();
-  // }, []);
+  const rateStore = appRootStore.getStore(EntityList.RATE);
+  const rates = useStore(rateStore);
 
   // 🔹 Helper to get inventory name
   const getInventoryName = (inventoryId: number) => {
@@ -65,7 +67,7 @@ IRateTableProps) {
   const handleEditSubmit = async () => {
     if (!selectedRate) return;
     try {
-      await axios.patch(
+      const response = await axios.patch(
         `${getWebBaseUrl()}/rate/${selectedRate.id}`,
         { ...selectedRate },
         {
@@ -73,7 +75,7 @@ IRateTableProps) {
         }
       );
       setEditOpen(false);
-      await getRates();
+      rateStore.update(selectedRate.id, response.data);
     } catch (error) {
       console.error("Failed to update rate", error);
     }
@@ -85,20 +87,26 @@ IRateTableProps) {
       await axios.delete(`${getWebBaseUrl()}/rate/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
-      setRates((prev) => prev.filter((r) => r.id !== deleteId));
+      rateStore.delete(deleteId);
       setDeleteId(null);
     } catch (err) {
       console.error("Failed to delete rate", err);
     }
   };
 
+  useEffect(() => {
+    const getInventory = async () => {
+      const fetchedInventories = await inventoryService.search(accessToken!);
+      inventoryStore.setMany(fetchedInventories);
+    };
+
+    if (rates.length === 0) {
+      getInventory();
+    }
+  }, [inventory.length, inventoryService, inventoryStore, accessToken]);
+
   return (
     <div className="p-4 my-4">
-      <Button onClick={getRates} variant="contained" color="primary">
-        Refresh Rates
-      </Button>
-      <h2 className="text-xl font-semibold mb-4 mt-4">Rates Table</h2>
-
       <table className="min-w-full border border-gray-300 rounded-xl overflow-hidden">
         <thead className="bg-gray-100">
           <tr>

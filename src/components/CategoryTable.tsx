@@ -18,16 +18,11 @@ import {
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
-import { getWebBaseUrl } from "../helpers/constants";
-import type { ICategoryTableProps } from "../interfaces/props/category.props.interface";
-import DialogeGenericComponent from "./common/DialougeContent";
 import { useStore } from "../custom-state-store/useStore";
+import { getWebBaseUrl } from "../helpers/constants";
+import DialogeGenericComponent from "./common/DialougeContent";
 
-export default function CategoryTable({
-  // category,
-  // setCategory,
-  getCategory,
-}: ICategoryTableProps) {
+export default function CategoryTable() {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] =
     useState<ICategoryEntity | null>(null);
@@ -81,11 +76,6 @@ export default function CategoryTable({
 
   return (
     <div className="p-4 my-4">
-      <Button onClick={getCategory} variant="contained" color="primary">
-        Get Category
-      </Button>
-      <h2 className="text-xl font-semibold mb-4 mt-4">Category Table</h2>
-
       <table className="min-w-full border border-gray-300 rounded-xl overflow-hidden">
         <thead className="bg-gray-100">
           <tr>
