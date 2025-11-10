@@ -22,7 +22,7 @@ import { appRootStore } from "../custom-state-store/app-root-store";
 import { useStore } from "../custom-state-store/useStore";
 import { getWebBaseUrl } from "../helpers/constants";
 import type { IInventoryTableProps } from "../interfaces/props/inventory.props.interface";
-import type { InventoryStore } from "../states/inventory.store";
+import type { InventoryStore } from "../stores/inventory.store";
 import DialogeGenericComponent from "./common/DialougeContent";
 
 export default function InventoryTable({
