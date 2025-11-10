@@ -35,7 +35,7 @@ export default function InventoryPage() {
       await inventoryService.search(accessToken!);
     inventoryStore.clear();
     inventoryStore.setMany(inventories);
-    inventoryStore.printStore();
+    // inventoryStore.printStore();
   };
 
   // Fetch on mount

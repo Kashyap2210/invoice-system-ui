@@ -67,7 +67,7 @@ export default function InventoryTable() {
       setEditOpen(false);
       inventoryStore.update(selectedInventory.id, updatedEntity.data);
       // await getInventory();
-      inventoryStore.printStore();
+      // inventoryStore.printStore();
     } catch (error) {
       console.error("Failed to update inventory", error);
     }
@@ -81,7 +81,7 @@ export default function InventoryTable() {
       });
       inventoryStore.delete(deleteId);
       setDeleteId(null);
-      inventoryStore.printStore();
+      // inventoryStore.printStore();
     } catch (err) {
       console.error("Failed to delete Inventory", err);
     }
