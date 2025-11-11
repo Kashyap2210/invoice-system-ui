@@ -9,12 +9,13 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import axios from "axios";
+import axios, { type AxiosResponse } from "axios";
 import {
   BillingRateTenureEnum,
   EntityList,
   type IBillingCreateDtoV2,
   type IBillingLineItemCreateDto,
+  type IBillingResponse,
 } from "invoice-system-common";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
@@ -27,10 +28,9 @@ import BillingLineItemRow from "./BillingLineItemRow";
 interface Props {
   open: boolean;
   onClose: () => void;
-  onSuccess: () => void;
 }
 
-export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
+export default function CreateBillingForm({ open, onClose }: Props) {
   const { user, accessToken } = useAuth();
   // const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
   // const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
@@ -40,6 +40,7 @@ export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
   const inventory = useStore(inventoryStore);
   const clientStore = appRootStore.getStore(EntityList.CLIENT);
   const clients = useStore(clientStore);
+  const billingStore = appRootStore.getStore(EntityList.BILLING);
 
   const getInitialBillingState = (): IBillingCreateDtoV2 => ({
     startDate: "",
@@ -134,7 +135,7 @@ export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
   const handleSubmit = async () => {
     try {
       // console.log("billing", billing);
-      await axios.post(
+      const response: AxiosResponse<IBillingResponse> = await axios.post(
         `${getWebBaseUrl()}/billing`,
         {
           ...billing,
@@ -145,8 +146,8 @@ export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
           headers: { Authorization: `Bearer ${accessToken}` },
         }
       );
+      billingStore.set(response.data);
       onClose();
-      onSuccess();
     } catch (err) {
       console.error("Failed to create billing", err);
     }
