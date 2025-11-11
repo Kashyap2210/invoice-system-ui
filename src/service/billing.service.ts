@@ -2,7 +2,7 @@ import axios from "axios";
 import {
   EntityList,
   type EntityType,
-  type IBillingSearchResponse,
+  type IBillingResponse
 } from "invoice-system-common";
 import { BaseService } from "../helpers/base.service";
 import { getWebBaseUrl } from "../helpers/constants";
@@ -20,7 +20,7 @@ export class BillingService extends BaseService<
 
   async search(accessToken: string) {
     try {
-      const response = await axios.post<IBillingSearchResponse>(
+      const response = await axios.post<IBillingResponse[]>(
         `${getWebBaseUrl()}/${EntityList.BILLING}/search`,
         {},
         { headers: { Authorization: `Bearer ${accessToken}` } }

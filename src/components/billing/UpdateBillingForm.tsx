@@ -74,6 +74,7 @@ export default function UpdateBillingForm({
   //     await inventoryService.search(accessToken!);
   //   setInventory(inventories);
   // };
+  const billingStore = appRootStore.getStore(EntityList.BILLING);
 
   const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
   const inventory = inventoryStore.getAll();
@@ -146,7 +147,7 @@ export default function UpdateBillingForm({
 
   const handleSubmit = async () => {
     try {
-      await axios.patch(
+      const updatedBillingRes = await axios.patch(
         `${getWebBaseUrl()}/billing/${billingData.billingEntity.id}`,
         {
           ...billing,
@@ -156,6 +157,7 @@ export default function UpdateBillingForm({
           headers: { Authorization: `Bearer ${accessToken}` },
         }
       );
+      billingStore.update(billingData.billingEntity.id, updatedBillingRes.data);
       onClose();
       onSuccess();
     } catch (err) {
