@@ -96,7 +96,10 @@ IRateTableProps) {
 
   useEffect(() => {
     const getInventory = async () => {
-      const fetchedInventories = await inventoryService.search(accessToken!);
+      const fetchedInventories = await inventoryService.search(
+        accessToken!,
+        {}
+      );
       inventoryStore.setMany(fetchedInventories);
     };
 

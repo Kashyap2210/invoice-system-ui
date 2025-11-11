@@ -15,7 +15,7 @@
 //     if (data.length === 0) {
 //       const fetchData = async () => {
 //         try {
-//           const fetched = await service.search(accessToken);
+//           const fetched = await service.search(accessToken, {});
 //           store.setMany(fetched);
 //         } catch (error) {
 //           console.error(`Failed to load ${entity}:`, error);

@@ -167,7 +167,7 @@ export default function UpdateBillingForm({
 
   useEffect(() => {
     const getClient = async () => {
-      const fetchedClient = await clientService.search(accessToken!);
+      const fetchedClient = await clientService.search(accessToken!, {});
       clientStore.setMany(fetchedClient);
     };
 

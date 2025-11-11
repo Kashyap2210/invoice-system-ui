@@ -11,12 +11,12 @@ export class BaseService<T extends EntityType<EntityList>> {
   async baseSearch(
     accessToken: string | null,
     entityList: EntityList,
-    filters?: IEntityFilterData<EntityType<EntityList>>
+    filters: IEntityFilterData<EntityType<EntityList>>
   ): Promise<T[]> {
     try {
       const response: AxiosResponse<T[]> = await axios.post(
         `${getWebBaseUrl()}/${entityList}/search`,
-        filters ?? {},
+        filters,
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );
       return response.data;

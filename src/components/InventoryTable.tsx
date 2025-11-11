@@ -94,7 +94,7 @@ export default function InventoryTable() {
 
   useEffect(() => {
     const getCategory = async () => {
-      const fetchedCategories = await categoryService.search(accessToken!);
+      const fetchedCategories = await categoryService.search(accessToken!, {});
       categoryStore.setMany(fetchedCategories);
     };
 

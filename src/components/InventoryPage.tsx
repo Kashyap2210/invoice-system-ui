@@ -32,7 +32,7 @@ export default function InventoryPage() {
   // this route returns all the
   const getInventory = async () => {
     const inventories: EntityType<EntityList.INVENTORY>[] =
-      await inventoryService.search(accessToken!);
+      await inventoryService.search(accessToken!, {});
     inventoryStore.clear();
     inventoryStore.setMany(inventories);
     // inventoryStore.printStore();
@@ -59,9 +59,9 @@ export default function InventoryPage() {
       {showForm && <InventoryCreateForm />}
 
       <InventoryTable
-        // category={category}
-        // getInventory={getInventory}
-        // getCategory={getCategory}
+      // category={category}
+      // getInventory={getInventory}
+      // getCategory={getCategory}
       />
     </div>
   );

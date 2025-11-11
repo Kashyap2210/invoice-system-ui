@@ -46,7 +46,7 @@ const OrganizationDashboard: React.FC = () => {
   const fetchOrganizations = async () => {
     setLoading(true);
     try {
-      const organizations = await organizationService.search(accessToken!);
+      const organizations = await organizationService.search(accessToken!, {});
       setOrganizations(organizations);
     } finally {
       setLoading(false);
