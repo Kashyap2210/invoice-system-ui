@@ -4,7 +4,6 @@ import {
   EntityList,
   type IBillingLineItemCreateDto,
   type IBillingLineItemUpdateDto,
-  type IInventoryEntity,
 } from "invoice-system-common";
 import { useEffect } from "react";
 import { useAuth } from "../../context/AuthProvider";
@@ -14,7 +13,7 @@ import { RegistryService } from "../../helpers/registry.service";
 
 interface Props {
   item: IBillingLineItemCreateDto | IBillingLineItemUpdateDto; // ✅ accept both
-  inventoryList: IInventoryEntity[];
+  // inventoryList: IInventoryEntity[];
   onChange: (
     updated: Partial<IBillingLineItemCreateDto | IBillingLineItemUpdateDto>
   ) => void;
@@ -22,7 +21,7 @@ interface Props {
 }
 export default function BillingLineItemRow({
   item,
-  inventoryList,
+  // inventoryList,
   onChange,
   onRemove,
 }: Props) {
@@ -30,8 +29,12 @@ export default function BillingLineItemRow({
   const { accessToken } = useAuth();
 
   const rateService = RegistryService.instance.get(EntityList.RATE);
+  const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
+
   const rateStore = appRootStore.getStore(EntityList.RATE);
   let rates = useStore(rateStore);
+  const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
+  let inventoryList = useStore(inventoryStore);
 
   const calculateTotal = (quantity: number, rateAmount?: number) =>
     (rateAmount ?? 0) * quantity;
@@ -59,6 +62,20 @@ export default function BillingLineItemRow({
       getRates();
     }
   }, [rates.length, rateService, rateStore, accessToken]);
+
+  useEffect(() => {
+    const getInventory = async () => {
+      const fetchedInventories = await inventoryService.search(
+        accessToken!,
+        {}
+      );
+      inventoryStore.setMany(fetchedInventories);
+    };
+
+    if (rates.length === 0) {
+      getInventory();
+    }
+  }, [inventoryList.length, inventoryService, inventoryStore, accessToken]);
 
   return (
     <Grid container spacing={2} alignItems="center" className="mb-2">
