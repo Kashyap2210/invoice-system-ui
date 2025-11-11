@@ -175,7 +175,7 @@ export default function CreateBillingForm({ open, onClose, onSuccess }: Props) {
 
   useEffect(() => {
     const getClient = async () => {
-      const fetchedClient = await clientService.search(accessToken!);
+      const fetchedClient = await clientService.search(accessToken!, {});
       clientStore.setMany(fetchedClient);
     };
 

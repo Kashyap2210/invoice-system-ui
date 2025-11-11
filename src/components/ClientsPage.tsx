@@ -16,7 +16,7 @@ export default function ClientsPage() {
   const getClients = async () => {
     try {
       const clients: EntityType<EntityList.CLIENT>[] =
-        await clientService.search(accessToken!);
+        await clientService.search(accessToken!, {});
       // setClients(clients);
       clientStore.setMany(clients);
     } catch (error) {

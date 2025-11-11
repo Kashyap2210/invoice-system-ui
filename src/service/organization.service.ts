@@ -2,6 +2,7 @@ import axios from "axios";
 import {
   EntityList,
   type EntityType,
+  type IOrganizationEntityFilterDto,
   type IOrganizationSearchResponse,
 } from "invoice-system-common";
 import { BaseService } from "../helpers/base.service";
@@ -18,11 +19,14 @@ export class OrganizationService extends BaseService<
     RegistryService.instance.register(this.entity, this);
   }
 
-  async search(accessToken: string): Promise<IOrganizationSearchResponse[]> {
+  async search(
+    accessToken: string,
+    filters: IOrganizationEntityFilterDto
+  ): Promise<IOrganizationSearchResponse[]> {
     try {
       const res = await axios.post<IOrganizationSearchResponse[]>(
         `${getWebBaseUrl()}/${EntityList.ORGANIZATION}/search`,
-        {},
+        filters,
         {
           headers: {
             Authorization: `Bearer ${accessToken}`,

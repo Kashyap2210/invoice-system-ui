@@ -16,7 +16,7 @@ export class UserService extends BaseService<EntityType<EntityList.USER>> {
 
   search(
     accessToken: string,
-    filters?: IEntityFilterData<EntityType<EntityList.USER>>
+    filters: IEntityFilterData<EntityType<EntityList.USER>>
   ) {
     return this.baseSearch(accessToken, this.entity, filters);
   }

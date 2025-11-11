@@ -24,7 +24,8 @@ export default function RatesPage() {
 
   const getRates = async () => {
     const rates: EntityType<EntityList.RATE>[] = await rateService.search(
-      accessToken!
+      accessToken!,
+      {}
     );
     rateStore.clear();
     rateStore.setMany(rates);

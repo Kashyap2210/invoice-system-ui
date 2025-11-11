@@ -44,7 +44,7 @@ export default function BillingTable() {
 
   // Fetch all billings
   const fetchBillings = async () => {
-    const billings = await billingService.search(accessToken!);
+    const billings = await billingService.search(accessToken!, {});
     if (billings) {
       billingStore.setMany(billings);
     }
@@ -93,7 +93,7 @@ export default function BillingTable() {
 
   useEffect(() => {
     const getClient = async () => {
-      const fetchedClient = await clientService.search(accessToken!);
+      const fetchedClient = await clientService.search(accessToken!, {});
       clientStore.setMany(fetchedClient);
     };
 

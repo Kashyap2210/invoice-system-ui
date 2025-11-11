@@ -51,7 +51,7 @@ export default function BillingLineItemRow({
 
   useEffect(() => {
     const getRates = async () => {
-      const fetchedRates = await rateService.search(accessToken!);
+      const fetchedRates = await rateService.search(accessToken!, {});
       rateStore.setMany(fetchedRates);
     };
 

@@ -2,7 +2,8 @@ import axios from "axios";
 import {
   EntityList,
   type EntityType,
-  type IBillingResponse
+  type IBillingEntityFilterDto,
+  type IBillingResponse,
 } from "invoice-system-common";
 import { BaseService } from "../helpers/base.service";
 import { getWebBaseUrl } from "../helpers/constants";
@@ -18,11 +19,11 @@ export class BillingService extends BaseService<
     RegistryService.instance.register(this.entity, this);
   }
 
-  async search(accessToken: string) {
+  async search(accessToken: string, filters: IBillingEntityFilterDto) {
     try {
       const response = await axios.post<IBillingResponse[]>(
         `${getWebBaseUrl()}/${EntityList.BILLING}/search`,
-        {},
+        filters,
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );
       return response.data;
