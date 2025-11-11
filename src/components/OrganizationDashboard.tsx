@@ -73,6 +73,10 @@ const OrganizationDashboard: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    fetchOrganizations();
+  }, []);
+
   if (loading) {
     return (
       <Box display="flex" justifyContent="center" mt={6}>
@@ -80,10 +84,6 @@ const OrganizationDashboard: React.FC = () => {
       </Box>
     );
   }
-
-  useEffect(() => {
-    fetchOrganizations();
-  }, []);
 
   return (
     <Box p={3}>
