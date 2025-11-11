@@ -44,9 +44,11 @@ export default function BillingTable() {
 
   // Fetch all billings
   const fetchBillings = async () => {
-    const billings = await billingService.search(accessToken!, {});
-    if (billings) {
-      billingStore.setMany(billings);
+    if (billings?.length === 0) {
+      const billings = await billingService.search(accessToken!, {});
+      if (billings) {
+        billingStore.setMany(billings);
+      }
     }
   };
 
@@ -137,7 +139,6 @@ export default function BillingTable() {
       <CreateBillingForm
         open={openCreate}
         onClose={() => setOpenCreate(false)}
-        onSuccess={fetchBillings}
       />
 
       <Table>
