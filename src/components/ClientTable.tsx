@@ -7,6 +7,7 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
+  MenuItem,
   TextField,
 } from "@mui/material";
 import axios from "axios";
@@ -171,12 +172,23 @@ export default function ClientTable() {
                 fullWidth
               />
               <TextField
+                select
                 label="Reference Client ID"
                 name="referenceClientId"
-                value={selectedClient.referenceClientId ?? ""}
+                type="number"
+                value={selectedClient.referenceClientId}
                 onChange={handleEditChange}
-                fullWidth
-              />
+              >
+                {clients.length > 0 ? (
+                  clients.map((client) => (
+                    <MenuItem key={client.id} value={client.id}>
+                      {client.name}
+                    </MenuItem>
+                  ))
+                ) : (
+                  <MenuItem>No Clients Registered.</MenuItem>
+                )}
+              </TextField>
               <TextField
                 label="Primary Contact Name"
                 name="primaryContactName"

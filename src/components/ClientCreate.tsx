@@ -1,10 +1,11 @@
-import { Box, Button, TextField, Typography } from "@mui/material";
+import { Box, Button, MenuItem, TextField, Typography } from "@mui/material";
 import axios, { type AxiosResponse } from "axios";
 import { EntityList, type IClientEntity } from "invoice-system-common";
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import { getWebBaseUrl } from "../helpers/constants";
+import { useStore } from "../custom-state-store/useStore";
 
 export default function CreateClientForm() {
   const [formData, setFormData] = useState({
@@ -22,6 +23,7 @@ export default function CreateClientForm() {
   const { accessToken } = useAuth();
 
   const clientStore = appRootStore.getStore(EntityList.CLIENT);
+  const clients = useStore(clientStore);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -90,12 +92,23 @@ export default function CreateClientForm() {
           required
         />
         <TextField
+          select
           label="Reference Client ID"
           name="referenceClientId"
           type="number"
           value={formData.referenceClientId}
           onChange={handleChange}
-        />
+        >
+          {clients.length > 0 ? (
+            clients.map((client) => (
+              <MenuItem key={client.id} value={client.id}>
+                {client.name}
+              </MenuItem>
+            ))
+          ) : (
+            <MenuItem>No Clients Registered.</MenuItem>
+          )}
+        </TextField>
 
         <TextField
           label="Primary Contact Name"
