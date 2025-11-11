@@ -1,23 +1,24 @@
 import { Box, Button } from "@mui/material";
 import {
   EntityList,
+  UserRolesEnum,
   type EntityType,
-  type IUserEntity,
 } from "invoice-system-common";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import { appRootStore } from "../custom-state-store/app-root-store";
 import { RegistryService } from "../helpers/registry.service";
 import UserCreateForm from "./UserCreate";
 import UserTable from "./UserTable";
 
 export default function UserPage() {
-  const [user, setUser] = useState<IUserEntity[]>([]);
   const [showForm, setShowForm] = useState(false);
   const { accessToken, user: currentUser } = useAuth();
   const userService = RegistryService.instance.get(EntityList.USER);
+  const userStore = appRootStore.getStore(EntityList.USER);
 
   const getUser = async () => {
-    const users: EntityType<EntityList.USER>[] = await userService.search(
+    let users: EntityType<EntityList.USER>[] = await userService.search(
       accessToken!,
       {
         organizationId: currentUser?.organizationId
@@ -25,13 +26,10 @@ export default function UserPage() {
           : [],
       }
     );
-    setUser(users);
-  };
+    users = users.filter((user) => user.role !== UserRolesEnum.TOAA);
 
-  // Fetch on mount
-  useEffect(() => {
-    getUser();
-  }, []);
+    userStore.setMany(users);
+  };
 
   return (
     <div className="p-4">
@@ -45,9 +43,9 @@ export default function UserPage() {
         </Button>
       </Box>
 
-      {showForm && <UserCreateForm setUser={setUser} />}
+      {showForm && <UserCreateForm />}
 
-      <UserTable user={user} setUser={setUser} getUser={getUser} />
+      <UserTable getUser={getUser} />
     </div>
   );
 }

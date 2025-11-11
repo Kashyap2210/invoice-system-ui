@@ -104,12 +104,6 @@ export default function BillingTable() {
   }, [clients.length, clientService, clientStore, accessToken]);
 
   if (selectedBilling) {
-    console.log("clients", clients);
-    const clientName =
-      clients.find(
-        (client) => client.id === selectedBilling.billingEntity.clientId
-      )?.name || "Unknown Client";
-    console.log("clientName", clientName);
     return (
       <BillingDetails
         billingResponse={selectedBilling}
@@ -166,7 +160,6 @@ export default function BillingTable() {
                 <Button
                   variant="text"
                   onClick={() => {
-                    console.log("billing", billing);
                     setSelectedBilling(billing);
                   }}
                 >

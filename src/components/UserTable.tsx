@@ -10,20 +10,32 @@ import {
   TextField,
 } from "@mui/material";
 import axios, { type AxiosResponse } from "axios";
-import { UserRolesEnum, type IUserEntity } from "invoice-system-common";
-import { useState } from "react";
+import {
+  EntityList,
+  UserRolesEnum,
+  type IUserEntity,
+} from "invoice-system-common";
+import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import { appRootStore } from "../custom-state-store/app-root-store";
+import { useStore } from "../custom-state-store/useStore";
 import { getWebBaseUrl } from "../helpers/constants";
+import { RegistryService } from "../helpers/registry.service";
 import type { IUserTableProps } from "../interfaces/props/user.props.interface";
 import DialogeGenericComponent from "./common/DialougeContent";
 
-export default function UserTable({ user, setUser, getUser }: IUserTableProps) {
+export default function UserTable({ getUser }: IUserTableProps) {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<IUserEntity | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
   const [aadharFile, setAadharFile] = useState<File | null>(null);
   const [panFile, setPanFile] = useState<File | null>(null);
+
+  const userService = RegistryService.instance.get(EntityList.USER);
+
+  const userStore = appRootStore.getStore(EntityList.USER);
+  const user = useStore(userStore);
 
   const handleEditFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, files } = e.target;
@@ -70,10 +82,11 @@ export default function UserTable({ user, setUser, getUser }: IUserTableProps) {
         }
       );
       setEditOpen(false);
-      setUser((prevUsers) =>
-        prevUsers.map((u) => (u.id === response.data.id ? response.data : u))
-      );
-      getUser();
+      // setUser((prevUsers) =>
+      //   prevUsers.map((u) => (u.id === response.data.id ? response.data : u))
+      // );
+      // getUser();
+      userStore.update(selectedUser.id, response.data);
     } catch (error) {
       console.error("Failed to update user", error);
     }
@@ -85,20 +98,22 @@ export default function UserTable({ user, setUser, getUser }: IUserTableProps) {
       await axios.delete(`${getWebBaseUrl()}/user/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
-      setUser((prev: IUserEntity[]) => prev.filter((r) => r.id !== deleteId));
+      // setUser((prev: IUserEntity[]) => prev.filter((r) => r.id !== deleteId));
+      userStore.delete(deleteId);
       setDeleteId(null);
     } catch (err) {
       console.error("Failed to delete category", err);
     }
   };
 
+  useEffect(() => {
+    if (user.length === 0) {
+      getUser();
+    }
+  }, [user.length, userService, userStore, accessToken]);
+
   return (
     <div className="p-4 my-4">
-      <Button onClick={getUser} variant="contained" color="primary">
-        Get Users
-      </Button>
-      <h2 className="text-xl font-semibold mb-4 mt-4">User Table</h2>
-
       <table className="min-w-full border border-gray-300 rounded-xl overflow-hidden">
         <thead className="bg-gray-100">
           <tr>
