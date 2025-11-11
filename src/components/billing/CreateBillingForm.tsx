@@ -36,8 +36,6 @@ export default function CreateBillingForm({ open, onClose }: Props) {
   // const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
   const clientService = RegistryService.instance.get(EntityList.CLIENT);
 
-  const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
-  const inventory = useStore(inventoryStore);
   const clientStore = appRootStore.getStore(EntityList.CLIENT);
   const clients = useStore(clientStore);
   const billingStore = appRootStore.getStore(EntityList.BILLING);
@@ -248,7 +246,6 @@ export default function CreateBillingForm({ open, onClose }: Props) {
             item={item}
             onChange={(updated) => handleLineItemChange(index, updated)}
             onRemove={() => removeLineItem(index)}
-            inventoryList={inventory}
           />
         ))}
 

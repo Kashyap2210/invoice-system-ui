@@ -76,9 +76,6 @@ export default function UpdateBillingForm({
   // };
   const billingStore = appRootStore.getStore(EntityList.BILLING);
 
-  const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
-  const inventory = inventoryStore.getAll();
-
   const clientStore = appRootStore.getStore(EntityList.CLIENT);
   const clients = useStore(clientStore);
 
@@ -237,7 +234,6 @@ export default function UpdateBillingForm({
             item={item}
             onChange={(updated) => handleLineItemChange(index, updated)}
             onRemove={() => removeLineItem(index)}
-            inventoryList={inventory}
           />
         ))}
 
