@@ -11,10 +11,7 @@ import {
   TableRow,
 } from "@mui/material";
 import axios from "axios";
-import type {
-  IBillingResponse,
-  IBillingSearchResponse,
-} from "invoice-system-common";
+import type { IBillingResponse } from "invoice-system-common";
 import { BillingActionEnum, EntityList } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
@@ -26,7 +23,7 @@ import BillingDetails from "./BillingDetails";
 import CreateBillingForm from "./CreateBillingForm";
 
 export default function BillingTable() {
-  const [billings, setBillings] = useState<IBillingSearchResponse>([]);
+  // const [billings, setBillings] = useState<IBillingSearchResponse>([]);
   const [selectedBilling, setSelectedBilling] =
     useState<IBillingResponse | null>(null);
   const [openCreate, setOpenCreate] = useState(false);
@@ -40,6 +37,8 @@ export default function BillingTable() {
   // Fetch clients
   const clientStore = appRootStore.getStore(EntityList.CLIENT);
   const clients = useStore(clientStore);
+  const billingStore = appRootStore.getStore(EntityList.BILLING);
+  const billings = useStore(billingStore);
 
   const { accessToken } = useAuth();
 
@@ -47,7 +46,7 @@ export default function BillingTable() {
   const fetchBillings = async () => {
     const billings = await billingService.search(accessToken!);
     if (billings) {
-      setBillings(billings);
+      billingStore.setMany(billings);
     }
   };
 
@@ -89,8 +88,8 @@ export default function BillingTable() {
   };
 
   useEffect(() => {
-    fetchBillings();
-  }, []);
+    if (billings.length === 0) fetchBillings();
+  }, [billings.length, billingService, billingStore, accessToken]);
 
   useEffect(() => {
     const getClient = async () => {
@@ -108,7 +107,10 @@ export default function BillingTable() {
       <BillingDetails
         billingResponse={selectedBilling}
         onBack={() => {
-          fetchBillings();
+          const currentBillings = billingStore.getAll();
+          if (currentBillings.length === 0) {
+            fetchBillings();
+          }
           setSelectedBilling(null);
         }}
         clientName={
@@ -149,7 +151,7 @@ export default function BillingTable() {
             <TableCell>Net Amount</TableCell>
             <TableCell>Status</TableCell>
             <TableCell>Invoice PDF</TableCell>
-            <TableCell>Action</TableCell> {/* New Action Column */}
+            <TableCell>Action</TableCell>
           </TableRow>
         </TableHead>
 

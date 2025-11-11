@@ -1,12 +1,12 @@
-import type { EntityList, EntityType } from "invoice-system-common";
+import type { EntityList, IBillingResponse } from "invoice-system-common";
 import { BaseStore } from "../custom-state-store/base-store";
 
 export class BillingStore extends BaseStore<
-  EntityType<EntityList.BILLING>,
-  "id"
+  IBillingResponse,
+  "billingEntity.id"
 > {
   constructor() {
-    super("id");
+    super("billingEntity.id");
   }
 
   printStore(): void {
