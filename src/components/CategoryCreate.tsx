@@ -6,10 +6,8 @@ import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import { getWebBaseUrl } from "../helpers/constants";
-import type { ICategoryCreateFormProps } from "../interfaces/props/category.props.interface";
 
-export default function CategoryCreateForm({}: // setCategory,
-ICategoryCreateFormProps) {
+export default function CategoryCreateForm() {
   const [formData, setFormData] = useState({
     name: "",
     description: "",
