@@ -10,7 +10,6 @@ import {
   MenuItem,
   TextField,
 } from "@mui/material";
-import axios from "axios";
 import {
   EntityList,
   UserRolesEnum,
@@ -20,6 +19,7 @@ import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import { useStore } from "../custom-state-store/useStore";
+import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import DialogeGenericComponent from "./common/DialougeContent";
 
@@ -49,7 +49,7 @@ export default function ClientTable() {
   const handleEditSubmit = async () => {
     if (!selectedClient) return;
     try {
-      const updatedClient = await axios.patch(
+      const updatedClient = await api.patch(
         `${getWebBaseUrl()}/client/${selectedClient.id}`,
         selectedClient,
         {
@@ -66,7 +66,7 @@ export default function ClientTable() {
   const deleteClient = async () => {
     if (!deleteId) return;
     try {
-      await axios.delete(`${getWebBaseUrl()}/client/${deleteId}`, {
+      await api.delete(`${getWebBaseUrl()}/client/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       clientStore.delete(deleteId);

@@ -1,11 +1,12 @@
 import { Box, Button, MenuItem, TextField, Typography } from "@mui/material";
-import axios, { type AxiosResponse } from "axios";
+import { type AxiosResponse } from "axios";
 import { EntityList, type IClientEntity } from "invoice-system-common";
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
-import { getWebBaseUrl } from "../helpers/constants";
 import { useStore } from "../custom-state-store/useStore";
+import api from "../helpers/axiosInstance";
+import { getWebBaseUrl } from "../helpers/constants";
 
 export default function CreateClientForm() {
   const [formData, setFormData] = useState({
@@ -33,7 +34,7 @@ export default function CreateClientForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res: AxiosResponse<IClientEntity> = await axios.post(
+      const res: AxiosResponse<IClientEntity> = await api.post(
         `${getWebBaseUrl()}/client`,
         {
           ...formData,

@@ -1,5 +1,5 @@
 import { Box, Button, MenuItem, TextField, Typography } from "@mui/material";
-import axios, { type AxiosResponse } from "axios";
+import { type AxiosResponse } from "axios";
 import {
   type IRateEntity,
   CurrencyEnum,
@@ -8,6 +8,7 @@ import {
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
+import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import type { IRateCreateFormProps } from "../interfaces/props/rates.props.interface";
 import type { RateStore } from "../stores/rate.store";
@@ -38,7 +39,7 @@ IRateCreateFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res: AxiosResponse<IRateEntity> = await axios.post(
+      const res: AxiosResponse<IRateEntity> = await api.post(
         `${getWebBaseUrl()}/rate`,
         {
           currency: formData.currency,

@@ -9,7 +9,7 @@ import {
   IconButton,
   TextField,
 } from "@mui/material";
-import axios, { type AxiosResponse } from "axios";
+import { type AxiosResponse } from "axios";
 import {
   EntityList,
   UserRolesEnum,
@@ -19,6 +19,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import { useStore } from "../custom-state-store/useStore";
+import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import { RegistryService } from "../helpers/registry.service";
 import type { IUserTableProps } from "../interfaces/props/user.props.interface";
@@ -71,7 +72,7 @@ export default function UserTable({ getUser }: IUserTableProps) {
       if (aadharFile) data.append("aadharFile", aadharFile);
       if (panFile) data.append("panFile", panFile);
 
-      const response: AxiosResponse<IUserEntity> = await axios.patch(
+      const response: AxiosResponse<IUserEntity> = await api.patch(
         `${getWebBaseUrl()}/user/${selectedUser.id}`,
         data,
         {
@@ -95,7 +96,7 @@ export default function UserTable({ getUser }: IUserTableProps) {
   const deleteUser = async () => {
     if (!deleteId) return;
     try {
-      await axios.delete(`${getWebBaseUrl()}/user/${deleteId}`, {
+      await api.delete(`${getWebBaseUrl()}/user/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       // setUser((prev: IUserEntity[]) => prev.filter((r) => r.id !== deleteId));

@@ -1,5 +1,5 @@
 import { Box, Button, TextField } from "@mui/material";
-import axios, { type AxiosResponse } from "axios";
+import { type AxiosResponse } from "axios";
 import {
   EntityList,
   UserRolesEnum,
@@ -10,6 +10,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
+import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 
 const userInitialFormData = {
@@ -76,7 +77,7 @@ export default function UserCreateForm() {
       if (panFile) data.append("panFile", panFile);
 
       // console.log("formData", formData);
-      const newUser: AxiosResponse<IUserEntity> = await axios.post(
+      const newUser: AxiosResponse<IUserEntity> = await api.post(
         `${getWebBaseUrl()}/user`,
         data,
         {

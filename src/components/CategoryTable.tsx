@@ -9,7 +9,6 @@ import {
   IconButton,
   TextField,
 } from "@mui/material";
-import axios from "axios";
 import {
   EntityList,
   UserRolesEnum,
@@ -19,6 +18,7 @@ import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import { useStore } from "../custom-state-store/useStore";
+import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import DialogeGenericComponent from "./common/DialougeContent";
 
@@ -47,7 +47,7 @@ export default function CategoryTable() {
   const handleEditSubmit = async () => {
     if (!selectedCategory) return;
     try {
-      const updatedResponse = await axios.patch(
+      const updatedResponse = await api.patch(
         `${getWebBaseUrl()}/category/${selectedCategory.id}`,
         { ...selectedCategory },
         {
@@ -64,7 +64,7 @@ export default function CategoryTable() {
   const deleteCategory = async () => {
     if (!deleteId) return;
     try {
-      await axios.delete(`${getWebBaseUrl()}/category/${deleteId}`, {
+      await api.delete(`${getWebBaseUrl()}/category/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       categoryStore.delete(deleteId);

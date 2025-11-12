@@ -1,6 +1,6 @@
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import { Button, Input } from "@mui/material";
-import axios, { type AxiosResponse } from "axios";
+import { type AxiosResponse } from "axios";
 import {
   OrganizationStatusEnum,
   UserRolesEnum,
@@ -10,6 +10,7 @@ import {
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "../context/AuthProvider";
+import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import Loader from "./Loader";
 
@@ -56,7 +57,7 @@ export default function Login() {
     try {
       setLoading(true);
 
-      const response: AxiosResponse<ILoginResponse> = await axios.post(
+      const response: AxiosResponse<ILoginResponse> = await api.post(
         `${getWebBaseUrl()}/auth`,
         formData
       );
@@ -113,14 +114,10 @@ export default function Login() {
       }
     } catch (error) {
       setResponseMessage("");
-      if (axios.isAxiosError(error) && error?.response) {
-        setErrorMessage(error.response.data.message || "An error occurred.");
-        window.alert(error.response.data.message);
-      } else {
-        setErrorMessage("Something went wrong. Please try again.");
-      }
-    } finally {
-      setLoading(false);
+      // if (api.isAxiosError(error) && error?.response) {
+      //   setErrorMessage(error.response.data.message || "An error occurred.");
+      //   window.alert(error.response.data.message);
+      setErrorMessage("Something went wrong. Please try again.");
     }
   };
 
@@ -130,7 +127,6 @@ export default function Login() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen gap-8 bg-gradient-to-tr from-dutchWine to-wine">
-      
       <div className="bg-white border border-gray-300 shadow-inner rounded-xl p-8">
         <form
           noValidate

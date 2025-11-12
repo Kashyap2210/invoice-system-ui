@@ -10,13 +10,13 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
-import axios from "axios";
 import type { IBillingResponse } from "invoice-system-common";
 import { BillingActionEnum, EntityList } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
 import { appRootStore } from "../../custom-state-store/app-root-store";
 import { useStore } from "../../custom-state-store/useStore";
+import api from "../../helpers/axiosInstance";
 import { getWebBaseUrl } from "../../helpers/constants";
 import { RegistryService } from "../../helpers/registry.service";
 import BillingDetails from "./BillingDetails";
@@ -77,7 +77,7 @@ export default function BillingTable() {
     if (!selectedActionBilling) return;
 
     try {
-      await axios.patch(
+      await api.patch(
         `${getWebBaseUrl()}/billing/${selectedActionBilling.billingEntity.id}`,
         { action },
         { headers: { Authorization: `Bearer ${accessToken}` } }

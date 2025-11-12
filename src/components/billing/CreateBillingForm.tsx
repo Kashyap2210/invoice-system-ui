@@ -9,7 +9,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import axios, { type AxiosResponse } from "axios";
+import { type AxiosResponse } from "axios";
 import {
   BillingRateTenureEnum,
   EntityList,
@@ -21,6 +21,7 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
 import { appRootStore } from "../../custom-state-store/app-root-store";
 import { useStore } from "../../custom-state-store/useStore";
+import api from "../../helpers/axiosInstance";
 import { getWebBaseUrl } from "../../helpers/constants";
 import { RegistryService } from "../../helpers/registry.service";
 import BillingLineItemRow from "./BillingLineItemRow";
@@ -133,7 +134,7 @@ export default function CreateBillingForm({ open, onClose }: Props) {
   const handleSubmit = async () => {
     try {
       // console.log("billing", billing);
-      const response: AxiosResponse<IBillingResponse> = await axios.post(
+      const response: AxiosResponse<IBillingResponse> = await api.post(
         `${getWebBaseUrl()}/billing`,
         {
           ...billing,

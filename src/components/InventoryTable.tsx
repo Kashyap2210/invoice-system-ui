@@ -10,7 +10,6 @@ import {
   MenuItem,
   TextField,
 } from "@mui/material";
-import axios from "axios";
 import {
   EntityList,
   UserRolesEnum,
@@ -20,6 +19,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import { useStore } from "../custom-state-store/useStore";
+import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import { RegistryService } from "../helpers/registry.service";
 import type { InventoryStore } from "../stores/inventory.store";
@@ -57,7 +57,7 @@ export default function InventoryTable() {
   const handleEditSubmit = async () => {
     if (!selectedInventory) return;
     try {
-      const updatedEntity = await axios.patch(
+      const updatedEntity = await api.patch(
         `${getWebBaseUrl()}/inventory/${selectedInventory.id}`,
         { ...selectedInventory },
         {
@@ -76,7 +76,7 @@ export default function InventoryTable() {
   const deleteInventory = async () => {
     if (!deleteId) return;
     try {
-      await axios.delete(`${getWebBaseUrl()}/inventory/${deleteId}`, {
+      await api.delete(`${getWebBaseUrl()}/inventory/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       inventoryStore.delete(deleteId);

@@ -1,10 +1,10 @@
-import axios from "axios";
 import {
   EntityList,
   type EntityType,
   type IOrganizationEntityFilterDto,
   type IOrganizationSearchResponse,
 } from "invoice-system-common";
+import api from "../helpers/axiosInstance";
 import { BaseService } from "../helpers/base.service";
 import { getWebBaseUrl } from "../helpers/constants";
 import { RegistryService } from "../helpers/registry.service";
@@ -24,7 +24,7 @@ export class OrganizationService extends BaseService<
     filters: IOrganizationEntityFilterDto
   ): Promise<IOrganizationSearchResponse[]> {
     try {
-      const res = await axios.post<IOrganizationSearchResponse[]>(
+      const res = await api.post<IOrganizationSearchResponse[]>(
         `${getWebBaseUrl()}/${EntityList.ORGANIZATION}/search`,
         filters,
         {

@@ -10,7 +10,6 @@ import {
   MenuItem,
   TextField,
 } from "@mui/material";
-import axios from "axios";
 import {
   EntityList,
   UserRolesEnum,
@@ -20,6 +19,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import { useStore } from "../custom-state-store/useStore";
+import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import { formatDate } from "../helpers/date.code";
 import { RegistryService } from "../helpers/registry.service";
@@ -67,7 +67,7 @@ IRateTableProps) {
   const handleEditSubmit = async () => {
     if (!selectedRate) return;
     try {
-      const response = await axios.patch(
+      const response = await api.patch(
         `${getWebBaseUrl()}/rate/${selectedRate.id}`,
         { ...selectedRate },
         {
@@ -84,7 +84,7 @@ IRateTableProps) {
   const deleteRate = async () => {
     if (!deleteId) return;
     try {
-      await axios.delete(`${getWebBaseUrl()}/rate/${deleteId}`, {
+      await api.delete(`${getWebBaseUrl()}/rate/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       rateStore.delete(deleteId);

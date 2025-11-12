@@ -9,7 +9,6 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import axios from "axios";
 import {
   BillingActionEnum,
   BillingLineItemsActionEnum,
@@ -22,6 +21,7 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
 import { appRootStore } from "../../custom-state-store/app-root-store";
 import { useStore } from "../../custom-state-store/useStore";
+import api from "../../helpers/axiosInstance";
 import { getWebBaseUrl } from "../../helpers/constants";
 import { RegistryService } from "../../helpers/registry.service";
 import BillingLineItemRow from "./BillingLineItemRow";
@@ -144,7 +144,7 @@ export default function UpdateBillingForm({
 
   const handleSubmit = async () => {
     try {
-      const updatedBillingRes = await axios.patch(
+      const updatedBillingRes = await api.patch(
         `${getWebBaseUrl()}/billing/${billingData.billingEntity.id}`,
         {
           ...billing,

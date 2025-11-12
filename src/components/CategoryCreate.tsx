@@ -1,10 +1,10 @@
 import { Box, Button, TextField } from "@mui/material";
 import type { AxiosResponse } from "axios";
-import axios from "axios";
 import { EntityList, type ICategoryEntity } from "invoice-system-common";
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
+import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 
 export default function CategoryCreateForm() {
@@ -25,7 +25,7 @@ export default function CategoryCreateForm() {
   const handleSubmit = async () => {
     try {
       // console.log("formData", formData);
-      const newCategory: AxiosResponse<ICategoryEntity> = await axios.post(
+      const newCategory: AxiosResponse<ICategoryEntity> = await api.post(
         `${getWebBaseUrl()}/category`,
         { ...formData, categoryId: Number(formData.categoryId) },
         {

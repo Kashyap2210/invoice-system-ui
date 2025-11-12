@@ -12,7 +12,6 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import axios from "axios";
 import {
   EntityList,
   OrganizationActionEnum,
@@ -21,6 +20,7 @@ import {
 } from "invoice-system-common";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import { RegistryService } from "../helpers/registry.service";
 
@@ -56,7 +56,7 @@ const OrganizationDashboard: React.FC = () => {
   const handleAction = async (id: number, action: OrganizationActionEnum) => {
     setActionLoading(id);
     try {
-      await axios.patch(
+      await api.patch(
         `${getWebBaseUrl()}/organization/${id}`,
         { action },
         {
