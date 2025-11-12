@@ -11,8 +11,10 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "../context/AuthProvider";
 import { getWebBaseUrl } from "../helpers/constants";
+import Loader from "./Loader";
 
 export default function Login() {
+  const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState<ILoginDto>({
     username: "",
     password: "",
@@ -52,13 +54,14 @@ export default function Login() {
     if (isUsernameEmpty || isPasswordEmpty) return;
 
     try {
+      setLoading(true);
+
       const response: AxiosResponse<ILoginResponse> = await axios.post(
         `${getWebBaseUrl()}/auth`,
         formData
       );
 
       const data = response.data;
-      // console.log("🔐 Login Response:", data);
 
       // Standard user login
       if (data.currentUser) {
@@ -116,11 +119,18 @@ export default function Login() {
       } else {
         setErrorMessage("Something went wrong. Please try again.");
       }
+    } finally {
+      setLoading(false);
     }
   };
 
+  if (loading) {
+    return <Loader text="Logging in..." />;
+  }
+
   return (
     <div className="flex flex-col items-center justify-center min-h-screen gap-8 bg-gradient-to-tr from-dutchWine to-wine">
+      
       <div className="bg-white border border-gray-300 shadow-inner rounded-xl p-8">
         <form
           noValidate

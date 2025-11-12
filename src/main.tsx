@@ -6,16 +6,19 @@ import AuthProvider from "./context/AuthProvider";
 import { registerAllStores } from "./custom-state-store/register-store";
 import { registerAllServices } from "./helpers/register-services";
 import "./index.css";
+import { LoadingProvider } from "./context/LoadingContext";
 
 registerAllServices();
 registerAllStores();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <AuthProvider>
-      <HashRouter>
-        <AppRouter />
-      </HashRouter>
-    </AuthProvider>
+    <LoadingProvider>
+      <AuthProvider>
+        <HashRouter>
+          <AppRouter />
+        </HashRouter>
+      </AuthProvider>
+    </LoadingProvider>
   </StrictMode>
 );
