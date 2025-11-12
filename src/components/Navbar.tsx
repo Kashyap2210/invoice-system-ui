@@ -1,3 +1,4 @@
+import LinearProgress from "@mui/material/LinearProgress";
 import CloseIcon from "@mui/icons-material/Close";
 import MenuIcon from "@mui/icons-material/Menu";
 import {
@@ -17,6 +18,7 @@ import { UserRolesEnum } from "invoice-system-common";
 import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthProvider";
+import { useLoading } from "../context/LoadingContext";
 
 const navLinksMap: Record<UserRolesEnum, { path: string; label: string }[]> = {
   [UserRolesEnum.TOAA]: [{ path: "/superadmin", label: "Organizations" }],
@@ -39,6 +41,7 @@ const navLinksMap: Record<UserRolesEnum, { path: string; label: string }[]> = {
 };
 
 const Navbar = () => {
+  const { loading } = useLoading();
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logOut } = useAuth();
@@ -176,6 +179,21 @@ const Navbar = () => {
             <MenuIcon />
           </IconButton>
         </Toolbar>
+        {loading && (
+          <LinearProgress
+            sx={{
+              position: "absolute",
+              bottom: 0,
+              left: 0,
+              width: "100%",
+              height: 3,
+              backgroundColor: "transparent",
+              "& .MuiLinearProgress-bar": {
+                backgroundColor: "#ff0000", // 🔴 YouTube red
+              },
+            }}
+          />
+        )}
       </AppBar>
 
       {/* Mobile Drawer */}
