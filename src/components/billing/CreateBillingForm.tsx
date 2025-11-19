@@ -23,6 +23,11 @@ import { appRootStore } from "../../custom-state-store/app-root-store";
 import { useStore } from "../../custom-state-store/useStore";
 import api from "../../helpers/axiosInstance";
 import { getWebBaseUrl } from "../../helpers/constants";
+import {
+  formatDateYYYYMMDD,
+  getDaysBetween,
+  getDaysInMonthFromYYYYMMDD,
+} from "../../helpers/helper.functions";
 import { RegistryService } from "../../helpers/registry.service";
 import BillingLineItemRow from "./BillingLineItemRow";
 
@@ -133,7 +138,52 @@ export default function CreateBillingForm({ open, onClose }: Props) {
 
   const handleSubmit = async () => {
     try {
-      // console.log("billing", billing);
+      console.log("billing", billing);
+      console.log("billing.startDate", billing.startDate);
+      console.log(
+        "tenure",
+        Number(billing.endDate) - Number(billing.startDate)
+      );
+
+      billing.startDate = formatDateYYYYMMDD(billing.startDate);
+      billing.endDate = formatDateYYYYMMDD(billing.endDate);
+
+      console.log("billing", Number(billing.startDate));
+
+      const noOfDaysInBilling = getDaysBetween(
+        billing.startDate,
+        billing.endDate
+      );
+      console.log("noOfDaysInBilling", noOfDaysInBilling);
+
+      billing.lineItems = billing.lineItems.map((item) => ({
+        ...item,
+        startDate: formatDateYYYYMMDD(item.startDate),
+        endDate: formatDateYYYYMMDD(item.endDate),
+      }));
+
+      let sumOfLineItems = 0;
+      console.log(getDaysInMonthFromYYYYMMDD(billing.endDate));
+      for (const item of billing.lineItems) {
+        console.log("item.rateAmount", item.rateAmount);
+        const lineItemTotal =
+          getDaysBetween(billing.startDate, billing.endDate) *
+          (item.rateAmount! / getDaysInMonthFromYYYYMMDD(item.endDate)) *
+          item.quantity; // per day
+        sumOfLineItems += lineItemTotal;
+        item.totalAmount = lineItemTotal;
+        if (billing.billingRateTenure === BillingRateTenureEnum.MONTHLY) {
+          item.tenureValue =
+            noOfDaysInBilling / getDaysInMonthFromYYYYMMDD(item.endDate);
+        } else if (billing.billingRateTenure === BillingRateTenureEnum.DAILY) {
+          item.tenureValue = noOfDaysInBilling;
+        }
+      }
+      billing.totalAmount = sumOfLineItems;
+
+      console.log("sumOfLineItems", sumOfLineItems);
+      console.log("billling after the editing", billing);
+
       const response: AxiosResponse<IBillingResponse> = await api.post(
         `${getWebBaseUrl()}/billing`,
         {
