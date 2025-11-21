@@ -138,23 +138,23 @@ export default function CreateBillingForm({ open, onClose }: Props) {
 
   const handleSubmit = async () => {
     try {
-      console.log("billing", billing);
-      console.log("billing.startDate", billing.startDate);
-      console.log(
-        "tenure",
-        Number(billing.endDate) - Number(billing.startDate)
-      );
+      // console.log("billing", billing);
+      // console.log("billing.startDate", billing.startDate);
+      // console.log(
+      //   "tenure",
+      //   Number(billing.endDate) - Number(billing.startDate)
+      // );
 
       billing.startDate = formatDateYYYYMMDD(billing.startDate);
       billing.endDate = formatDateYYYYMMDD(billing.endDate);
 
-      console.log("billing", Number(billing.startDate));
+      // console.log("billing", Number(billing.startDate));
 
       const noOfDaysInBilling = getDaysBetween(
         billing.startDate,
         billing.endDate
       );
-      console.log("noOfDaysInBilling", noOfDaysInBilling);
+      // console.log("noOfDaysInBilling", noOfDaysInBilling);
 
       billing.lineItems = billing.lineItems.map((item) => ({
         ...item,
@@ -163,9 +163,9 @@ export default function CreateBillingForm({ open, onClose }: Props) {
       }));
 
       let sumOfLineItems = 0;
-      console.log(getDaysInMonthFromYYYYMMDD(billing.endDate));
+      // console.log(getDaysInMonthFromYYYYMMDD(billing.endDate));
       for (const item of billing.lineItems) {
-        console.log("item.rateAmount", item.rateAmount);
+        // console.log("item.rateAmount", item.rateAmount);
         const lineItemTotal =
           getDaysBetween(billing.startDate, billing.endDate) *
           (item.rateAmount! / getDaysInMonthFromYYYYMMDD(item.endDate)) *
@@ -181,8 +181,8 @@ export default function CreateBillingForm({ open, onClose }: Props) {
       }
       billing.totalAmount = sumOfLineItems;
 
-      console.log("sumOfLineItems", sumOfLineItems);
-      console.log("billling after the editing", billing);
+      // console.log("sumOfLineItems", sumOfLineItems);
+      // console.log("billling after the editing", billing);
 
       const response: AxiosResponse<IBillingResponse> = await api.post(
         `${getWebBaseUrl()}/billing`,
