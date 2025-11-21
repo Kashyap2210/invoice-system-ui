@@ -252,26 +252,30 @@ export default function CreateBillingForm({ open, onClose }: Props) {
             </MenuItem>
           ))}
         </TextField>
-        <TextField
-          label="Start Date"
-          name="startDate"
-          type="date"
-          fullWidth
-          margin="normal"
-          value={billing.startDate}
-          onChange={handleChange}
-          InputLabelProps={{ shrink: true }}
-        />
-        <TextField
-          label="End Date"
-          name="endDate"
-          type="date"
-          fullWidth
-          margin="normal"
-          value={billing.endDate}
-          onChange={handleChange}
-          InputLabelProps={{ shrink: true }}
-        />
+
+        <div className="flex gap-4">
+          <TextField
+            label="Start Date"
+            name="startDate"
+            type="date"
+            fullWidth
+            margin="normal"
+            value={billing.startDate}
+            onChange={handleChange}
+            InputLabelProps={{ shrink: true }}
+          />
+          <TextField
+            label="End Date"
+            name="endDate"
+            type="date"
+            fullWidth
+            margin="normal"
+            value={billing.endDate}
+            onChange={handleChange}
+            InputLabelProps={{ shrink: true }}
+          />
+        </div>
+
         <TextField
           select
           label="Billing Rate Tenure"
