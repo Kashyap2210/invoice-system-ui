@@ -11,7 +11,11 @@ import {
   TableRow,
 } from "@mui/material";
 import type { IBillingResponse } from "invoice-system-common";
-import { BillingActionEnum, EntityList } from "invoice-system-common";
+import {
+  BillingActionEnum,
+  EntityList,
+  getDecimalNoUptoNPlaces,
+} from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
 import { appRootStore } from "../../custom-state-store/app-root-store";
@@ -172,8 +176,14 @@ export default function BillingTable() {
               <TableCell>{billing.billingEntity.clientId}</TableCell>
               <TableCell>{billing.billingEntity.startDate}</TableCell>
               <TableCell>{billing.billingEntity.endDate}</TableCell>
-              <TableCell>{billing.billingEntity.totalAmount}</TableCell>
-              <TableCell>{billing.billingEntity.netBillingAmount}</TableCell>
+              <TableCell>
+                {getDecimalNoUptoNPlaces(billing.billingEntity.totalAmount)}
+              </TableCell>
+              <TableCell>
+                {getDecimalNoUptoNPlaces(
+                  billing.billingEntity.netBillingAmount
+                )}
+              </TableCell>
               <TableCell>{billing.billingEntity.status}</TableCell>
               <TableCell>
                 <IconButton
