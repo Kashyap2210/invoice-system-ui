@@ -17,4 +17,5 @@ export interface ServiceMap {
   [EntityList.USER]: UserService;
   [EntityList.BILLING]: BillingService;
   [EntityList.BILLING_LINE_ITEM]: BillingLineItemService;
+  [EntityList.INVOICE_SEQUENCE_ENTITY]: {};
 }
