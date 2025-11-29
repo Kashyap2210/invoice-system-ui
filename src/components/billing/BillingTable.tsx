@@ -13,6 +13,7 @@ import {
 import type { IBillingResponse } from "invoice-system-common";
 import {
   BillingActionEnum,
+  DateUtils,
   EntityList,
   getDecimalNoUptoNPlaces,
 } from "invoice-system-common";
@@ -25,6 +26,7 @@ import { getWebBaseUrl } from "../../helpers/constants";
 import { RegistryService } from "../../helpers/registry.service";
 import BillingDetails from "./BillingDetails";
 import CreateBillingForm from "./CreateBillingForm";
+import type { AxiosResponse } from "axios";
 
 export default function BillingTable() {
   // const [billings, setBillings] = useState<IBillingSearchResponse>([]);
@@ -81,12 +83,15 @@ export default function BillingTable() {
     if (!selectedActionBilling) return;
 
     try {
-      await api.patch(
-        `${getWebBaseUrl()}/billing/${selectedActionBilling.billingEntity.id}`,
+      const response: AxiosResponse<IBillingResponse> = await api.patch(
+        `${getWebBaseUrl()}/${EntityList.BILLING}/${
+          selectedActionBilling.billingEntity.id
+        }`,
         { action },
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );
-      fetchBillings(); // Refresh table after action
+      billingStore.set(response.data);
+      // fetchBillings(); // Refresh table after action
       handleActionClose();
     } catch (err) {
       console.error("Failed to perform action", err);
@@ -174,8 +179,16 @@ export default function BillingTable() {
                 </Button>
               </TableCell>
               <TableCell>{billing.billingEntity.clientId}</TableCell>
-              <TableCell>{billing.billingEntity.startDate}</TableCell>
-              <TableCell>{billing.billingEntity.endDate}</TableCell>
+              <TableCell>
+                {new DateUtils().formatDateDDMMYYYY(
+                  billing.billingEntity.startDate
+                )}
+              </TableCell>
+              <TableCell>
+                {new DateUtils().formatDateDDMMYYYY(
+                  billing.billingEntity.endDate
+                )}
+              </TableCell>
               <TableCell>
                 {getDecimalNoUptoNPlaces(billing.billingEntity.totalAmount)}
               </TableCell>
