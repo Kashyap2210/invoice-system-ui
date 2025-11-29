@@ -12,6 +12,7 @@ import {
 import { type AxiosResponse } from "axios";
 import {
   BillingRateTenureEnum,
+  DateUtils,
   EntityList,
   type IBillingCreateDtoV2,
   type IBillingLineItemCreateDto,
@@ -23,11 +24,6 @@ import { appRootStore } from "../../custom-state-store/app-root-store";
 import { useStore } from "../../custom-state-store/useStore";
 import api from "../../helpers/axiosInstance";
 import { getWebBaseUrl } from "../../helpers/constants";
-import {
-  formatDateYYYYMMDD,
-  getDaysBetween,
-  getDaysInMonthFromYYYYMMDD,
-} from "../../helpers/helper.functions";
 import { RegistryService } from "../../helpers/registry.service";
 import BillingLineItemRow from "./BillingLineItemRow";
 
@@ -145,12 +141,12 @@ export default function CreateBillingForm({ open, onClose }: Props) {
       //   Number(billing.endDate) - Number(billing.startDate)
       // );
 
-      billing.startDate = formatDateYYYYMMDD(billing.startDate);
-      billing.endDate = formatDateYYYYMMDD(billing.endDate);
+      billing.startDate = new DateUtils().formatDateYYYYMMDD(billing.startDate);
+      billing.endDate = new DateUtils().formatDateYYYYMMDD(billing.endDate);
 
       // console.log("billing", Number(billing.startDate));
 
-      const noOfDaysInBilling = getDaysBetween(
+      const noOfDaysInBilling = new DateUtils().getDaysBetween(
         billing.startDate,
         billing.endDate
       );
@@ -158,8 +154,8 @@ export default function CreateBillingForm({ open, onClose }: Props) {
 
       billing.lineItems = billing.lineItems.map((item) => ({
         ...item,
-        startDate: formatDateYYYYMMDD(item.startDate),
-        endDate: formatDateYYYYMMDD(item.endDate),
+        startDate: new DateUtils().formatDateYYYYMMDD(item.startDate),
+        endDate: new DateUtils().formatDateYYYYMMDD(item.endDate),
       }));
 
       let sumOfLineItems = 0;
@@ -167,14 +163,16 @@ export default function CreateBillingForm({ open, onClose }: Props) {
       for (const item of billing.lineItems) {
         // console.log("item.rateAmount", item.rateAmount);
         const lineItemTotal =
-          getDaysBetween(billing.startDate, billing.endDate) *
-          (item.rateAmount! / getDaysInMonthFromYYYYMMDD(item.endDate)) *
+          new DateUtils().getDaysBetween(billing.startDate, billing.endDate) *
+          (item.rateAmount! /
+            new DateUtils().getDaysInMonthFromYYYYMMDD(item.endDate)) *
           item.quantity; // per day
         sumOfLineItems += lineItemTotal;
         item.totalAmount = lineItemTotal;
         if (billing.billingRateTenure === BillingRateTenureEnum.MONTHLY) {
           item.tenureValue =
-            noOfDaysInBilling / getDaysInMonthFromYYYYMMDD(item.endDate);
+            noOfDaysInBilling /
+            new DateUtils().getDaysInMonthFromYYYYMMDD(item.endDate);
         } else if (billing.billingRateTenure === BillingRateTenureEnum.DAILY) {
           item.tenureValue = noOfDaysInBilling;
         }
