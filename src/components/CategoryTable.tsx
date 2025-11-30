@@ -9,7 +9,6 @@ import {
   IconButton,
   TextField,
 } from "@mui/material";
-import axios from "axios";
 import {
   EntityList,
   UserRolesEnum,
@@ -18,16 +17,12 @@ import {
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
-import { getWebBaseUrl } from "../helpers/constants";
-import type { ICategoryTableProps } from "../interfaces/props/category.props.interface";
-import DialogeGenericComponent from "./common/DialougeContent";
 import { useStore } from "../custom-state-store/useStore";
+import api from "../helpers/axiosInstance";
+import { getWebBaseUrl } from "../helpers/constants";
+import DialogeGenericComponent from "./common/DialougeContent";
 
-export default function CategoryTable({
-  // category,
-  // setCategory,
-  getCategory,
-}: ICategoryTableProps) {
+export default function CategoryTable() {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] =
     useState<ICategoryEntity | null>(null);
@@ -52,7 +47,7 @@ export default function CategoryTable({
   const handleEditSubmit = async () => {
     if (!selectedCategory) return;
     try {
-      const updatedResponse = await axios.patch(
+      const updatedResponse = await api.patch(
         `${getWebBaseUrl()}/category/${selectedCategory.id}`,
         { ...selectedCategory },
         {
@@ -69,7 +64,7 @@ export default function CategoryTable({
   const deleteCategory = async () => {
     if (!deleteId) return;
     try {
-      await axios.delete(`${getWebBaseUrl()}/category/${deleteId}`, {
+      await api.delete(`${getWebBaseUrl()}/category/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       categoryStore.delete(deleteId);
@@ -81,11 +76,6 @@ export default function CategoryTable({
 
   return (
     <div className="p-4 my-4">
-      <Button onClick={getCategory} variant="contained" color="primary">
-        Get Category
-      </Button>
-      <h2 className="text-xl font-semibold mb-4 mt-4">Category Table</h2>
-
       <table className="min-w-full border border-gray-300 rounded-xl overflow-hidden">
         <thead className="bg-gray-100">
           <tr>

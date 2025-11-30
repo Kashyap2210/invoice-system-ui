@@ -1,22 +1,22 @@
 import type { AxiosResponse } from "axios";
-import axios from "axios";
 import {
   EntityList,
   type EntityType,
   type IEntityFilterData,
 } from "invoice-system-common";
+import api from "./axiosInstance";
 import { getWebBaseUrl } from "./constants";
 
 export class BaseService<T extends EntityType<EntityList>> {
   async baseSearch(
     accessToken: string | null,
     entityList: EntityList,
-    filters?: IEntityFilterData<EntityType<EntityList>>
+    filters: IEntityFilterData<EntityType<EntityList>>
   ): Promise<T[]> {
     try {
-      const response: AxiosResponse<T[]> = await axios.post(
+      const response: AxiosResponse<T[]> = await api.post(
         `${getWebBaseUrl()}/${entityList}/search`,
-        filters ?? {},
+        filters,
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );
       return response.data;

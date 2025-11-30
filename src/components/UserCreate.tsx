@@ -1,14 +1,16 @@
 import { Box, Button, TextField } from "@mui/material";
-import axios, { type AxiosResponse } from "axios";
+import { type AxiosResponse } from "axios";
 import {
+  EntityList,
   UserRolesEnum,
   type IUserCreateDto,
   type IUserEntity,
 } from "invoice-system-common";
 import { useState } from "react";
-import { useAuth } from "../context/AuthProvider";
-import type { IUserCreateFormProps } from "../interfaces/props/user.props.interface";
 import { useNavigate } from "react-router";
+import { useAuth } from "../context/AuthProvider";
+import { appRootStore } from "../custom-state-store/app-root-store";
+import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 
 const userInitialFormData = {
@@ -33,12 +35,14 @@ const userInitialFormData = {
   role: UserRolesEnum.OWNER,
 };
 
-export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
+export default function UserCreateForm() {
   const [formData, setFormData] = useState<IUserCreateDto>(userInitialFormData);
   const [aadharFile, setAadharFile] = useState<File | null>(null);
   const [panFile, setPanFile] = useState<File | null>(null);
   const navigate = useNavigate();
   const { user, accessToken, organization } = useAuth();
+
+  const userStore = appRootStore.getStore(EntityList.USER);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -73,7 +77,7 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
       if (panFile) data.append("panFile", panFile);
 
       // console.log("formData", formData);
-      const newUser: AxiosResponse<IUserEntity> = await axios.post(
+      const newUser: AxiosResponse<IUserEntity> = await api.post(
         `${getWebBaseUrl()}/user`,
         data,
         {
@@ -83,7 +87,8 @@ export default function UserCreateForm({ setUser }: IUserCreateFormProps) {
           },
         }
       );
-      setUser((prev: IUserEntity[]) => [...prev, newUser.data]);
+      // setUser((prev: IUserEntity[]) => [...prev, newUser.data]);
+      userStore.set(newUser.data);
       alert("User created successfully!");
       setFormData(userInitialFormData);
       setAadharFile(null);

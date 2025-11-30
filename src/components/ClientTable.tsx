@@ -7,21 +7,23 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
+  MenuItem,
   TextField,
 } from "@mui/material";
-import axios from "axios";
-import { UserRolesEnum, type IClientEntity } from "invoice-system-common";
+import {
+  EntityList,
+  UserRolesEnum,
+  type IClientEntity,
+} from "invoice-system-common";
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
-import type { ClientTableProps } from "../interfaces/props/clients.props.interface";
-import DialogeGenericComponent from "./common/DialougeContent";
+import { appRootStore } from "../custom-state-store/app-root-store";
+import { useStore } from "../custom-state-store/useStore";
+import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
+import DialogeGenericComponent from "./common/DialougeContent";
 
-export default function ClientTable({
-  clients,
-  setClients,
-  getClients,
-}: ClientTableProps) {
+export default function ClientTable() {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedClient, setSelectedClient] = useState<IClientEntity | null>(
     null
@@ -29,6 +31,9 @@ export default function ClientTable({
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
   const { user, accessToken } = useAuth();
+
+  const clientStore = appRootStore.getStore(EntityList.CLIENT);
+  const clients = useStore(clientStore);
 
   const handleEditClick = (client: IClientEntity) => {
     setSelectedClient(client);
@@ -44,7 +49,7 @@ export default function ClientTable({
   const handleEditSubmit = async () => {
     if (!selectedClient) return;
     try {
-      await axios.patch(
+      const updatedClient = await api.patch(
         `${getWebBaseUrl()}/client/${selectedClient.id}`,
         selectedClient,
         {
@@ -52,7 +57,7 @@ export default function ClientTable({
         }
       );
       setEditOpen(false);
-      await getClients();
+      clientStore.update(selectedClient.id, updatedClient.data);
     } catch (error) {
       console.error("Failed to update client", error);
     }
@@ -61,10 +66,10 @@ export default function ClientTable({
   const deleteClient = async () => {
     if (!deleteId) return;
     try {
-      await axios.delete(`${getWebBaseUrl()}/client/${deleteId}`, {
+      await api.delete(`${getWebBaseUrl()}/client/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
-      setClients((prev) => prev.filter((c) => c.id !== deleteId));
+      clientStore.delete(deleteId);
       setDeleteId(null);
     } catch (err) {
       console.error("Failed to delete client", err);
@@ -73,11 +78,6 @@ export default function ClientTable({
 
   return (
     <div className="p-4 my-4">
-      <Button onClick={getClients} variant="contained" color="primary">
-        Get Clients
-      </Button>
-      <h2 className="text-xl font-semibold mb-4 mt-4">Clients Table</h2>
-
       <table className="min-w-full border border-gray-300 rounded-xl overflow-hidden">
         <thead className="bg-gray-100">
           <tr>
@@ -172,12 +172,23 @@ export default function ClientTable({
                 fullWidth
               />
               <TextField
+                select
                 label="Reference Client ID"
                 name="referenceClientId"
-                value={selectedClient.referenceClientId ?? ""}
+                type="number"
+                value={selectedClient.referenceClientId}
                 onChange={handleEditChange}
-                fullWidth
-              />
+              >
+                {clients.length > 0 ? (
+                  clients.map((client) => (
+                    <MenuItem key={client.id} value={client.id}>
+                      {client.name}
+                    </MenuItem>
+                  ))
+                ) : (
+                  <MenuItem>No Clients Registered.</MenuItem>
+                )}
+              </TextField>
               <TextField
                 label="Primary Contact Name"
                 name="primaryContactName"

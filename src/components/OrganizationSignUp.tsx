@@ -9,11 +9,11 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import axios from "axios";
 import { TemplateNameEnum } from "invoice-system-common";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "../context/AuthProvider";
+import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 
 const OrganizationSignup = () => {
@@ -54,7 +54,7 @@ const OrganizationSignup = () => {
     setErrorMsg("");
 
     try {
-      await axios.post(`${getWebBaseUrl()}/organization`, formData, {
+      await api.post(`${getWebBaseUrl()}/organization`, formData, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       setSuccessMsg("Organization created successfully!");

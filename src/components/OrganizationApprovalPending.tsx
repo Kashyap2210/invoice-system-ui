@@ -6,10 +6,10 @@ import {
   CircularProgress,
   Typography,
 } from "@mui/material";
-import { Link, useLocation } from "react-router-dom";
-import { useEffect, useState } from "react";
-import axios from "axios";
 import type { IOrganizationEntity } from "invoice-system-common";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import api from "../helpers/axiosInstance";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000";
 
@@ -23,7 +23,7 @@ const OrganizationApprovalPending: React.FC = () => {
     const interval = setInterval(async () => {
       try {
         setLoading(true);
-        const res = await axios.get<IOrganizationEntity>(
+        const res = await api.get<IOrganizationEntity>(
           `${API_BASE}/organization/${organization.id}`
         );
         setStatus(res.data.status);

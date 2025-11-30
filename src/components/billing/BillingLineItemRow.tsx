@@ -2,19 +2,18 @@ import { Remove } from "@mui/icons-material";
 import { Grid, IconButton, MenuItem, TextField } from "@mui/material";
 import {
   EntityList,
-  type EntityType,
   type IBillingLineItemCreateDto,
   type IBillingLineItemUpdateDto,
-  type IInventoryEntity,
-  type IRateEntity,
 } from "invoice-system-common";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useAuth } from "../../context/AuthProvider";
+import { appRootStore } from "../../custom-state-store/app-root-store";
+import { useStore } from "../../custom-state-store/useStore";
 import { RegistryService } from "../../helpers/registry.service";
 
 interface Props {
   item: IBillingLineItemCreateDto | IBillingLineItemUpdateDto; // ✅ accept both
-  inventoryList: IInventoryEntity[];
+  // inventoryList: IInventoryEntity[];
   onChange: (
     updated: Partial<IBillingLineItemCreateDto | IBillingLineItemUpdateDto>
   ) => void;
@@ -22,20 +21,20 @@ interface Props {
 }
 export default function BillingLineItemRow({
   item,
-  inventoryList,
+  // inventoryList,
   onChange,
   onRemove,
 }: Props) {
-  const [rates, setRates] = useState<IRateEntity[]>([]);
+  // const [rates, setRates] = useState<IRateEntity[]>([]);
   const { accessToken } = useAuth();
-  const rateService = RegistryService.instance.get(EntityList.RATE);
 
-  const getRates = async () => {
-    const rates: EntityType<EntityList.RATE>[] = await rateService.search(
-      accessToken!
-    );
-    setRates(rates);
-  };
+  const rateService = RegistryService.instance.get(EntityList.RATE);
+  const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
+
+  const rateStore = appRootStore.getStore(EntityList.RATE);
+  let rates = useStore(rateStore);
+  const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
+  let inventoryList = useStore(inventoryStore);
 
   const calculateTotal = (quantity: number, rateAmount?: number) =>
     (rateAmount ?? 0) * quantity;
@@ -54,8 +53,29 @@ export default function BillingLineItemRow({
   };
 
   useEffect(() => {
-    getRates();
-  }, []);
+    const getRates = async () => {
+      const fetchedRates = await rateService.search(accessToken!, {});
+      rateStore.setMany(fetchedRates);
+    };
+
+    if (rates.length === 0) {
+      getRates();
+    }
+  }, [rates.length, rateService, rateStore, accessToken]);
+
+  useEffect(() => {
+    const getInventory = async () => {
+      const fetchedInventories = await inventoryService.search(
+        accessToken!,
+        {}
+      );
+      inventoryStore.setMany(fetchedInventories);
+    };
+
+    if (rates.length === 0) {
+      getInventory();
+    }
+  }, [inventoryList.length, inventoryService, inventoryStore, accessToken]);
 
   return (
     <Grid container spacing={2} alignItems="center" className="mb-2">

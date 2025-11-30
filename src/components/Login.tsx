@@ -1,6 +1,6 @@
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import { Button, Input } from "@mui/material";
-import axios, { type AxiosResponse } from "axios";
+import { type AxiosResponse } from "axios";
 import {
   OrganizationStatusEnum,
   ToasterMessage,
@@ -12,9 +12,12 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
+import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
+import Loader from "./Loader";
 
 export default function Login() {
+  const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState<ILoginDto>({
     username: "",
     password: "",
@@ -54,7 +57,9 @@ export default function Login() {
     if (isUsernameEmpty || isPasswordEmpty) return;
 
     try {
-      const response: AxiosResponse<ILoginResponse> = await axios.post(
+      setLoading(true);
+
+      const response: AxiosResponse<ILoginResponse> = await api.post(
         `${getWebBaseUrl()}/auth`,
         formData
       );
@@ -63,7 +68,6 @@ export default function Login() {
       if (response.data) {
         toast.success(ToasterMessage.LOGIN_SUCCESSFUL);
       }
-      // console.log("🔐 Login Response:", data);
 
       // Standard user login
       if (data.currentUser) {
@@ -115,14 +119,16 @@ export default function Login() {
       }
     } catch (error) {
       setResponseMessage("");
-      if (axios.isAxiosError(error) && error?.response) {
-        setErrorMessage(error.response.data.message || "An error occurred.");
-        window.alert(error.response.data.message);
-      } else {
-        setErrorMessage("Something went wrong. Please try again.");
-      }
+      // if (api.isAxiosError(error) && error?.response) {
+      //   setErrorMessage(error.response.data.message || "An error occurred.");
+      //   window.alert(error.response.data.message);
+      setErrorMessage("Something went wrong. Please try again.");
     }
   };
+
+  if (loading) {
+    return <Loader text="Logging in..." />;
+  }
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen gap-8 bg-gradient-to-tr from-dutchWine to-wine">

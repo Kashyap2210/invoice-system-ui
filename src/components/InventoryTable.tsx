@@ -10,31 +10,29 @@ import {
   MenuItem,
   TextField,
 } from "@mui/material";
-import axios from "axios";
 import {
   EntityList,
   UserRolesEnum,
   type IInventoryEntity,
 } from "invoice-system-common";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import { useStore } from "../custom-state-store/useStore";
+import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
-import type { IInventoryTableProps } from "../interfaces/props/inventory.props.interface";
-import type { InventoryStore } from "../states/inventory.store";
+import { RegistryService } from "../helpers/registry.service";
+import type { InventoryStore } from "../stores/inventory.store";
 import DialogeGenericComponent from "./common/DialougeContent";
 
-export default function InventoryTable({
-  // category,
-  getInventory,
-}: // getCategory,
-IInventoryTableProps) {
+export default function InventoryTable() {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedInventory, setSelectedInventory] =
     useState<IInventoryEntity | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const { user, accessToken } = useAuth();
+
+  const categoryService = RegistryService.instance.get(EntityList.CATEGORY);
 
   const inventoryStore: InventoryStore = appRootStore.getStore(
     EntityList.INVENTORY
@@ -59,7 +57,7 @@ IInventoryTableProps) {
   const handleEditSubmit = async () => {
     if (!selectedInventory) return;
     try {
-      const updatedEntity = await axios.patch(
+      const updatedEntity = await api.patch(
         `${getWebBaseUrl()}/inventory/${selectedInventory.id}`,
         { ...selectedInventory },
         {
@@ -69,7 +67,7 @@ IInventoryTableProps) {
       setEditOpen(false);
       inventoryStore.update(selectedInventory.id, updatedEntity.data);
       // await getInventory();
-      inventoryStore.printStore();
+      // inventoryStore.printStore();
     } catch (error) {
       console.error("Failed to update inventory", error);
     }
@@ -78,12 +76,12 @@ IInventoryTableProps) {
   const deleteInventory = async () => {
     if (!deleteId) return;
     try {
-      await axios.delete(`${getWebBaseUrl()}/inventory/${deleteId}`, {
+      await api.delete(`${getWebBaseUrl()}/inventory/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       inventoryStore.delete(deleteId);
       setDeleteId(null);
-      inventoryStore.printStore();
+      // inventoryStore.printStore();
     } catch (err) {
       console.error("Failed to delete Inventory", err);
     }
@@ -94,17 +92,19 @@ IInventoryTableProps) {
     return match ? match.name : "—";
   };
 
-  // useEffect(() => {
-  //   getCategory();
-  // }, []);
+  useEffect(() => {
+    const getCategory = async () => {
+      const fetchedCategories = await categoryService.search(accessToken!, {});
+      categoryStore.setMany(fetchedCategories);
+    };
+
+    if (category.length === 0) {
+      getCategory();
+    }
+  }, [category.length, categoryService, categoryStore, accessToken]);
 
   return (
     <div className="p-4 my-4">
-      <Button onClick={getInventory} variant="contained" color="primary">
-        Get Inventory
-      </Button>
-      <h2 className="text-xl font-semibold mb-4 mt-4">Inventory Table</h2>
-
       <table className="min-w-full border border-gray-300 rounded-xl overflow-hidden">
         <thead className="bg-gray-100">
           <tr>

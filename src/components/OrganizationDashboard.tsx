@@ -12,7 +12,6 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import axios from "axios";
 import {
   EntityList,
   OrganizationActionEnum,
@@ -21,6 +20,7 @@ import {
 } from "invoice-system-common";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import { RegistryService } from "../helpers/registry.service";
 
@@ -46,7 +46,7 @@ const OrganizationDashboard: React.FC = () => {
   const fetchOrganizations = async () => {
     setLoading(true);
     try {
-      const organizations = await organizationService.search(accessToken!);
+      const organizations = await organizationService.search(accessToken!, {});
       setOrganizations(organizations);
     } finally {
       setLoading(false);
@@ -56,7 +56,7 @@ const OrganizationDashboard: React.FC = () => {
   const handleAction = async (id: number, action: OrganizationActionEnum) => {
     setActionLoading(id);
     try {
-      await axios.patch(
+      await api.patch(
         `${getWebBaseUrl()}/organization/${id}`,
         { action },
         {
@@ -73,6 +73,10 @@ const OrganizationDashboard: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    fetchOrganizations();
+  }, []);
+
   if (loading) {
     return (
       <Box display="flex" justifyContent="center" mt={6}>
@@ -80,10 +84,6 @@ const OrganizationDashboard: React.FC = () => {
       </Box>
     );
   }
-
-  useEffect(() => {
-    fetchOrganizations();
-  }, []);
 
   return (
     <Box p={3}>

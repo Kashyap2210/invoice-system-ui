@@ -10,50 +10,52 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
-import axios from "axios";
-import type {
-  EntityType,
-  IBillingResponse,
-  IBillingSearchResponse,
-  IClientEntity,
+import type { IBillingResponse } from "invoice-system-common";
+import {
+  BillingActionEnum,
+  DateUtils,
+  EntityList,
+  getDecimalNoUptoNPlaces,
 } from "invoice-system-common";
-import { BillingActionEnum, EntityList } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthProvider";
+import { appRootStore } from "../../custom-state-store/app-root-store";
+import { useStore } from "../../custom-state-store/useStore";
+import api from "../../helpers/axiosInstance";
 import { getWebBaseUrl } from "../../helpers/constants";
 import { RegistryService } from "../../helpers/registry.service";
 import BillingDetails from "./BillingDetails";
 import CreateBillingForm from "./CreateBillingForm";
+import type { AxiosResponse } from "axios";
 
 export default function BillingTable() {
-  const [billings, setBillings] = useState<IBillingSearchResponse>([]);
-  const [clients, setClients] = useState<IClientEntity[]>([]);
+  // const [billings, setBillings] = useState<IBillingSearchResponse>([]);
   const [selectedBilling, setSelectedBilling] =
     useState<IBillingResponse | null>(null);
   const [openCreate, setOpenCreate] = useState(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedActionBilling, setSelectedActionBilling] =
     useState<IBillingResponse | null>(null);
+
   const clientService = RegistryService.instance.get(EntityList.CLIENT);
   const billingService = RegistryService.instance.get(EntityList.BILLING);
+
+  // Fetch clients
+  const clientStore = appRootStore.getStore(EntityList.CLIENT);
+  const clients = useStore(clientStore);
+  const billingStore = appRootStore.getStore(EntityList.BILLING);
+  const billings = useStore(billingStore);
 
   const { accessToken } = useAuth();
 
   // Fetch all billings
   const fetchBillings = async () => {
-    const billings = await billingService.search(accessToken!);
-    if (billings) {
-      setBillings(billings);
+    if (billings?.length === 0) {
+      const billings = await billingService.search(accessToken!, {});
+      if (billings) {
+        billingStore.setMany(billings);
+      }
     }
-  };
-
-  // Fetch clients
-
-  const getClients = async () => {
-    const clients: EntityType<EntityList.CLIENT>[] = await clientService.search(
-      accessToken!
-    );
-    setClients(clients);
   };
 
   const handleOpenPdf = (url: string | null) => {
@@ -81,24 +83,45 @@ export default function BillingTable() {
     if (!selectedActionBilling) return;
 
     try {
-      await axios.patch(
-        `${getWebBaseUrl()}/billing/${selectedActionBilling.billingEntity.id}`,
+      const response: AxiosResponse<IBillingResponse> = await api.patch(
+        `${getWebBaseUrl()}/${EntityList.BILLING}/${
+          selectedActionBilling.billingEntity.id
+        }`,
         { action },
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );
-      fetchBillings(); // Refresh table after action
+      billingStore.set(response.data);
+      // fetchBillings(); // Refresh table after action
       handleActionClose();
     } catch (err) {
       console.error("Failed to perform action", err);
     }
   };
 
+  useEffect(() => {
+    if (billings.length === 0) fetchBillings();
+  }, [billings.length, billingService, billingStore, accessToken]);
+
+  useEffect(() => {
+    const getClient = async () => {
+      const fetchedClient = await clientService.search(accessToken!, {});
+      clientStore.setMany(fetchedClient);
+    };
+
+    if (clients.length === 0) {
+      getClient();
+    }
+  }, [clients.length, clientService, clientStore, accessToken]);
+
   if (selectedBilling) {
     return (
       <BillingDetails
         billingResponse={selectedBilling}
         onBack={() => {
-          fetchBillings();
+          const currentBillings = billingStore.getAll();
+          if (currentBillings.length === 0) {
+            fetchBillings();
+          }
           setSelectedBilling(null);
         }}
         clientName={
@@ -109,11 +132,6 @@ export default function BillingTable() {
       />
     );
   }
-
-  useEffect(() => {
-    fetchBillings();
-    getClients();
-  }, []);
 
   return (
     <div className="p-4">
@@ -130,7 +148,6 @@ export default function BillingTable() {
       <CreateBillingForm
         open={openCreate}
         onClose={() => setOpenCreate(false)}
-        onSuccess={fetchBillings}
       />
 
       <Table>
@@ -144,7 +161,7 @@ export default function BillingTable() {
             <TableCell>Net Amount</TableCell>
             <TableCell>Status</TableCell>
             <TableCell>Invoice PDF</TableCell>
-            <TableCell>Action</TableCell> {/* New Action Column */}
+            <TableCell>Action</TableCell>
           </TableRow>
         </TableHead>
 
@@ -154,16 +171,32 @@ export default function BillingTable() {
               <TableCell>
                 <Button
                   variant="text"
-                  onClick={() => setSelectedBilling(billing)}
+                  onClick={() => {
+                    setSelectedBilling(billing);
+                  }}
                 >
                   {billing.billingEntity.invoiceNo}
                 </Button>
               </TableCell>
               <TableCell>{billing.billingEntity.clientId}</TableCell>
-              <TableCell>{billing.billingEntity.startDate}</TableCell>
-              <TableCell>{billing.billingEntity.endDate}</TableCell>
-              <TableCell>{billing.billingEntity.totalAmount}</TableCell>
-              <TableCell>{billing.billingEntity.netBillingAmount}</TableCell>
+              <TableCell>
+                {new DateUtils().formatDateDDMMYYYY(
+                  billing.billingEntity.startDate
+                )}
+              </TableCell>
+              <TableCell>
+                {new DateUtils().formatDateDDMMYYYY(
+                  billing.billingEntity.endDate
+                )}
+              </TableCell>
+              <TableCell>
+                {getDecimalNoUptoNPlaces(billing.billingEntity.totalAmount)}
+              </TableCell>
+              <TableCell>
+                {getDecimalNoUptoNPlaces(
+                  billing.billingEntity.netBillingAmount
+                )}
+              </TableCell>
               <TableCell>{billing.billingEntity.status}</TableCell>
               <TableCell>
                 <IconButton

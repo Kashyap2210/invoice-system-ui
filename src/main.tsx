@@ -7,17 +7,20 @@ import { registerAllStores } from "./custom-state-store/register-store";
 import { registerAllServices } from "./helpers/register-services";
 import "./index.css";
 import { ToastContainer } from "react-toastify";
+import { LoadingProvider } from "./context/LoadingContext";
 
 registerAllServices();
 registerAllStores();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <AuthProvider>
-      <HashRouter>
-        <AppRouter />
-      </HashRouter>
-      <ToastContainer position="bottom-right" autoClose={1500} />
+    <LoadingProvider>
+      <AuthProvider>
+        <HashRouter>
+          <AppRouter />
+        </HashRouter>
+        <ToastContainer position="bottom-right" autoClose={1500} />
     </AuthProvider>
+    </LoadingProvider>
   </StrictMode>
 );

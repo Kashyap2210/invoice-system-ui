@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import { RegistryService } from "../helpers/registry.service";
-import type { InventoryStore } from "../states/inventory.store";
+import type { InventoryStore } from "../stores/inventory.store";
 import InventoryCreateForm from "./InventoryCreate";
 import InventoryTable from "./InventoryTable";
 
@@ -32,10 +32,10 @@ export default function InventoryPage() {
   // this route returns all the
   const getInventory = async () => {
     const inventories: EntityType<EntityList.INVENTORY>[] =
-      await inventoryService.search(accessToken!);
+      await inventoryService.search(accessToken!, {});
     inventoryStore.clear();
     inventoryStore.setMany(inventories);
-    inventoryStore.printStore();
+    // inventoryStore.printStore();
   };
 
   // Fetch on mount
@@ -59,9 +59,9 @@ export default function InventoryPage() {
       {showForm && <InventoryCreateForm />}
 
       <InventoryTable
-        // category={category}
-        getInventory={getInventory}
-        // getCategory={getCategory}
+      // category={category}
+      // getInventory={getInventory}
+      // getCategory={getCategory}
       />
     </div>
   );

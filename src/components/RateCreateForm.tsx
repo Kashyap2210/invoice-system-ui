@@ -1,5 +1,5 @@
 import { Box, Button, MenuItem, TextField, Typography } from "@mui/material";
-import axios, { type AxiosResponse } from "axios";
+import { type AxiosResponse } from "axios";
 import {
   type IRateEntity,
   CurrencyEnum,
@@ -7,13 +7,14 @@ import {
 } from "invoice-system-common";
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
-import type { IRateCreateFormProps } from "../interfaces/props/rates.props.interface";
-import { getWebBaseUrl } from "../helpers/constants";
 import { appRootStore } from "../custom-state-store/app-root-store";
+import api from "../helpers/axiosInstance";
+import { getWebBaseUrl } from "../helpers/constants";
+import type { IRateCreateFormProps } from "../interfaces/props/rates.props.interface";
+import type { RateStore } from "../stores/rate.store";
 
-export default function RateCreateForm({
-  setRates,
-}: // inventory,
+export default function RateCreateForm({}: // setRates,
+// inventory,
 IRateCreateFormProps) {
   const [formData, setFormData] = useState({
     currency: "" as keyof typeof CurrencyEnum | "",
@@ -22,6 +23,8 @@ IRateCreateFormProps) {
     startDate: "",
     endDate: "",
   });
+
+  const rateStore: RateStore = appRootStore.getStore(EntityList.RATE);
 
   const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
   const inventory = inventoryStore.getAll();
@@ -36,7 +39,7 @@ IRateCreateFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res: AxiosResponse<IRateEntity> = await axios.post(
+      const res: AxiosResponse<IRateEntity> = await api.post(
         `${getWebBaseUrl()}/rate`,
         {
           currency: formData.currency,
@@ -50,7 +53,7 @@ IRateCreateFormProps) {
         }
       );
       const newRate = res.data;
-      setRates((prev) => [...prev, newRate]);
+      rateStore.set(newRate);
       alert("Rate created successfully!");
       setFormData({
         currency: "",

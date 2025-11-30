@@ -19,13 +19,12 @@ export default function CategoryPage() {
   const categoryService = RegistryService.instance.get(EntityList.CATEGORY);
 
   const categoryStore = appRootStore.getStore(EntityList.CATEGORY);
-  const category = categoryStore.getAll();
   // console.log("category", category);
 
   const getCategory = async () => {
     // EntityType<EntityList.CATEGORY>[] = ICategoryEntity[]
     const categories: EntityType<EntityList.CATEGORY>[] =
-      await categoryService.search(accessToken!);
+      await categoryService.search(accessToken!, {});
     categoryStore.clear();
     categoryStore.setMany(categories);
   };
@@ -50,9 +49,9 @@ export default function CategoryPage() {
       {showForm && <CategoryCreateForm />}
 
       <CategoryTable
-        category={category}
-        // setCategory={setCategory}
-        getCategory={getCategory}
+      // category={categories}
+      // setCategory={setCategory}
+      // getCategory={getCategory}
       />
     </div>
   );

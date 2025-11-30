@@ -1,17 +1,16 @@
 import { Box, Button, MenuItem, TextField } from "@mui/material";
-import axios, { type AxiosResponse } from "axios";
+import { type AxiosResponse } from "axios";
 import { EntityList, type IInventoryEntity } from "invoice-system-common";
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import { useStore } from "../custom-state-store/useStore";
+import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
-import type { IInventoryCreateFormProps } from "../interfaces/props/inventory.props.interface";
-import type { CategoryStore } from "../states/category.store";
-import type { InventoryStore } from "../states/inventory.store";
+import type { CategoryStore } from "../stores/category.store";
+import type { InventoryStore } from "../stores/inventory.store";
 
-export default function InventoryCreateForm({}: // category,
-IInventoryCreateFormProps) {
+export default function InventoryCreateForm() {
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -35,7 +34,7 @@ IInventoryCreateFormProps) {
   const handleSubmit = async () => {
     try {
       // console.log("formData", formData);
-      const newInventory: AxiosResponse<IInventoryEntity> = await axios.post(
+      const newInventory: AxiosResponse<IInventoryEntity> = await api.post(
         `${getWebBaseUrl()}/inventory`,
         { ...formData, categoryId: Number(formData.categoryId) },
         {
