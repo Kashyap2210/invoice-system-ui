@@ -7,6 +7,7 @@ import { registerAllStores } from "./custom-state-store/register-store";
 import { registerAllServices } from "./helpers/register-services";
 import "./index.css";
 import { LoadingProvider } from "./context/LoadingContext";
+import "react-toastify/dist/ReactToastify.css";
 
 registerAllServices();
 registerAllStores();

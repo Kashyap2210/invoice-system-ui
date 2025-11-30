@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
+import { toast } from "react-toastify";
 
 export default function CategoryCreateForm() {
   const [formData, setFormData] = useState({
@@ -34,7 +35,8 @@ export default function CategoryCreateForm() {
       );
       // setCategory((prev: ICategoryEntity[]) => [...prev, newCategory.data]);
       categoryStore.set(newCategory.data);
-      alert("Category created successfully!");
+      toast.success("Category Created Successfully.");
+      // alert("Category created successfully!");
       setFormData({
         name: "",
         description: "",
