@@ -16,11 +16,13 @@ import {
   type IClientEntity,
 } from "invoice-system-common";
 import { useState } from "react";
+import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import { useStore } from "../custom-state-store/useStore";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
+import { ToasterMessage } from "../helpers/toaster-messages.enum";
 import DialogeGenericComponent from "./common/DialougeContent";
 
 export default function ClientTable() {
@@ -57,9 +59,11 @@ export default function ClientTable() {
         }
       );
       setEditOpen(false);
+      toast.success(ToasterMessage.CLIENT_UPDATED);
       clientStore.update(selectedClient.id, updatedClient.data);
     } catch (error) {
       console.error("Failed to update client", error);
+      toast.error(ToasterMessage.CLIENT_UPDATE_FAILED);
     }
   };
 
@@ -69,10 +73,12 @@ export default function ClientTable() {
       await api.delete(`${getWebBaseUrl()}/client/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
+      toast.success(ToasterMessage.CLIENT_DELETED);
       clientStore.delete(deleteId);
       setDeleteId(null);
     } catch (err) {
       console.error("Failed to delete client", err);
+      toast.error(ToasterMessage.CLIENT_DELETION_FAILED);
     }
   };
 

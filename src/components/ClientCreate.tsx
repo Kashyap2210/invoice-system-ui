@@ -2,11 +2,13 @@ import { Box, Button, MenuItem, TextField, Typography } from "@mui/material";
 import { type AxiosResponse } from "axios";
 import { EntityList, type IClientEntity } from "invoice-system-common";
 import React, { useState } from "react";
+import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import { useStore } from "../custom-state-store/useStore";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
+import { ToasterMessage } from "../helpers/toaster-messages.enum";
 
 export default function CreateClientForm() {
   const [formData, setFormData] = useState({
@@ -47,8 +49,8 @@ export default function CreateClientForm() {
         }
       );
       const newClient = res.data;
+      toast.success(ToasterMessage.CLIENT_CREATED);
       clientStore.set(newClient); // add to table
-      alert("Client created successfully!");
       setFormData({
         name: "",
         referenceClientId: "",
@@ -63,7 +65,7 @@ export default function CreateClientForm() {
       });
     } catch (err) {
       console.error(err);
-      alert("Failed to create client.");
+      toast.error(ToasterMessage.CLIENT_CREATION_FAILED);
     }
   };
 

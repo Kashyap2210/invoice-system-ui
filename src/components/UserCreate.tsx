@@ -1,5 +1,5 @@
 import { Box, Button, TextField } from "@mui/material";
-import { type AxiosResponse } from "axios";
+import axios, { type AxiosResponse } from "axios";
 import {
   EntityList,
   UserRolesEnum,
@@ -8,10 +8,12 @@ import {
 } from "invoice-system-common";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
+import { ToasterMessage } from "../helpers/toaster-messages.enum";
 
 const userInitialFormData = {
   name: "",
@@ -76,7 +78,7 @@ export default function UserCreateForm() {
       if (aadharFile) data.append("aadharFile", aadharFile);
       if (panFile) data.append("panFile", panFile);
 
-      // console.log("formData", formData);
+      console.log("formData", formData);
       const newUser: AxiosResponse<IUserEntity> = await api.post(
         `${getWebBaseUrl()}/user`,
         data,
@@ -87,18 +89,28 @@ export default function UserCreateForm() {
           },
         }
       );
+      console.log("newUser", newUser);
       // setUser((prev: IUserEntity[]) => [...prev, newUser.data]);
       userStore.set(newUser.data);
-      alert("User created successfully!");
       setFormData(userInitialFormData);
       setAadharFile(null);
       setPanFile(null);
       if (!user) {
-        alert("Please Login Using New User Account!");
+        toast.success(ToasterMessage.USER_CREATED);
         navigate("/");
       }
     } catch (error) {
-      console.error("Failed to create user", error);
+      if (axios.isAxiosError(error)) {
+        // Read backend error message if it exists
+        // const backendMessage = error.response?.data?.message;
+        console.error("Axios Error Response:", error.response);
+        toast.error(
+          error.response?.data.message ?? ToasterMessage.USER_CREATION_FAILED
+        );
+      } else {
+        console.error("Unexpected Error:", error);
+        toast.error("Something went wrong.");
+      }
     }
   };
 

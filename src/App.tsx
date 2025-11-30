@@ -11,6 +11,7 @@ const App = () => {
         {/* This renders the current route */}
         <Outlet />
       </main>
+      
     </div>
   );
 };

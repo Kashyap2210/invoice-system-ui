@@ -18,12 +18,14 @@ import {
   type IBillingUpdateDto,
 } from "invoice-system-common";
 import React, { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import { useAuth } from "../../context/AuthProvider";
 import { appRootStore } from "../../custom-state-store/app-root-store";
 import { useStore } from "../../custom-state-store/useStore";
 import api from "../../helpers/axiosInstance";
 import { getWebBaseUrl } from "../../helpers/constants";
 import { RegistryService } from "../../helpers/registry.service";
+import { ToasterMessage } from "../../helpers/toaster-messages.enum";
 import BillingLineItemRow from "./BillingLineItemRow";
 
 interface Props {
@@ -154,11 +156,13 @@ export default function UpdateBillingForm({
           headers: { Authorization: `Bearer ${accessToken}` },
         }
       );
+      toast.success(ToasterMessage.BILLING_UPDATED);
       billingStore.update(billingData.billingEntity.id, updatedBillingRes.data);
       onClose();
       onSuccess();
     } catch (err) {
       console.error("Failed to update billing", err);
+      toast.error(ToasterMessage.BILLING_UPDATE_FAILED);
     }
   };
 

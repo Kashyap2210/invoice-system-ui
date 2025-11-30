@@ -1,0 +1,53 @@
+export const ToasterMessage = {
+  LOGIN_SUCCESSFUL: "Login Successful!",
+  LOGIN_UNSUCCESSFUL: "Login Failed!",
+
+  CLIENT_CREATED: "Client Created!",
+  CLIENT_CREATION_FAILED: "Client Creation Failed!",
+  CLIENT_UPDATED: "Client Updated!",
+  CLIENT_UPDATE_FAILED: "Client Update Failed!",
+  CLIENT_DELETED: "Client Deleted!",
+  CLIENT_DELETION_FAILED: "Client Deletion Failed!",
+
+  INVENTORY_CREATED: "Inventory Created!",
+  INVENTORY_CREATION_FAILED: "Inventory Creation Failed!",
+  INVENTORY_UPDATED: "Inventory Updated!",
+  INVENTORY_UPDATE_FAILED: "Inventory Update Failed!",
+  INVENTORY_DELETED: "Inventory Deleted!",
+  INVENTORY_DELETION_FAILED: "Inventory Deletion Failed!",
+
+  RATE_CREATED: "Rate Created!",
+  RATE_CREATION_FAILED: "Rate Creation Failed!",
+  RATE_UPDATED: "Rate Updated!",
+  RATE_UPDATE_FAILED: "Rate Update Failed!",
+  RATE_DELETED: "Rate Deleted!",
+  RATE_DELETION_FAILED: "Rate Deletion Failed!",
+
+  CATEGORY_CREATED: "Category Created!",
+  CATEGORY_CREATION_FAILED: "Category Creation Failed!",
+  CATEGORY_UPDATED: "Category Updated!",
+  CATEGORY_UPDATE_FAILED: "Category Update Failed!",
+  CATEGORY_DELETED: "Category Deleted!",
+  CATEGORY_DELETION_FAILED: "Category Deletion Failed!",
+
+  BILLING_CREATED: "Billing Created!",
+  BILLING_CREATION_FAILED: "Billing Creation Failed!",
+  BILLING_UPDATED: "Billing Updated!",
+  BILLING_UPDATE_FAILED: "Billing Update Failed!",
+  BILLING_DELETED: "Billing Deleted!",
+  BILLING_DELETION_FAILED: "Billing Deletion Failed!",
+
+  USER_CREATED: "User Created!",
+  USER_CREATION_FAILED: "User Creation Failed!",
+  USER_UPDATED: "User Updated!",
+  USER_UPDATE_FAILED: "User Update Failed!",
+  USER_DELETED: "User Deleted!",
+  USER_DELETION_FAILED: "User Deletion Failed!",
+
+  ORGANIZATION_CREATED: "Organization Created!",
+  ORGANIZATION_CREATION_FAILED: "Organization Creation Failed!",
+  ORGANIZATION_UPDATED: "Organization Updated!",
+  ORGANIZATION_UPDATE_FAILED: "Organization Update Failed!",
+  ORGANIZATION_DELETED: "Organization Deleted!",
+  ORGANIZATION_DELETION_FAILED: "Organization Deletion Failed!",
+} as const;

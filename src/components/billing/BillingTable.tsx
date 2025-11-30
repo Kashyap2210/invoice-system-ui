@@ -10,6 +10,7 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
+import type { AxiosResponse } from "axios";
 import type { IBillingResponse } from "invoice-system-common";
 import {
   BillingActionEnum,
@@ -18,15 +19,16 @@ import {
   getDecimalNoUptoNPlaces,
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import { useAuth } from "../../context/AuthProvider";
 import { appRootStore } from "../../custom-state-store/app-root-store";
 import { useStore } from "../../custom-state-store/useStore";
 import api from "../../helpers/axiosInstance";
 import { getWebBaseUrl } from "../../helpers/constants";
 import { RegistryService } from "../../helpers/registry.service";
+import { ToasterMessage } from "../../helpers/toaster-messages.enum";
 import BillingDetails from "./BillingDetails";
 import CreateBillingForm from "./CreateBillingForm";
-import type { AxiosResponse } from "axios";
 
 export default function BillingTable() {
   // const [billings, setBillings] = useState<IBillingSearchResponse>([]);
@@ -90,11 +92,13 @@ export default function BillingTable() {
         { action },
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );
+      toast.success(ToasterMessage.BILLING_UPDATED);
       billingStore.set(response.data);
       // fetchBillings(); // Refresh table after action
       handleActionClose();
     } catch (err) {
       console.error("Failed to perform action", err);
+      toast.error(ToasterMessage.BILLING_UPDATE_FAILED);
     }
   };
 

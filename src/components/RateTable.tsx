@@ -16,6 +16,7 @@ import {
   type IRateEntity,
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import { useStore } from "../custom-state-store/useStore";
@@ -23,6 +24,7 @@ import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import { formatDate } from "../helpers/date.code";
 import { RegistryService } from "../helpers/registry.service";
+import { ToasterMessage } from "../helpers/toaster-messages.enum";
 import type { IRateTableProps } from "../interfaces/props/rates.props.interface";
 import DialogeGenericComponent from "./common/DialougeContent";
 
@@ -75,9 +77,11 @@ IRateTableProps) {
         }
       );
       setEditOpen(false);
+      toast.success(ToasterMessage.RATE_UPDATED);
       rateStore.update(selectedRate.id, response.data);
     } catch (error) {
       console.error("Failed to update rate", error);
+      toast.error(ToasterMessage.RATE_UPDATE_FAILED);
     }
   };
 
@@ -87,10 +91,12 @@ IRateTableProps) {
       await api.delete(`${getWebBaseUrl()}/rate/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
+      toast.success(ToasterMessage.RATE_DELETED);
       rateStore.delete(deleteId);
       setDeleteId(null);
     } catch (err) {
       console.error("Failed to delete rate", err);
+      toast.error(ToasterMessage.RATE_DELETION_FAILED);
     }
   };
 

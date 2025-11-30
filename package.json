@@ -18,11 +18,12 @@
     "@tailwindcss/vite": "^4.1.11",
     "@types/react-router": "^5.1.20",
     "axios": "^1.10.0",
-    "invoice-system-common": "^1.0.27",
+    "invoice-system-common": "^1.0.28-beta.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router": "^7.9.4",
     "react-router-dom": "^7.9.4",
+    "react-toastify": "^11.0.5",
     "tailwindcss": "^4.1.11"
   },
   "devDependencies": {

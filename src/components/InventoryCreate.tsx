@@ -2,11 +2,13 @@ import { Box, Button, MenuItem, TextField } from "@mui/material";
 import { type AxiosResponse } from "axios";
 import { EntityList, type IInventoryEntity } from "invoice-system-common";
 import { useState } from "react";
+import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import { useStore } from "../custom-state-store/useStore";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
+import { ToasterMessage } from "../helpers/toaster-messages.enum";
 import type { CategoryStore } from "../stores/category.store";
 import type { InventoryStore } from "../stores/inventory.store";
 
@@ -41,10 +43,10 @@ export default function InventoryCreateForm() {
           headers: { Authorization: `Bearer ${accessToken}` },
         }
       );
+      toast.success(ToasterMessage.INVENTORY_CREATED);
       inventoryStore.set(newInventory.data);
       // inventoryStore.printStore();
       // setInventory((prev) => [...prev, newInventory.data]);
-      alert("Inventory created successfully!");
       setFormData({
         name: "",
         description: "",
@@ -52,6 +54,7 @@ export default function InventoryCreateForm() {
       });
     } catch (error) {
       console.error("Failed to create inventory", error);
+      toast.error(ToasterMessage.INVENTORY_CREATION_FAILED);
     }
   };
 
