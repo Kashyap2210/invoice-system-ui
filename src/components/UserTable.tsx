@@ -16,12 +16,14 @@ import {
   type IUserEntity,
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import { useStore } from "../custom-state-store/useStore";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import { RegistryService } from "../helpers/registry.service";
+import { ToasterMessage } from "../helpers/toaster-messages.enum";
 import type { IUserTableProps } from "../interfaces/props/user.props.interface";
 import DialogeGenericComponent from "./common/DialougeContent";
 
@@ -87,9 +89,11 @@ export default function UserTable({ getUser }: IUserTableProps) {
       //   prevUsers.map((u) => (u.id === response.data.id ? response.data : u))
       // );
       // getUser();
+      toast.success(ToasterMessage.USER_UPDATED);
       userStore.update(selectedUser.id, response.data);
     } catch (error) {
       console.error("Failed to update user", error);
+      toast.error(ToasterMessage.USER_UPDATE_FAILED);
     }
   };
 
@@ -100,10 +104,12 @@ export default function UserTable({ getUser }: IUserTableProps) {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       // setUser((prev: IUserEntity[]) => prev.filter((r) => r.id !== deleteId));
+      toast.success(ToasterMessage.USER_DELETED);
       userStore.delete(deleteId);
       setDeleteId(null);
     } catch (err) {
       console.error("Failed to delete category", err);
+      toast.error(ToasterMessage.USER_DELETION_FAILED);
     }
   };
 

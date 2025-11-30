@@ -8,10 +8,12 @@ import {
 } from "invoice-system-common";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
+import { ToasterMessage } from "../helpers/toaster-messages.enum";
 
 const userInitialFormData = {
   name: "",
@@ -88,8 +90,8 @@ export default function UserCreateForm() {
         }
       );
       // setUser((prev: IUserEntity[]) => [...prev, newUser.data]);
+      toast.success(ToasterMessage.USER_CREATED);
       userStore.set(newUser.data);
-      alert("User created successfully!");
       setFormData(userInitialFormData);
       setAadharFile(null);
       setPanFile(null);
@@ -99,6 +101,7 @@ export default function UserCreateForm() {
       }
     } catch (error) {
       console.error("Failed to create user", error);
+      toast.error(ToasterMessage.USER_CREATION_FAILED);
     }
   };
 

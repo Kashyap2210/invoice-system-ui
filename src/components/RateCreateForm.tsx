@@ -6,10 +6,12 @@ import {
   EntityList,
 } from "invoice-system-common";
 import React, { useState } from "react";
+import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
+import { ToasterMessage } from "../helpers/toaster-messages.enum";
 import type { IRateCreateFormProps } from "../interfaces/props/rates.props.interface";
 import type { RateStore } from "../stores/rate.store";
 
@@ -53,8 +55,8 @@ IRateCreateFormProps) {
         }
       );
       const newRate = res.data;
+      toast.success(ToasterMessage.RATE_CREATED);
       rateStore.set(newRate);
-      alert("Rate created successfully!");
       setFormData({
         currency: "",
         inventoryId: "",
@@ -64,7 +66,7 @@ IRateCreateFormProps) {
       });
     } catch (err) {
       console.error(err);
-      alert("Failed to create rate.");
+      toast.error(ToasterMessage.RATE_CREATION_FAILED);
     }
   };
 

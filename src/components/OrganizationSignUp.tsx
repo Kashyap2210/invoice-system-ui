@@ -12,9 +12,11 @@ import {
 import { TemplateNameEnum } from "invoice-system-common";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
+import { ToasterMessage } from "../helpers/toaster-messages.enum";
 
 const OrganizationSignup = () => {
   const [formData, setFormData] = useState({
@@ -57,7 +59,7 @@ const OrganizationSignup = () => {
       await api.post(`${getWebBaseUrl()}/organization`, formData, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
-      setSuccessMsg("Organization created successfully!");
+      toast.success(ToasterMessage.ORGANIZATION_CREATED);
       setFormData({
         name: "",
         responsiblePersonName: "",
@@ -78,6 +80,7 @@ const OrganizationSignup = () => {
       navigate("/");
     } catch (error: any) {
       console.error(error);
+      toast.error(ToasterMessage.ORGANIZATION_CREATION_FAILED);
       setErrorMsg(
         error.response?.data?.message || "Failed to create organization."
       );

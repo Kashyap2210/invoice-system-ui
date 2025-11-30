@@ -19,10 +19,12 @@ import {
   type IOrganizationSearchResponse,
 } from "invoice-system-common";
 import React, { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import { RegistryService } from "../helpers/registry.service";
+import { ToasterMessage } from "../helpers/toaster-messages.enum";
 
 const statusColorMap: Record<OrganizationStatusEnum, string> = {
   [OrganizationStatusEnum.PENDING]: "#fbc02d",
@@ -65,9 +67,11 @@ const OrganizationDashboard: React.FC = () => {
           },
         }
       );
+      toast.success(ToasterMessage.ORGANIZATION_UPDATED);
       await fetchOrganizations();
     } catch (err) {
       console.error(`Failed to ${action} organization`, err);
+      toast.error(ToasterMessage.ORGANIZATION_UPDATE_FAILED);
     } finally {
       setActionLoading(null);
     }

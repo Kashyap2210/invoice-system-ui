@@ -19,12 +19,14 @@ import {
   type IBillingResponse,
 } from "invoice-system-common";
 import React, { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import { useAuth } from "../../context/AuthProvider";
 import { appRootStore } from "../../custom-state-store/app-root-store";
 import { useStore } from "../../custom-state-store/useStore";
 import api from "../../helpers/axiosInstance";
 import { getWebBaseUrl } from "../../helpers/constants";
 import { RegistryService } from "../../helpers/registry.service";
+import { ToasterMessage } from "../../helpers/toaster-messages.enum";
 import BillingLineItemRow from "./BillingLineItemRow";
 
 interface Props {
@@ -193,10 +195,12 @@ export default function CreateBillingForm({ open, onClose }: Props) {
           headers: { Authorization: `Bearer ${accessToken}` },
         }
       );
+      toast.success(ToasterMessage.BILLING_CREATED);
       billingStore.set(response.data);
       onClose();
     } catch (err) {
       console.error("Failed to create billing", err);
+      toast.error(ToasterMessage.BILLING_CREATION_FAILED);
     }
   };
 

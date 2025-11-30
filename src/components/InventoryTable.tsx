@@ -16,12 +16,14 @@ import {
   type IInventoryEntity,
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import { useStore } from "../custom-state-store/useStore";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import { RegistryService } from "../helpers/registry.service";
+import { ToasterMessage } from "../helpers/toaster-messages.enum";
 import type { InventoryStore } from "../stores/inventory.store";
 import DialogeGenericComponent from "./common/DialougeContent";
 
@@ -65,11 +67,13 @@ export default function InventoryTable() {
         }
       );
       setEditOpen(false);
+      toast.success(ToasterMessage.INVENTORY_UPDATED);
       inventoryStore.update(selectedInventory.id, updatedEntity.data);
       // await getInventory();
       // inventoryStore.printStore();
     } catch (error) {
       console.error("Failed to update inventory", error);
+      toast.error(ToasterMessage.INVENTORY_UPDATE_FAILED);
     }
   };
 
@@ -79,11 +83,13 @@ export default function InventoryTable() {
       await api.delete(`${getWebBaseUrl()}/inventory/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
+      toast.success(ToasterMessage.INVENTORY_DELETED);
       inventoryStore.delete(deleteId);
       setDeleteId(null);
       // inventoryStore.printStore();
     } catch (err) {
       console.error("Failed to delete Inventory", err);
+      toast.success(ToasterMessage.INVENTORY_DELETED);
     }
   };
 

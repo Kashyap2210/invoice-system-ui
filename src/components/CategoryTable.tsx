@@ -15,11 +15,13 @@ import {
   type ICategoryEntity,
 } from "invoice-system-common";
 import { useState } from "react";
+import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import { useStore } from "../custom-state-store/useStore";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
+import { ToasterMessage } from "../helpers/toaster-messages.enum";
 import DialogeGenericComponent from "./common/DialougeContent";
 
 export default function CategoryTable() {
@@ -54,10 +56,12 @@ export default function CategoryTable() {
           headers: { Authorization: `Bearer ${accessToken}` },
         }
       );
+      toast.success(ToasterMessage.CATEGORY_UPDATED);
       setEditOpen(false);
       categoryStore.update(selectedCategory.id, updatedResponse.data);
     } catch (error) {
       console.error("Failed to update category", error);
+      toast.error(ToasterMessage.CATEGORY_UPDATE_FAILED);
     }
   };
 
@@ -67,10 +71,12 @@ export default function CategoryTable() {
       await api.delete(`${getWebBaseUrl()}/category/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
+      toast.success(ToasterMessage.CATEGORY_DELETED);
       categoryStore.delete(deleteId);
       setDeleteId(null);
     } catch (err) {
       console.error("Failed to delete category", err);
+      toast.error(ToasterMessage.CATEGORY_DELETION_FAILED);
     }
   };
 

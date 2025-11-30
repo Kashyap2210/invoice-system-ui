@@ -2,11 +2,12 @@ import { Box, Button, TextField } from "@mui/material";
 import type { AxiosResponse } from "axios";
 import { EntityList, type ICategoryEntity } from "invoice-system-common";
 import { useState } from "react";
+import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
-import { toast } from "react-toastify";
+import { ToasterMessage } from "../helpers/toaster-messages.enum";
 
 export default function CategoryCreateForm() {
   const [formData, setFormData] = useState({
@@ -35,7 +36,7 @@ export default function CategoryCreateForm() {
       );
       // setCategory((prev: ICategoryEntity[]) => [...prev, newCategory.data]);
       categoryStore.set(newCategory.data);
-      toast.success("Category Created Successfully.");
+      toast.success(ToasterMessage.CATEGORY_CREATED);
       // alert("Category created successfully!");
       setFormData({
         name: "",
@@ -44,6 +45,7 @@ export default function CategoryCreateForm() {
       });
     } catch (error) {
       console.error("Failed to create category", error);
+      toast.error(ToasterMessage.CATEGORY_CREATION_FAILED);
     }
   };
 
