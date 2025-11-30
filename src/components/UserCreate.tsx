@@ -1,5 +1,5 @@
 import { Box, Button, TextField } from "@mui/material";
-import { type AxiosResponse } from "axios";
+import axios, { type AxiosResponse } from "axios";
 import {
   EntityList,
   UserRolesEnum,
@@ -78,7 +78,7 @@ export default function UserCreateForm() {
       if (aadharFile) data.append("aadharFile", aadharFile);
       if (panFile) data.append("panFile", panFile);
 
-      // console.log("formData", formData);
+      console.log("formData", formData);
       const newUser: AxiosResponse<IUserEntity> = await api.post(
         `${getWebBaseUrl()}/user`,
         data,
@@ -89,19 +89,28 @@ export default function UserCreateForm() {
           },
         }
       );
+      console.log("newUser", newUser);
       // setUser((prev: IUserEntity[]) => [...prev, newUser.data]);
-      toast.success(ToasterMessage.USER_CREATED);
       userStore.set(newUser.data);
       setFormData(userInitialFormData);
       setAadharFile(null);
       setPanFile(null);
       if (!user) {
-        alert("Please Login Using New User Account!");
+        toast.success(ToasterMessage.USER_CREATED);
         navigate("/");
       }
     } catch (error) {
-      console.error("Failed to create user", error);
-      toast.error(ToasterMessage.USER_CREATION_FAILED);
+      if (axios.isAxiosError(error)) {
+        // Read backend error message if it exists
+        // const backendMessage = error.response?.data?.message;
+        console.error("Axios Error Response:", error.response);
+        toast.error(
+          error.response?.data.message ?? ToasterMessage.USER_CREATION_FAILED
+        );
+      } else {
+        console.error("Unexpected Error:", error);
+        toast.error("Something went wrong.");
+      }
     }
   };
 
