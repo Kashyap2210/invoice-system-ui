@@ -18,6 +18,7 @@
     "@tailwindcss/vite": "^4.1.11",
     "@types/react-router": "^5.1.20",
     "axios": "^1.10.0",
+    "entity-storekit": "^1.0.1",
     "invoice-system-common": "^1.0.28",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

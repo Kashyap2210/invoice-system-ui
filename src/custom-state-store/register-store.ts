@@ -7,7 +7,7 @@ import { RateStore } from "../stores/rate.store";
 import { UserStore } from "../stores/user.store";
 import { appRootStore } from "./app-root-store";
 
-export function registerAllStores() {
+export function registerAllStores(): void {
   appRootStore.register(EntityList.INVENTORY, new InventoryStore());
   appRootStore.register(EntityList.CATEGORY, new CategoryStore());
   appRootStore.register(EntityList.RATE, new RateStore());

@@ -1,5 +1,6 @@
 import { Remove } from "@mui/icons-material";
 import { Grid, IconButton, MenuItem, TextField } from "@mui/material";
+import { useStore } from "entity-storekit";
 import {
   EntityList,
   type IBillingLineItemCreateDto,
@@ -8,7 +9,6 @@ import {
 import { useEffect } from "react";
 import { useAuth } from "../../context/AuthProvider";
 import { appRootStore } from "../../custom-state-store/app-root-store";
-import { useStore } from "../../custom-state-store/useStore";
 import { RegistryService } from "../../helpers/registry.service";
 
 interface Props {

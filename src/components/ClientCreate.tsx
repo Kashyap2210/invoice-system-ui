@@ -4,8 +4,9 @@ import { EntityList, type IClientEntity } from "invoice-system-common";
 import React, { useState } from "react";
 import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
+
+import { useStore } from "entity-storekit";
 import { appRootStore } from "../custom-state-store/app-root-store";
-import { useStore } from "../custom-state-store/useStore";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import { ToasterMessage } from "../helpers/toaster-messages.enum";
