@@ -1,7 +1,3 @@
-// // export const appRootStore: RootStore = new RootStore();
-// import { appRootStore, RootStore } from "entity-storekit";
-
-// export const appRootStoreV2 : RootStore= appRootStore;
 import { RootStore } from "entity-storekit";
 
 import { EntityList } from "invoice-system-common";

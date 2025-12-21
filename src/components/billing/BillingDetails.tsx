@@ -6,7 +6,10 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
-import type { IBillingResponse } from "invoice-system-common";
+import {
+  getDecimalNoUptoNPlaces,
+  type IBillingResponse
+} from "invoice-system-common";
 import { useState } from "react";
 import UpdateBillingForm from "./UpdateBillingForm";
 
@@ -78,8 +81,8 @@ export default function BillingDetails({
               <TableCell>{item.inventoryId}</TableCell>
               <TableCell>{item.rateAmount}</TableCell>
               <TableCell>{item.quantity}</TableCell>
-              <TableCell>{item.tenureValue}</TableCell>
-              <TableCell>{item.totalAmount}</TableCell>
+              <TableCell>{item.normalizedTenureInDays}</TableCell>
+              <TableCell>{getDecimalNoUptoNPlaces(item.totalAmount)}</TableCell>
               <TableCell>{item.status}</TableCell>
             </TableRow>
           ))}

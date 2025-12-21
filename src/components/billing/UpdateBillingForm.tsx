@@ -13,6 +13,8 @@ import { useStore } from "entity-storekit";
 import {
   BillingActionEnum,
   BillingLineItemsActionEnum,
+  BillingRateTenureEnum,
+  DateUtils,
   EntityList,
   type IBillingLineItemUpdateDto,
   type IBillingResponse,
@@ -146,6 +148,70 @@ export default function UpdateBillingForm({
 
   const handleSubmit = async () => {
     try {
+      billing.startDate = new DateUtils().formatDateYYYYMMDD(
+        billing.startDate ?? billingData.billingEntity.startDate
+      );
+      billing.endDate = new DateUtils().formatDateYYYYMMDD(
+        billing.endDate ?? billingData.billingEntity.endDate
+      );
+
+      const noOfDaysInBilling = new DateUtils().getDaysBetween(
+        billing.startDate,
+        billing.endDate
+      );
+
+      let sumOfLineItems = 0;
+
+      if (billing.lineItems) {
+        billing.lineItems = billing.lineItems.map((item) => ({
+          ...item,
+          startDate: new DateUtils().formatDateYYYYMMDD(
+            item.startDate ??
+              billingData.billingLineItems.find((i) => i.id === item.id)!
+                .startDate
+          ),
+          endDate: new DateUtils().formatDateYYYYMMDD(
+            item.endDate ??
+              billingData.billingLineItems.find((i) => i.id === item.id)!
+                .endDate
+          ),
+        }));
+
+        // console.log(getDaysInMonthFromYYYYMMDD(billing.endDate));
+        for (const item of billing.lineItems) {
+          // console.log("item.rateAmount", item.rateAmount);
+          const lineItemTotal =
+            new DateUtils().getDaysBetween(billing.startDate, billing.endDate) *
+            (item.rateAmount! /
+              new DateUtils().getDaysInMonthFromYYYYMMDD(
+                item.endDate ??
+                  item.endDate ??
+                  billingData.billingLineItems.find((i) => i.id === item.id)!
+                    .endDate
+              )) *
+            (item.quantity ??
+              billingData.billingLineItems.find((i) => i.id === item.id)!
+                .quantity); // per day
+          sumOfLineItems += lineItemTotal;
+          item.totalAmount = lineItemTotal;
+          if (billing.billingRateTenure === BillingRateTenureEnum.MONTHLY) {
+            item.tenureValue =
+              noOfDaysInBilling /
+              new DateUtils().getDaysInMonthFromYYYYMMDD(
+                item.endDate ??
+                  item.endDate ??
+                  billingData.billingLineItems.find((i) => i.id === item.id)!
+                    .endDate
+              );
+          } else if (
+            billing.billingRateTenure === BillingRateTenureEnum.DAILY
+          ) {
+            item.tenureValue = noOfDaysInBilling;
+          }
+        }
+      }
+      billing.totalAmount = sumOfLineItems;
+
       const updatedBillingRes = await api.patch(
         `${getWebBaseUrl()}/billing/${billingData.billingEntity.id}`,
         {
