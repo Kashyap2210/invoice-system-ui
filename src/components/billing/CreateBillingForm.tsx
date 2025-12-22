@@ -28,6 +28,7 @@ import { getWebBaseUrl } from "../../helpers/constants";
 import { RegistryService } from "../../helpers/registry.service";
 import { ToasterMessage } from "../../helpers/toaster-messages.enum";
 import BillingLineItemRow from "./BillingLineItemRow";
+import { BillingCreateModel } from "./models/billing.model";
 
 interface Props {
   open: boolean;
@@ -58,7 +59,7 @@ export default function CreateBillingForm({ open, onClose }: Props) {
     referenceClientId: 0,
   });
 
-  const [billing, setBilling] = useState<IBillingCreateDtoV2>(
+  let [billing, setBilling] = useState<IBillingCreateDtoV2>(
     getInitialBillingState()
   );
 
@@ -134,6 +135,20 @@ export default function CreateBillingForm({ open, onClose }: Props) {
     setBilling((prev) => ({ ...prev, lineItems: updatedItems }));
   };
 
+  // const handleSubmitV2 = async () => {
+  //   billing.startDate = new DateUtils().formatDateYYYYMMDD(billing.startDate);
+  //   billing.endDate = new DateUtils().formatDateYYYYMMDD(billing.endDate);
+
+  //   console.log(billing.lineItems);
+
+  //   const billingCreateDtoModelV2 = new BillingCreateModel(billing);
+  //   billingCreateDtoModelV2.calculateBillingTotalAmount();
+  //   console.log(
+  //     "billingCreateDtoModelV2",
+  //     billingCreateDtoModelV2.toCreateDto()
+  //   );
+  // };
+
   const handleSubmit = async () => {
     try {
       // console.log("billing", billing);
@@ -148,46 +163,25 @@ export default function CreateBillingForm({ open, onClose }: Props) {
 
       // console.log("billing", Number(billing.startDate));
 
-      const noOfDaysInBilling = new DateUtils().getDaysBetween(
-        billing.startDate,
-        billing.endDate
+      billing.startDate = new DateUtils().formatDateYYYYMMDD(billing.startDate);
+      billing.endDate = new DateUtils().formatDateYYYYMMDD(billing.endDate);
+
+      console.log(billing.lineItems);
+
+      const billingCreateDtoModelV2 = new BillingCreateModel(billing);
+      console.log("billingCreateDtoV2", billingCreateDtoModelV2);
+      billingCreateDtoModelV2.calculateBillingTotalAmount();
+      console.log(
+        "billingCreateDtoModelV2",
+        billingCreateDtoModelV2.toCreateDto()
       );
-      // console.log("noOfDaysInBilling", noOfDaysInBilling);
 
-      billing.lineItems = billing.lineItems.map((item) => ({
-        ...item,
-        startDate: new DateUtils().formatDateYYYYMMDD(item.startDate),
-        endDate: new DateUtils().formatDateYYYYMMDD(item.endDate),
-      }));
-
-      let sumOfLineItems = 0;
-      // console.log(getDaysInMonthFromYYYYMMDD(billing.endDate));
-      for (const item of billing.lineItems) {
-        // console.log("item.rateAmount", item.rateAmount);
-        const lineItemTotal =
-          new DateUtils().getDaysBetween(billing.startDate, billing.endDate) *
-          (item.rateAmount! /
-            new DateUtils().getDaysInMonthFromYYYYMMDD(item.endDate)) *
-          item.quantity; // per day
-        sumOfLineItems += lineItemTotal;
-        item.totalAmount = lineItemTotal;
-        if (billing.billingRateTenure === BillingRateTenureEnum.MONTHLY) {
-          item.tenureValue =
-            noOfDaysInBilling /
-            new DateUtils().getDaysInMonthFromYYYYMMDD(item.endDate);
-        } else if (billing.billingRateTenure === BillingRateTenureEnum.DAILY) {
-          item.tenureValue = noOfDaysInBilling;
-        }
-      }
-      billing.totalAmount = sumOfLineItems;
-
-      // console.log("sumOfLineItems", sumOfLineItems);
-      // console.log("billling after the editing", billing);
+      // throw new Error("Testing"); // Remove this line after testing
 
       const response: AxiosResponse<IBillingResponse> = await api.post(
         `${getWebBaseUrl()}/billing`,
         {
-          ...billing,
+          ...billingCreateDtoModelV2.toCreateDto(),
           organizationId: user?.organizationId,
           referenceClientId: 1,
         },
