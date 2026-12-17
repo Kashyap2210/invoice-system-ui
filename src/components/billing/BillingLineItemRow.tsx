@@ -1,5 +1,6 @@
 import { Remove } from "@mui/icons-material";
 import { Grid, IconButton, MenuItem, TextField } from "@mui/material";
+import { useStore } from "entity-storekit";
 import {
   EntityList,
   type IBillingLineItemCreateDto,
@@ -8,7 +9,6 @@ import {
 import { useEffect } from "react";
 import { useAuth } from "../../context/AuthProvider";
 import { appRootStore } from "../../custom-state-store/app-root-store";
-import { useStore } from "../../custom-state-store/useStore";
 import { RegistryService } from "../../helpers/registry.service";
 
 interface Props {
@@ -19,6 +19,7 @@ interface Props {
   ) => void;
   onRemove: () => void;
 }
+
 export default function BillingLineItemRow({
   item,
   // inventoryList,
@@ -85,6 +86,32 @@ export default function BillingLineItemRow({
           fullWidth
           value={item.description}
           onChange={(e) => onChange({ description: e.target.value })}
+        />
+      </Grid>
+
+      <Grid size={{ xs: 2 }}>
+        <TextField
+          label="Start Date"
+          name="startDate"
+          type="date"
+          fullWidth
+          margin="normal"
+          value={item.startDate}
+          onChange={(e) => onChange({ startDate: e.target.value })}
+          InputLabelProps={{ shrink: true }}
+        />
+      </Grid>
+
+      <Grid size={{ xs: 2 }}>
+        <TextField
+          label="End Date"
+          name="endDate"
+          type="date"
+          fullWidth
+          margin="normal"
+          value={item.endDate}
+          onChange={(e) => onChange({ endDate: e.target.value })}
+          InputLabelProps={{ shrink: true }}
         />
       </Grid>
 

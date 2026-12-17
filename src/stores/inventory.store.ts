@@ -1,5 +1,5 @@
+import { BaseStore } from "entity-storekit";
 import { EntityList, type EntityType } from "invoice-system-common";
-import { BaseStore } from "../custom-state-store/base-store";
 
 export class InventoryStore extends BaseStore<
   EntityType<EntityList.INVENTORY>,

@@ -2,6 +2,7 @@ import { Box, Button } from "@mui/material";
 import { EntityList, type EntityType } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
+
 import { appRootStore } from "../custom-state-store/app-root-store";
 import { RegistryService } from "../helpers/registry.service";
 import type { InventoryStore } from "../stores/inventory.store";

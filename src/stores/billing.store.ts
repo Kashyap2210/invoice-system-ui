@@ -1,5 +1,5 @@
+import { BaseStore } from "entity-storekit";
 import type { EntityList, IBillingResponse } from "invoice-system-common";
-import { BaseStore } from "../custom-state-store/base-store";
 
 export class BillingStore extends BaseStore<
   IBillingResponse,
