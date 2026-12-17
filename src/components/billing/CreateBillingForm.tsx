@@ -37,8 +37,6 @@ interface Props {
 
 export default function CreateBillingForm({ open, onClose }: Props) {
   const { user, accessToken } = useAuth();
-  // const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
-  // const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
   const clientService = RegistryService.instance.get(EntityList.CLIENT);
 
   const clientStore = appRootStore.getStore(EntityList.CLIENT);
@@ -115,16 +113,6 @@ export default function CreateBillingForm({ open, onClose }: Props) {
     }));
   };
 
-  // const getClients = async () => {
-  //   try {
-  //     const clients: EntityType<EntityList.CLIENT>[] =
-  //       await clientService.search(accessToken!);
-  //     setClients(clients);
-  //   } catch (error) {
-  //     console.error("Failed to fetch clients", error);
-  //   }
-  // };
-
   const handleClientChange = (clientId: number) => {
     setBilling((prev) => ({ ...prev, clientId }));
   };
@@ -135,33 +123,10 @@ export default function CreateBillingForm({ open, onClose }: Props) {
     setBilling((prev) => ({ ...prev, lineItems: updatedItems }));
   };
 
-  // const handleSubmitV2 = async () => {
-  //   billing.startDate = new DateUtils().formatDateYYYYMMDD(billing.startDate);
-  //   billing.endDate = new DateUtils().formatDateYYYYMMDD(billing.endDate);
-
-  //   console.log(billing.lineItems);
-
-  //   const billingCreateDtoModelV2 = new BillingCreateModel(billing);
-  //   billingCreateDtoModelV2.calculateBillingTotalAmount();
-  //   console.log(
-  //     "billingCreateDtoModelV2",
-  //     billingCreateDtoModelV2.toCreateDto()
-  //   );
-  // };
-
   const handleSubmit = async () => {
     try {
-      // console.log("billing", billing);
-      // console.log("billing.startDate", billing.startDate);
-      // console.log(
-      //   "tenure",
-      //   Number(billing.endDate) - Number(billing.startDate)
-      // );
-
       billing.startDate = new DateUtils().formatDateYYYYMMDD(billing.startDate);
       billing.endDate = new DateUtils().formatDateYYYYMMDD(billing.endDate);
-
-      // console.log("billing", Number(billing.startDate));
 
       billing.startDate = new DateUtils().formatDateYYYYMMDD(billing.startDate);
       billing.endDate = new DateUtils().formatDateYYYYMMDD(billing.endDate);
@@ -175,8 +140,6 @@ export default function CreateBillingForm({ open, onClose }: Props) {
         "billingCreateDtoModelV2",
         billingCreateDtoModelV2.toCreateDto()
       );
-
-      // throw new Error("Testing"); // Remove this line after testing
 
       const response: AxiosResponse<IBillingResponse> = await api.post(
         `${getWebBaseUrl()}/billing`,
@@ -198,25 +161,10 @@ export default function CreateBillingForm({ open, onClose }: Props) {
     }
   };
 
-  // const getInventory = async () => {
-  //   try {
-  //     const inventories: EntityType<EntityList.INVENTORY>[] =
-  //       await inventoryService.search(accessToken!);
-  //     setInventory(inventories);
-  //   } catch (error) {
-  //     console.error("Failed to fetch inventory", error);
-  //   }
-  // };
-
   useEffect(() => {
     if (!open) return;
-
     // Reset state
     setBilling(getInitialBillingState());
-
-    // Fetch required data in parallel
-    // getClients();
-    // getInventory();
   }, [open]);
 
   useEffect(() => {

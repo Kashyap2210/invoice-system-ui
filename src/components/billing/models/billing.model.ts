@@ -2,8 +2,7 @@ import {
   BillingRateTenureEnum,
   DateUtils,
   getDecimalNoUptoNPlaces,
-  type IBillingCreateDtoV2,
-  type IBillingEntity,
+  type IBillingCreateDtoV2
 } from "invoice-system-common";
 import { BillingLineItemCreateModel } from "./billing-line-item-model";
 
