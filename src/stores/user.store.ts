@@ -10,9 +10,3 @@ export class UserStore extends BaseStore<EntityType<EntityList.USER>, "id"> {
     console.log("userStore", this.data);
   }
 }
-
-declare module "../custom-state-store/root-store" {
-  interface RootStoreRegistry {
-    [EntityList.USER]: UserStore;
-  }
-}

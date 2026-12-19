@@ -1,5 +1,5 @@
 import { BaseStore } from "entity-storekit";
-import type { EntityList, IBillingResponse } from "invoice-system-common";
+import type { IBillingResponse } from "invoice-system-common";
 
 export class BillingStore extends BaseStore<
   IBillingResponse,
@@ -11,11 +11,5 @@ export class BillingStore extends BaseStore<
 
   printStore(): void {
     console.log("billingStore", this.data);
-  }
-}
-
-declare module "../custom-state-store/root-store" {
-  interface RootStoreRegistry {
-    [EntityList.BILLING]: BillingStore;
   }
 }

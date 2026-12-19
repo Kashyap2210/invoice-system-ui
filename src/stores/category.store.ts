@@ -13,10 +13,3 @@ export class CategoryStore extends BaseStore<
     console.log("categoryStore", this.data);
   }
 }
-
-// 👇 Module augmentation adds this type to RootStoreRegistry
-declare module "../custom-state-store/root-store" {
-  interface RootStoreRegistry {
-    [EntityList.CATEGORY]: CategoryStore;
-  }
-}

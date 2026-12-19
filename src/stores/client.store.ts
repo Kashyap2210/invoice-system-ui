@@ -13,10 +13,3 @@ export class ClientStore extends BaseStore<
     console.log("clientStore", this.data);
   }
 }
-
-// 👇 Module augmentation adds this type to RootStoreRegistry
-declare module "../custom-state-store/root-store" {
-  interface RootStoreRegistry {
-    [EntityList.CLIENT]: ClientStore;
-  }
-}
