@@ -181,16 +181,18 @@ export default function UpdateBillingForm({
 
   const handleSubmit = async () => {
     try {
-      billing.startDate = new DateUtils().formatDateYYYYMMDD(
+      const startDate = new DateUtils().formatDateYYYYMMDD(
         billing.startDate ?? billingData.billingEntity.startDate
       );
-      billing.endDate = new DateUtils().formatDateYYYYMMDD(
+      const endDate = new DateUtils().formatDateYYYYMMDD(
         billing.endDate ?? billingData.billingEntity.endDate
       );
+      billing.startDate = startDate;
+      billing.endDate = endDate;
 
       const noOfDaysInBilling = new DateUtils().getDaysBetween(
-        billing.startDate,
-        billing.endDate
+        startDate,
+        endDate
       );
       const billingRateTenure =
         billing.billingRateTenure ?? billingData.billingEntity.billingRateTenure;
@@ -205,10 +207,10 @@ export default function UpdateBillingForm({
           return {
             ...item,
             startDate: new DateUtils().formatDateYYYYMMDD(
-              item.startDate ?? original?.startDate ?? billing.startDate
+              item.startDate ?? original?.startDate ?? startDate
             ),
             endDate: new DateUtils().formatDateYYYYMMDD(
-              item.endDate ?? original?.endDate ?? billing.endDate
+              item.endDate ?? original?.endDate ?? endDate
             ),
           };
         });
@@ -221,9 +223,9 @@ export default function UpdateBillingForm({
           const quantity = item.quantity ?? original?.quantity ?? 0;
           const rateAmount = item.rateAmount ?? original?.rateAmount ?? 0;
           const lineItemEndDate =
-            item.endDate ?? original?.endDate ?? billing.endDate;
+            item.endDate ?? original?.endDate ?? endDate;
           const lineItemTotal =
-            new DateUtils().getDaysBetween(billing.startDate, billing.endDate) *
+            new DateUtils().getDaysBetween(startDate, endDate) *
             (rateAmount /
               new DateUtils().getDaysInMonthFromYYYYMMDD(lineItemEndDate)) *
             quantity;
