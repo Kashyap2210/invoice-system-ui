@@ -5,11 +5,9 @@ import {
   CardContent,
   CircularProgress,
   Grid,
-  MenuItem,
   TextField,
   Typography,
 } from "@mui/material";
-import { TemplateNameEnum } from "invoice-system-common";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
@@ -33,7 +31,6 @@ const OrganizationSignup = () => {
     accountNumber: "",
     ifscCode: "",
     gstNumber: "",
-    templateName: TemplateNameEnum.ROYAL_STEEL_FURNITURE, // keep a default or set to "" if optional
     tempPassword: "",
   });
 
@@ -75,7 +72,6 @@ const OrganizationSignup = () => {
         ifscCode: "",
         gstNumber: "",
         tempPassword: "",
-        templateName: TemplateNameEnum.ROYAL_STEEL_FURNITURE,
       });
       navigate("/");
     } catch (error: any) {
@@ -100,27 +96,6 @@ const OrganizationSignup = () => {
           <form onSubmit={handleSubmit}>
             <Grid container spacing={2}>
               {Object.entries(formData).map(([key, value]) => {
-                if (key === "templateName") {
-                  return (
-                    <Grid key={key} size={{ xs: 12, sm: 6 }}>
-                      <TextField
-                        select
-                        fullWidth
-                        label="Template"
-                        name={key}
-                        value={value}
-                        onChange={handleChange}
-                      >
-                        {Object.values(TemplateNameEnum).map((template) => (
-                          <MenuItem key={template} value={template}>
-                            {template}
-                          </MenuItem>
-                        ))}
-                      </TextField>
-                    </Grid>
-                  );
-                }
-
                 return (
                   <Grid key={key} size={{ xs: 12, sm: 6 }}>
                     <TextField

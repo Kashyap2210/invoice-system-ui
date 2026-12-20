@@ -3,6 +3,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import MenuIcon from "@mui/icons-material/Menu";
 import {
   AppBar,
+  Avatar,
   Box,
   Button,
   Drawer,
@@ -12,6 +13,7 @@ import {
   ListItemButton,
   ListItemText,
   Toolbar,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { UserRolesEnum } from "invoice-system-common";
@@ -19,6 +21,7 @@ import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthProvider";
 import { useLoading } from "../context/LoadingContext";
+import { getInitials } from "../helpers/profile.helpers";
 
 const navLinksMap: Record<UserRolesEnum, { path: string; label: string }[]> = {
   [UserRolesEnum.TOAA]: [{ path: "/superadmin", label: "Organizations" }],
@@ -44,7 +47,7 @@ const Navbar = () => {
   const { loading } = useLoading();
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, logOut } = useAuth();
+  const { user } = useAuth();
 
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -57,10 +60,37 @@ const Navbar = () => {
     setMobileOpen(!mobileOpen);
   };
 
-  const handleLogout = () => {
-    logOut();
-    navigate("/login"); // redirect to login page after logout
-  };
+  const profilePath =
+    user?.role === UserRolesEnum.TOAA
+      ? "/superadmin/profile"
+      : user?.role === UserRolesEnum.STAFF
+        ? "/staff/profile"
+        : "/owner/profile";
+
+  const profileButton = (
+    <Tooltip title="Profile">
+      <IconButton
+        aria-label="Profile"
+        onClick={() => {
+          navigate(profilePath);
+          setMobileOpen(false);
+        }}
+        sx={{ color: "#fff" }}
+      >
+        <Avatar
+          sx={{
+            width: 36,
+            height: 36,
+            bgcolor: "#90caf9",
+            color: "#0d1117",
+            fontSize: 14,
+          }}
+        >
+          {getInitials(user?.name)}
+        </Avatar>
+      </IconButton>
+    </Tooltip>
+  );
 
   const drawer = (
     <Box
@@ -72,7 +102,15 @@ const Navbar = () => {
         height: "100%",
       }}
     >
-      <Box sx={{ display: "flex", justifyContent: "flex-end", p: 2 }}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          p: 2,
+        }}
+      >
+        {user && profileButton}
         <IconButton onClick={handleDrawerToggle} sx={{ color: "white" }}>
           <CloseIcon />
         </IconButton>
@@ -92,25 +130,6 @@ const Navbar = () => {
             </ListItemButton>
           </ListItem>
         ))}
-        <ListItem disablePadding>
-          <ListItemButton
-            onClick={handleLogout}
-            sx={{ textAlign: "center", color: "inherit" }}
-          >
-            <ListItemText primary="Logout" />
-          </ListItemButton>
-        </ListItem>
-
-        {/* {user && (
-          <ListItem disablePadding>
-            <ListItemButton
-              onClick={handleLogout}
-              sx={{ textAlign: "center", color: "inherit" }}
-            >
-              <ListItemText primary="Logout" />
-            </ListItemButton>
-          </ListItem>
-        )} */}
       </List>
     </Box>
   );
@@ -158,15 +177,7 @@ const Navbar = () => {
                 {link.label}
               </Button>
             ))}
-            <Button
-              onClick={handleLogout}
-              sx={{
-                color: "#fff",
-                textTransform: "none",
-              }}
-            >
-              Logout
-            </Button>
+            {user && profileButton}
           </Box>
 
           {/* Mobile Menu Button */}

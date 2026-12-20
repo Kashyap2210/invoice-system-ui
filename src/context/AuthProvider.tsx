@@ -51,15 +51,18 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const login = (data: ILoginResponse) => {
     if (data.currentUser) {
       setUser(data.currentUser);
+      setOrganization(null);
       localStorage.setItem("user", JSON.stringify(data.currentUser));
+      localStorage.removeItem("organization");
     }
     if (data.organizationDetails) {
-      // console.log("data.organizationDetails", data.organizationDetails);
       setOrganization(data.organizationDetails);
+      setUser(null);
       localStorage.setItem(
         "organization",
         JSON.stringify(data.organizationDetails)
       );
+      localStorage.removeItem("user");
     }
     if (data.accessToken) {
       setAccessToken(data.accessToken);
