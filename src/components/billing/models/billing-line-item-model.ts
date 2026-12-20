@@ -38,21 +38,45 @@ export class BillingLineItemCreateModel implements IBillingLineItemCreateDto {
     this.description = dto.description;
   }
 
+  private getDaysUsed(): number {
+    if (!/^\d{8}$/.test(this.startDate) || !/^\d{8}$/.test(this.endDate)) {
+      return 0;
+    }
+
+    return new DateUtils().getDaysBetween(this.startDate, this.endDate);
+  }
+
   /**
    * Calculates and mutates totalAmount
    */
-  calculateTotalAmount(): number {
+  calculateTotalAmount(billingTenureType?: BillingRateTenureEnum): number {
     if (!this.rateAmount || this.quantity <= 0) {
       this.totalAmount = 0;
       return 0;
     }
 
-    const noOfDaysInMonth = new DateUtils().getDaysInMonthFromYYYYMMDD(
-      this.endDate
-    );
+    if (billingTenureType === BillingRateTenureEnum.HOURLY) {
+      this.totalAmount = getDecimalNoUptoNPlaces(
+        this.rateAmount * (this.tenureValue ?? 0) * this.quantity
+      );
+      return this.totalAmount;
+    }
 
-    const numberOfDays = new DateUtils().getDaysBetween(
-      this.startDate,
+    if (billingTenureType === BillingRateTenureEnum.DAILY) {
+      const numberOfDays = this.getDaysUsed();
+      this.totalAmount = getDecimalNoUptoNPlaces(
+        this.rateAmount * numberOfDays * this.quantity
+      );
+      return this.totalAmount;
+    }
+
+    const numberOfDays = this.getDaysUsed();
+    if (!numberOfDays || !/^\d{8}$/.test(this.endDate)) {
+      this.totalAmount = 0;
+      return 0;
+    }
+
+    const noOfDaysInMonth = new DateUtils().getDaysInMonthFromYYYYMMDD(
       this.endDate
     );
 
@@ -70,19 +94,20 @@ export class BillingLineItemCreateModel implements IBillingLineItemCreateDto {
    * Calculates tenureValue based on billing type
    */
   calculateTenureValue(billingTenureType: BillingRateTenureEnum): number {
-    const daysUsed = new DateUtils().getDaysBetween(
-      this.startDate,
-      this.endDate
-    );
-
-    if (billingTenureType === BillingRateTenureEnum.MONTHLY) {
-      // const daysInMonth = new DateUtils().getDaysInMonthFromYYYYMMDD(
-      //   this.endDate
-      // );
-
-      this.normalizedTenureInDays = daysUsed;
+    if (billingTenureType === BillingRateTenureEnum.HOURLY) {
+      this.normalizedTenureInDays = this.tenureValue ?? 0;
+      return this.tenureValue ?? 0;
     }
 
+    const daysUsed = this.getDaysUsed();
+
+    if (billingTenureType === BillingRateTenureEnum.DAILY) {
+      this.tenureValue = daysUsed;
+      this.normalizedTenureInDays = daysUsed;
+      return this.tenureValue;
+    }
+
+    this.normalizedTenureInDays = daysUsed;
     return this.normalizedTenureInDays;
   }
 
@@ -124,6 +149,9 @@ export class BillingLineItemCreateModel implements IBillingLineItemCreateDto {
 
         return getDecimalNoUptoNPlaces(rateAmount / daysInMonth);
       }
+
+      case BillingRateTenureEnum.HOURLY:
+        return 0;
 
       default:
         throw new Error(`Unsupported billing tenure: ${billingRateTenure}`);

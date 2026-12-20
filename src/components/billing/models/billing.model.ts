@@ -46,7 +46,7 @@ export class BillingCreateModel implements IBillingCreateDtoV2 {
 
     for (const item of this.lineItems) {
       item.calculateTenureValue(this.billingRateTenure);
-      total += item.calculateTotalAmount();
+      total += item.calculateTotalAmount(this.billingRateTenure);
     }
 
     this.totalAmount = getDecimalNoUptoNPlaces(total);
