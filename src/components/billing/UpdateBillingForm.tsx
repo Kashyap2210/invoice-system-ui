@@ -16,6 +16,7 @@ import {
   BillingRateTenureEnum,
   DateUtils,
   EntityList,
+  type IBillingLineItemCreateDto,
   type IBillingLineItemUpdateDto,
   type IBillingResponse,
   type IBillingUpdateDto,
@@ -29,12 +30,32 @@ import { getWebBaseUrl } from "../../helpers/constants";
 import { RegistryService } from "../../helpers/registry.service";
 import { ToasterMessage } from "../../helpers/toaster-messages.enum";
 import BillingLineItemRow from "./BillingLineItemRow";
+import { BillingLineItemCreateModel } from "./models/billing-line-item-model";
 
 interface Props {
   open: boolean;
   onClose: () => void;
   billingData: IBillingResponse;
   onSuccess: () => void;
+}
+
+function recalculateLineItem(
+  item: IBillingLineItemUpdateDto,
+  billingTenure: BillingRateTenureEnum
+): IBillingLineItemUpdateDto {
+  const itemModel = new BillingLineItemCreateModel(
+    item as IBillingLineItemCreateDto
+  );
+
+  itemModel.calculateTenureValue(billingTenure);
+  itemModel.calculateTotalAmount(billingTenure);
+
+  return {
+    ...item,
+    tenureValue: itemModel.tenureValue,
+    normalizedTenureInDays: itemModel.normalizedTenureInDays,
+    totalAmount: itemModel.totalAmount,
+  };
 }
 
 export default function UpdateBillingForm({
@@ -65,6 +86,8 @@ export default function UpdateBillingForm({
       rateAmount: Number(item.rateAmount),
       totalAmount: Number(item.totalAmount),
       tenureValue: item.tenureValue,
+      normalizedTenureInDays: item.normalizedTenureInDays,
+      rateId: item.rateId ?? null,
       startDate: item.startDate,
       endDate: item.endDate,
       action: BillingLineItemsActionEnum.UNCHANGE,
@@ -107,7 +130,10 @@ export default function UpdateBillingForm({
       existing.action === BillingLineItemsActionEnum.CREATE
         ? BillingLineItemsActionEnum.CREATE
         : BillingLineItemsActionEnum.UPDATE;
-    updatedItems[index] = { ...existing, ...updated, action: nextAction };
+    updatedItems[index] = recalculateLineItem(
+      { ...existing, ...updated, action: nextAction },
+      billing.billingRateTenure ?? billingData.billingEntity.billingRateTenure
+    );
     const activeItems = updatedItems.filter(
       (i) => i.action !== BillingLineItemsActionEnum.DELETE
     );
@@ -125,23 +151,21 @@ export default function UpdateBillingForm({
     setBilling((prev) => ({
       ...prev,
       lineItems: [
-        ...(prev.lineItems?.map((item) => ({
-          ...item,
-          id: item.id,
-          billId: item.billId,
-          rateAmount: Number(item.rateAmount),
-          totalAmount: Number((item.rateAmount ?? 0) * (item.quantity ?? 0)),
-          startDate: item.startDate,
-          endDate: item.endDate,
-        })) || []),
+        ...(prev.lineItems?.map((item) =>
+          recalculateLineItem(
+            item,
+            prev.billingRateTenure ??
+              billingData.billingEntity.billingRateTenure
+          )
+        ) || []),
         {
-          // id: 0,
           inventoryId: 0,
           description: "",
           rateAmount: 0,
-          quantity: 0,
+          quantity: 1,
           totalAmount: 0,
           tenureValue: 1,
+          normalizedTenureInDays: 1,
           action: BillingLineItemsActionEnum.CREATE,
           billId: billingData.billingEntity.id,
           startDate: billingData.billingEntity.startDate,
@@ -190,21 +214,17 @@ export default function UpdateBillingForm({
       billing.startDate = startDate;
       billing.endDate = endDate;
 
-      const noOfDaysInBilling = new DateUtils().getDaysBetween(
-        startDate,
-        endDate
-      );
       const billingRateTenure =
         billing.billingRateTenure ?? billingData.billingEntity.billingRateTenure;
 
-      let sumOfLineItems = 0;
-
       if (billing.lineItems) {
         billing.lineItems = billing.lineItems.map((item) => {
+          if (item.action === BillingLineItemsActionEnum.DELETE) return item;
+
           const original = billingData.billingLineItems.find(
             (i) => i.id === item.id
           );
-          return {
+          const withDates = {
             ...item,
             startDate: new DateUtils().formatDateYYYYMMDD(
               item.startDate ?? original?.startDate ?? startDate
@@ -212,37 +232,18 @@ export default function UpdateBillingForm({
             endDate: new DateUtils().formatDateYYYYMMDD(
               item.endDate ?? original?.endDate ?? endDate
             ),
+            quantity: Number(item.quantity ?? original?.quantity ?? 0),
+            rateAmount: Number(item.rateAmount ?? original?.rateAmount ?? 0),
+            tenureValue: Number(item.tenureValue ?? original?.tenureValue ?? 1),
           };
+
+          return recalculateLineItem(withDates, billingRateTenure);
         });
 
-        for (const item of billing.lineItems) {
-          if (item.action === BillingLineItemsActionEnum.DELETE) continue;
-          const original = billingData.billingLineItems.find(
-            (i) => i.id === item.id
-          );
-          const quantity = item.quantity ?? original?.quantity ?? 0;
-          const rateAmount = item.rateAmount ?? original?.rateAmount ?? 0;
-          const lineItemEndDate =
-            item.endDate ?? original?.endDate ?? endDate;
-          const lineItemTotal =
-            new DateUtils().getDaysBetween(startDate, endDate) *
-            (rateAmount /
-              new DateUtils().getDaysInMonthFromYYYYMMDD(lineItemEndDate)) *
-            quantity;
-          sumOfLineItems += lineItemTotal;
-          item.totalAmount = lineItemTotal;
-          if (billingRateTenure === BillingRateTenureEnum.MONTHLY) {
-            item.tenureValue =
-              noOfDaysInBilling /
-              new DateUtils().getDaysInMonthFromYYYYMMDD(lineItemEndDate);
-          } else if (billingRateTenure === BillingRateTenureEnum.DAILY) {
-            item.tenureValue = noOfDaysInBilling;
-          } else {
-            item.tenureValue = item.tenureValue ?? original?.tenureValue ?? 1;
-          }
-        }
+        billing.totalAmount = billing.lineItems
+          .filter((item) => item.action !== BillingLineItemsActionEnum.DELETE)
+          .reduce((sum, item) => sum + Number(item.totalAmount ?? 0), 0);
       }
-      billing.totalAmount = sumOfLineItems;
       billing.billingRateTenure = billingRateTenure;
 
       const updatedBillingRes = await api.patch(
@@ -318,6 +319,33 @@ export default function UpdateBillingForm({
           InputLabelProps={{ shrink: true }}
         />
         <TextField
+          select
+          label="Billing Rate Tenure"
+          name="billingRateTenure"
+          fullWidth
+          margin="normal"
+          value={
+            billing.billingRateTenure ??
+            billingData.billingEntity.billingRateTenure
+          }
+          onChange={handleChange}
+        >
+          {Object.values(BillingRateTenureEnum).map((rate) => (
+            <MenuItem key={rate} value={rate}>
+              {rate}
+            </MenuItem>
+          ))}
+        </TextField>
+
+        {(billing.billingRateTenure ??
+          billingData.billingEntity.billingRateTenure) ===
+          BillingRateTenureEnum.HOURLY && (
+          <Typography variant="body2" color="textSecondary" className="mt-1">
+            Enter hours in Tenure. Use 0.5 for 30 minutes.
+          </Typography>
+        )}
+
+        <TextField
           label="Discount (%)"
           name="discount"
           type="number"
@@ -338,6 +366,10 @@ export default function UpdateBillingForm({
             <BillingLineItemRow
               key={item.id ?? `new-${index}`}
               item={item}
+              billingTenure={
+                billing.billingRateTenure ??
+                billingData.billingEntity.billingRateTenure
+              }
               onChange={(updated) => handleLineItemChange(index, updated)}
               onRemove={() => removeLineItem(index)}
             />

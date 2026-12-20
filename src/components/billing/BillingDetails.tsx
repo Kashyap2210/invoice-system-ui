@@ -7,8 +7,9 @@ import {
   TableRow,
 } from "@mui/material";
 import {
+  BillingRateTenureEnum,
   getDecimalNoUptoNPlaces,
-  type IBillingResponse
+  type IBillingResponse,
 } from "invoice-system-common";
 import { useState } from "react";
 import UpdateBillingForm from "./UpdateBillingForm";
@@ -26,6 +27,8 @@ export default function BillingDetails({
 }: Props) {
   const { billingEntity, billingLineItems } = billingResponse;
   const [openUpdate, setOpenUpdate] = useState(false);
+  const isHourly =
+    billingEntity.billingRateTenure === BillingRateTenureEnum.HOURLY;
 
   return (
     <div className="p-4">
@@ -46,6 +49,9 @@ export default function BillingDetails({
         </p>
         <p>
           <strong>End Date:</strong> {billingEntity.endDate}
+        </p>
+        <p>
+          <strong>Billing Tenure:</strong> {billingEntity.billingRateTenure}
         </p>
         <p>
           <strong>Total Amount:</strong> {billingEntity.totalAmount}
@@ -69,7 +75,7 @@ export default function BillingDetails({
             <TableCell>Inventory ID</TableCell>
             <TableCell>Rate Amount</TableCell>
             <TableCell>Quantity</TableCell>
-            <TableCell>Tenure Value</TableCell>
+            <TableCell>{isHourly ? "Tenure (Hours)" : "Tenure (Days)"}</TableCell>
             <TableCell>Total Amount</TableCell>
             <TableCell>Status</TableCell>
           </TableRow>
@@ -81,7 +87,9 @@ export default function BillingDetails({
               <TableCell>{item.inventoryId}</TableCell>
               <TableCell>{item.rateAmount}</TableCell>
               <TableCell>{item.quantity}</TableCell>
-              <TableCell>{item.normalizedTenureInDays}</TableCell>
+              <TableCell>
+                {isHourly ? item.tenureValue : item.normalizedTenureInDays}
+              </TableCell>
               <TableCell>{getDecimalNoUptoNPlaces(item.totalAmount)}</TableCell>
               <TableCell>{item.status}</TableCell>
             </TableRow>

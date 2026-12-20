@@ -57,7 +57,7 @@ export default function CreateBillingForm({ open, onClose }: Props) {
     referenceClientId: 0,
   });
 
-  let [billing, setBilling] = useState<IBillingCreateDtoV2>(
+  const [billing, setBilling] = useState<IBillingCreateDtoV2>(
     getInitialBillingState()
   );
 
@@ -81,13 +81,9 @@ export default function CreateBillingForm({ open, onClose }: Props) {
       (sum, item) => sum + Number(item.totalAmount || 0),
       0
     );
-    const net = billing.discount
-      ? total - (total * billing.discount) / 100
-      : total;
     setBilling((prev) => ({
       ...prev,
       totalAmount: total,
-      netBillingAmount: net,
     }));
   };
 
@@ -100,7 +96,7 @@ export default function CreateBillingForm({ open, onClose }: Props) {
           clientId: prev.clientId,
           inventoryId: 0,
           rateAmount: 0,
-          quantity: 0,
+          quantity: 1,
           description: "",
           totalAmount: 0,
           startDate: prev.startDate,
@@ -236,6 +232,12 @@ export default function CreateBillingForm({ open, onClose }: Props) {
           ))}
         </TextField>
 
+        {billing.billingRateTenure === BillingRateTenureEnum.HOURLY && (
+          <Typography variant="body2" color="textSecondary" className="mt-1">
+            Enter hours in Tenure. Use 0.5 for 30 minutes.
+          </Typography>
+        )}
+
         <Typography variant="h6" className="mt-4">
           Line Items
         </Typography>
@@ -243,6 +245,7 @@ export default function CreateBillingForm({ open, onClose }: Props) {
           <BillingLineItemRow
             key={index}
             item={item}
+            billingTenure={billing.billingRateTenure}
             onChange={(updated) => handleLineItemChange(index, updated)}
             onRemove={() => removeLineItem(index)}
           />

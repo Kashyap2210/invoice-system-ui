@@ -2,7 +2,10 @@ import { Remove } from "@mui/icons-material";
 import { Grid, IconButton, MenuItem, TextField } from "@mui/material";
 import { useStore } from "entity-storekit";
 import {
+  BillingRateTenureEnum,
+  DateUtils,
   EntityList,
+  getDecimalNoUptoNPlaces,
   type IBillingLineItemCreateDto,
   type IBillingLineItemUpdateDto,
 } from "invoice-system-common";
@@ -11,46 +14,107 @@ import { useAuth } from "../../context/AuthProvider";
 import { appRootStore } from "../../custom-state-store/app-root-store";
 import { RegistryService } from "../../helpers/registry.service";
 
+type BillingLineItem = IBillingLineItemCreateDto | IBillingLineItemUpdateDto;
+
 interface Props {
-  item: IBillingLineItemCreateDto | IBillingLineItemUpdateDto; // ✅ accept both
-  // inventoryList: IInventoryEntity[];
-  onChange: (
-    updated: Partial<IBillingLineItemCreateDto | IBillingLineItemUpdateDto>
-  ) => void;
+  item: BillingLineItem;
+  billingTenure: BillingRateTenureEnum;
+  onChange: (updated: Partial<BillingLineItem>) => void;
   onRemove: () => void;
+}
+
+function getDaysBetween(start?: string, end?: string): number {
+  if (!start || !end) return 0;
+
+  const dateUtils = new DateUtils();
+  const formattedStart = dateUtils.formatDateYYYYMMDD(start);
+  const formattedEnd = dateUtils.formatDateYYYYMMDD(end);
+
+  if (!/^\d{8}$/.test(formattedStart) || !/^\d{8}$/.test(formattedEnd)) {
+    return 0;
+  }
+
+  return dateUtils.getDaysBetween(formattedStart, formattedEnd);
+}
+
+function calculateLineItemValues(
+  item: BillingLineItem,
+  billingTenure: BillingRateTenureEnum
+): Partial<BillingLineItem> {
+  const dateUtils = new DateUtils();
+  const rateAmount = Number(item.rateAmount ?? 0);
+  const quantity = Number(item.quantity ?? 0);
+  const daysUsed = getDaysBetween(item.startDate, item.endDate);
+
+  if (billingTenure === BillingRateTenureEnum.HOURLY) {
+    const hours = Number(item.tenureValue ?? 0);
+    return {
+      tenureValue: hours,
+      normalizedTenureInDays: hours,
+      totalAmount: getDecimalNoUptoNPlaces(rateAmount * hours * quantity),
+    };
+  }
+
+  if (billingTenure === BillingRateTenureEnum.DAILY) {
+    return {
+      tenureValue: daysUsed,
+      normalizedTenureInDays: daysUsed,
+      totalAmount: getDecimalNoUptoNPlaces(rateAmount * daysUsed * quantity),
+    };
+  }
+
+  const formattedEnd = item.endDate
+    ? dateUtils.formatDateYYYYMMDD(item.endDate)
+    : "";
+  const daysInMonth = /^\d{8}$/.test(formattedEnd)
+    ? dateUtils.getDaysInMonthFromYYYYMMDD(formattedEnd)
+    : 0;
+  const ratePerDay = daysInMonth
+    ? getDecimalNoUptoNPlaces(rateAmount / daysInMonth)
+    : 0;
+
+  return {
+    normalizedTenureInDays: daysUsed,
+    totalAmount: getDecimalNoUptoNPlaces(ratePerDay * daysUsed * quantity),
+  };
 }
 
 export default function BillingLineItemRow({
   item,
-  // inventoryList,
+  billingTenure,
   onChange,
   onRemove,
 }: Props) {
-  // const [rates, setRates] = useState<IRateEntity[]>([]);
   const { accessToken } = useAuth();
 
   const rateService = RegistryService.instance.get(EntityList.RATE);
   const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
 
   const rateStore = appRootStore.getStore(EntityList.RATE);
-  let rates = useStore(rateStore);
+  const rates = useStore(rateStore);
   const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
-  let inventoryList = useStore(inventoryStore);
+  const inventoryList = useStore(inventoryStore);
 
-  const calculateTotal = (quantity: number, rateAmount?: number) =>
-    (rateAmount ?? 0) * quantity;
+  const isHourly = billingTenure === BillingRateTenureEnum.HOURLY;
+  const isDaily = billingTenure === BillingRateTenureEnum.DAILY;
+  const rateLabel = isHourly
+    ? "Rate Amount (per hour)"
+    : isDaily
+      ? "Rate Amount (per day)"
+      : "Rate Amount (per month)";
+  const tenureLabel = isHourly ? "Tenure (Hours)" : "Tenure (Days)";
+
+  const emitChange = (patch: Partial<BillingLineItem>) => {
+    const nextItem = { ...item, ...patch } as BillingLineItem;
+    onChange({ ...patch, ...calculateLineItemValues(nextItem, billingTenure) });
+  };
 
   const handleInventoryChange = (inventoryId: number) => {
-    // find rate record for selected inventory
     const matchedRate = Number(
       rates.find((r) => r.inventoryId === inventoryId)?.rate ?? 0
     );
 
-    onChange({
-      inventoryId,
-      rateAmount: matchedRate,
-      totalAmount: calculateTotal(item.quantity ?? 0, matchedRate),
-    });
+    emitChange({ inventoryId, rateAmount: matchedRate });
   };
 
   useEffect(() => {
@@ -73,7 +137,7 @@ export default function BillingLineItemRow({
       inventoryStore.setMany(fetchedInventories);
     };
 
-    if (rates.length === 0) {
+    if (inventoryList.length === 0) {
       getInventory();
     }
   }, [inventoryList.length, inventoryService, inventoryStore, accessToken]);
@@ -97,7 +161,7 @@ export default function BillingLineItemRow({
           fullWidth
           margin="normal"
           value={item.startDate}
-          onChange={(e) => onChange({ startDate: e.target.value })}
+          onChange={(e) => emitChange({ startDate: e.target.value })}
           InputLabelProps={{ shrink: true }}
         />
       </Grid>
@@ -110,7 +174,7 @@ export default function BillingLineItemRow({
           fullWidth
           margin="normal"
           value={item.endDate}
-          onChange={(e) => onChange({ endDate: e.target.value })}
+          onChange={(e) => emitChange({ endDate: e.target.value })}
           InputLabelProps={{ shrink: true }}
         />
       </Grid>
@@ -133,17 +197,11 @@ export default function BillingLineItemRow({
 
       <Grid size={{ xs: 2 }}>
         <TextField
-          label="Rate Amount"
+          label={rateLabel}
           type="number"
           fullWidth
           value={item.rateAmount || 0}
-          onChange={(e) => {
-            const rateAmount = Number(e.target.value);
-            onChange({
-              rateAmount,
-              totalAmount: calculateTotal(item.quantity ?? 0, rateAmount),
-            });
-          }}
+          onChange={(e) => emitChange({ rateAmount: Number(e.target.value) })}
         />
       </Grid>
 
@@ -153,23 +211,18 @@ export default function BillingLineItemRow({
           type="number"
           fullWidth
           value={item.quantity || 0}
-          onChange={(e) => {
-            const quantity = Number(e.target.value);
-            onChange({
-              quantity,
-              totalAmount: calculateTotal(quantity, item.rateAmount ?? 0),
-            });
-          }}
+          onChange={(e) => emitChange({ quantity: Number(e.target.value) })}
         />
       </Grid>
 
       <Grid size={{ xs: 2 }}>
         <TextField
-          label="Tenure Value"
+          label={tenureLabel}
           type="number"
           fullWidth
           value={item.tenureValue || 1}
-          onChange={(e) => onChange({ tenureValue: Number(e.target.value) })}
+          inputProps={{ step: isHourly ? 0.5 : 1, min: 0 }}
+          onChange={(e) => emitChange({ tenureValue: Number(e.target.value) })}
         />
       </Grid>
 
