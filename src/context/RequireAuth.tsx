@@ -22,7 +22,7 @@ export default function RequireAuth() {
   if (
     initialized &&
     user?.role === UserRolesEnum.TOAA &&
-    location.pathname !== "/superadmin"
+    !location.pathname.startsWith("/superadmin")
   ) {
     return <Navigate to="/superadmin" replace />;
   }

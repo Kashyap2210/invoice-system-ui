@@ -10,6 +10,7 @@ import Login from "./Login";
 import OrganizationApprovalPending from "./OrganizationApprovalPending";
 import OrganizationDashboard from "./OrganizationDashboard";
 import OrganizationSignup from "./OrganizationSignUp";
+import ProfilePage from "./ProfilePage";
 import RatesPage from "./RatesPage";
 import UserPage from "./UserPage";
 
@@ -29,6 +30,7 @@ const AppRouter = () => {
         {/* 🧠 Super Admin (TOAA) */}
         <Route path="/superadmin" element={<App />}>
           <Route index element={<OrganizationDashboard />} />
+          <Route path="profile" element={<ProfilePage />} />
         </Route>
 
         {/* 👑 Owner routes */}
@@ -40,6 +42,7 @@ const AppRouter = () => {
           <Route path="rates" element={<RatesPage />} />
           <Route path="clients" element={<ClientsPage />} />
           <Route path="billings" element={<BillingTable />} />
+          <Route path="profile" element={<ProfilePage />} />
         </Route>
 
         {/* 👷 Staff routes */}
@@ -47,6 +50,7 @@ const AppRouter = () => {
           <Route index element={<InventoryPage />} />
           <Route path="category" element={<CategoryPage />} />
           <Route path="rates" element={<RatesPage />} />
+          <Route path="profile" element={<ProfilePage />} />
         </Route>
       </Route>
     </Routes>
