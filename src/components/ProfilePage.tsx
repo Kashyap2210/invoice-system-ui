@@ -1,3 +1,4 @@
+import EditIcon from "@mui/icons-material/Edit";
 import {
   Avatar,
   Box,
@@ -5,8 +6,12 @@ import {
   Card,
   CardContent,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogTitle,
   Divider,
   Stack,
+  TextField,
   Typography,
 } from "@mui/material";
 import {
@@ -14,11 +19,20 @@ import {
   UserRolesEnum,
   type IOrganizationEntity,
 } from "invoice-system-common";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ChangeEvent, type ReactNode } from "react";
+import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthProvider";
-import { formatAddress, getInitials } from "../helpers/profile.helpers";
+import api from "../helpers/axiosInstance";
+import { getWebBaseUrl } from "../helpers/constants";
+import {
+  formatAddress,
+  getInitials,
+  normalizeAddress,
+} from "../helpers/profile.helpers";
 import { RegistryService } from "../helpers/registry.service";
+import { ToasterMessage } from "../helpers/toaster-messages.enum";
+import DialogeGenericComponent from "./common/DialougeContent";
 
 const Detail = ({ label, value }: { label: string; value?: ReactNode }) => (
   <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
@@ -31,14 +45,54 @@ const Detail = ({ label, value }: { label: string; value?: ReactNode }) => (
   </Box>
 );
 
+const EDITABLE_ORGANIZATION_FIELDS = [
+  "name",
+  "responsiblePersonName",
+  "primaryContactNo",
+  "secondaryContactNo",
+  "email",
+  "address",
+  "city",
+  "zipcode",
+  "state",
+  "country",
+  "gstNumber",
+  "accountNumber",
+  "ifscCode",
+] as const;
+
+type EditableOrganizationField = (typeof EDITABLE_ORGANIZATION_FIELDS)[number];
+type OrganizationEditForm = Record<EditableOrganizationField, string>;
+
+const toEditForm = (organization: IOrganizationEntity): OrganizationEditForm => ({
+  name: organization.name ?? "",
+  responsiblePersonName: organization.responsiblePersonName ?? "",
+  primaryContactNo: organization.primaryContactNo ?? "",
+  secondaryContactNo: organization.secondaryContactNo ?? "",
+  email: organization.email ?? "",
+  address: normalizeAddress(organization.address),
+  city: organization.city ?? "",
+  zipcode: organization.zipcode ?? "",
+  state: organization.state ?? "",
+  country: organization.country ?? "",
+  gstNumber: organization.gstNumber ?? "",
+  accountNumber: organization.accountNumber ?? "",
+  ifscCode: organization.ifscCode ?? "",
+});
+
 const ProfilePage = () => {
   const { user, organization, accessToken, logOut } = useAuth();
   const navigate = useNavigate();
   const [organizationDetails, setOrganizationDetails] =
     useState<IOrganizationEntity | null>(null);
   const [loadingOrganization, setLoadingOrganization] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editForm, setEditForm] = useState<OrganizationEditForm | null>(null);
+  const [savingOrganization, setSavingOrganization] = useState(false);
 
   const canViewOrganization =
+    user?.role === UserRolesEnum.OWNER || user?.role === UserRolesEnum.TOAA;
+  const canEditOrganization =
     user?.role === UserRolesEnum.OWNER || user?.role === UserRolesEnum.TOAA;
 
   useEffect(() => {
@@ -84,6 +138,39 @@ const ProfilePage = () => {
   const handleLogout = () => {
     logOut();
     navigate("/login");
+  };
+
+  const handleOpenEdit = () => {
+    if (!organizationDetails) return;
+    setEditForm(toEditForm(organizationDetails));
+    setEditOpen(true);
+  };
+
+  const handleEditChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = event.target;
+    setEditForm((previous) =>
+      previous ? { ...previous, [name]: value } : previous
+    );
+  };
+
+  const handleEditSubmit = async () => {
+    if (!editForm || !organizationDetails || !accessToken) return;
+    setSavingOrganization(true);
+    try {
+      const response = await api.patch<IOrganizationEntity>(
+        `${getWebBaseUrl()}/organization/${organizationDetails.id}`,
+        editForm,
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      setOrganizationDetails(response.data);
+      setEditOpen(false);
+      toast.success(ToasterMessage.ORGANIZATION_UPDATED);
+    } catch (error) {
+      console.error("Failed to update organization details", error);
+      toast.error(ToasterMessage.ORGANIZATION_UPDATE_FAILED);
+    } finally {
+      setSavingOrganization(false);
+    }
   };
 
   if (!user) {
@@ -150,9 +237,25 @@ const ProfilePage = () => {
       {canViewOrganization && (
         <Card>
           <CardContent>
-            <Typography variant="h6" gutterBottom>
-              Organization
-            </Typography>
+            <Stack
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
+            >
+              <Typography variant="h6" gutterBottom>
+                Organization
+              </Typography>
+              {canEditOrganization && (
+                <Button
+                  size="small"
+                  startIcon={<EditIcon />}
+                  onClick={handleOpenEdit}
+                  disabled={!organizationDetails}
+                >
+                  Edit
+                </Button>
+              )}
+            </Stack>
             {loadingOrganization && !organizationDetails ? (
               <Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
                 <CircularProgress />
@@ -199,6 +302,44 @@ const ProfilePage = () => {
           </CardContent>
         </Card>
       )}
+
+      <Dialog
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        fullWidth
+        maxWidth="md"
+      >
+        <DialogTitle>Edit Organization Details</DialogTitle>
+        <DialogeGenericComponent>
+          {EDITABLE_ORGANIZATION_FIELDS.map((field) => (
+            <TextField
+              key={field}
+              fullWidth
+              name={field}
+              label={field
+                .replace(/([A-Z])/g, " $1")
+                .replace(/^./, (character) => character.toUpperCase())}
+              value={editForm?.[field] ?? ""}
+              onChange={handleEditChange}
+            />
+          ))}
+        </DialogeGenericComponent>
+        <DialogActions>
+          <Button
+            onClick={() => setEditOpen(false)}
+            disabled={savingOrganization}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleEditSubmit}
+            variant="contained"
+            disabled={savingOrganization}
+          >
+            {savingOrganization ? "Saving..." : "Save"}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <Box>
         <Button variant="contained" color="error" onClick={handleLogout}>
