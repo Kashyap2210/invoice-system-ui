@@ -220,9 +220,15 @@ export default function BillingLineItemRow({
           label={tenureLabel}
           type="number"
           fullWidth
-          value={item.tenureValue || 1}
+          value={
+            isHourly
+              ? (item.tenureValue ?? 0)
+              : (item.normalizedTenureInDays ?? item.tenureValue ?? 0)
+          }
           inputProps={{ step: isHourly ? 0.5 : 1, min: 0 }}
           onChange={(e) => emitChange({ tenureValue: Number(e.target.value) })}
+          disabled={!isHourly}
+          helperText={!isHourly ? "Auto-calculated from dates" : undefined}
         />
       </Grid>
 

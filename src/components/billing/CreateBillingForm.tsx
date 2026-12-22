@@ -1,5 +1,6 @@
 import { Add } from "@mui/icons-material";
 import {
+  Box,
   Button,
   Dialog,
   DialogActions,
@@ -18,6 +19,7 @@ import {
   type IBillingCreateDtoV2,
   type IBillingLineItemCreateDto,
   type IBillingResponse,
+  type IOrganizationEntity,
 } from "invoice-system-common";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -25,8 +27,10 @@ import { useAuth } from "../../context/AuthProvider";
 import { appRootStore } from "../../custom-state-store/app-root-store";
 import api from "../../helpers/axiosInstance";
 import { getWebBaseUrl } from "../../helpers/constants";
+import { normalizeAddress } from "../../helpers/profile.helpers";
 import { RegistryService } from "../../helpers/registry.service";
 import { ToasterMessage } from "../../helpers/toaster-messages.enum";
+import BillingInvoicePreview from "./BillingInvoicePreview";
 import BillingLineItemRow from "./BillingLineItemRow";
 import { BillingCreateModel } from "./models/billing.model";
 
@@ -36,12 +40,14 @@ interface Props {
 }
 
 export default function CreateBillingForm({ open, onClose }: Props) {
-  const { user, accessToken } = useAuth();
+  const { user, accessToken, organization } = useAuth();
   const clientService = RegistryService.instance.get(EntityList.CLIENT);
 
   const clientStore = appRootStore.getStore(EntityList.CLIENT);
   const clients = useStore(clientStore);
   const billingStore = appRootStore.getStore(EntityList.BILLING);
+  const [organizationDetails, setOrganizationDetails] =
+    useState<IOrganizationEntity | null>(organization ?? null);
 
   const getInitialBillingState = (): IBillingCreateDtoV2 => ({
     startDate: "",
@@ -65,7 +71,10 @@ export default function CreateBillingForm({ open, onClose }: Props) {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
-    setBilling((prev) => ({ ...prev, [name]: value }));
+    setBilling((prev) => ({
+      ...prev,
+      [name]: name === "discount" ? Number(value) : value,
+    }));
   };
 
   const handleLineItemChange = (
@@ -174,91 +183,163 @@ export default function CreateBillingForm({ open, onClose }: Props) {
     }
   }, [clients.length, clientService, clientStore, accessToken]);
 
+  useEffect(() => {
+    if (!open || !accessToken || !user?.organizationId) return;
+    const organizationService = RegistryService.instance.get(EntityList.ORGANIZATION);
+    organizationService
+      .search(accessToken, { id: [user.organizationId] })
+      .then((res) => {
+        if (res?.[0]) setOrganizationDetails(res[0]);
+      })
+      .catch((err) => {
+        console.error("Failed to load organization for preview", err);
+      });
+  }, [open, accessToken, user?.organizationId]);
+
+  const selectedClient = clients.find((c) => c.id === billing.clientId);
+
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg">
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="xl">
       <DialogTitle>Generate Billing</DialogTitle>
       <DialogContent>
-        <TextField
-          select
-          label="Select Client"
-          fullWidth
-          margin="normal"
-          value={billing.clientId}
-          onChange={(e) => handleClientChange(Number(e.target.value))}
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1.1fr) minmax(0, 0.9fr)" },
+            gap: 3,
+            alignItems: "start",
+          }}
         >
-          {clients.map((client) => (
-            <MenuItem key={client.id} value={client.id}>
-              {client.name}
-            </MenuItem>
-          ))}
-        </TextField>
+          <Box sx={{ minWidth: 0 }}>
+            <TextField
+              select
+              label="Select Client"
+              fullWidth
+              margin="normal"
+              value={billing.clientId}
+              onChange={(e) => handleClientChange(Number(e.target.value))}
+            >
+              {clients.map((client) => (
+                <MenuItem key={client.id} value={client.id}>
+                  {client.name}
+                </MenuItem>
+              ))}
+            </TextField>
 
-        <div className="flex gap-4">
-          <TextField
-            label="Start Date"
-            name="startDate"
-            type="date"
-            fullWidth
-            margin="normal"
-            value={billing.startDate}
-            onChange={handleChange}
-            InputLabelProps={{ shrink: true }}
-          />
-          <TextField
-            label="End Date"
-            name="endDate"
-            type="date"
-            fullWidth
-            margin="normal"
-            value={billing.endDate}
-            onChange={handleChange}
-            InputLabelProps={{ shrink: true }}
-          />
-        </div>
+            <div className="flex gap-4">
+              <TextField
+                label="Start Date"
+                name="startDate"
+                type="date"
+                fullWidth
+                margin="normal"
+                value={billing.startDate}
+                onChange={handleChange}
+                InputLabelProps={{ shrink: true }}
+              />
+              <TextField
+                label="End Date"
+                name="endDate"
+                type="date"
+                fullWidth
+                margin="normal"
+                value={billing.endDate}
+                onChange={handleChange}
+                InputLabelProps={{ shrink: true }}
+              />
+            </div>
 
-        <TextField
-          select
-          label="Billing Rate Tenure"
-          name="billingRateTenure"
-          fullWidth
-          margin="normal"
-          value={billing.billingRateTenure}
-          onChange={handleChange}
-        >
-          {Object.values(BillingRateTenureEnum).map((rate) => (
-            <MenuItem key={rate} value={rate}>
-              {rate}
-            </MenuItem>
-          ))}
-        </TextField>
+            <TextField
+              select
+              label="Billing Rate Tenure"
+              name="billingRateTenure"
+              fullWidth
+              margin="normal"
+              value={billing.billingRateTenure}
+              onChange={handleChange}
+            >
+              {Object.values(BillingRateTenureEnum).map((rate) => (
+                <MenuItem key={rate} value={rate}>
+                  {rate}
+                </MenuItem>
+              ))}
+            </TextField>
 
-        {billing.billingRateTenure === BillingRateTenureEnum.HOURLY && (
-          <Typography variant="body2" color="textSecondary" className="mt-1">
-            Enter hours in Tenure. Use 0.5 for 30 minutes.
-          </Typography>
-        )}
+            {billing.billingRateTenure === BillingRateTenureEnum.HOURLY && (
+              <Typography variant="body2" color="textSecondary" className="mt-1">
+                Enter hours in Tenure. Use 0.5 for 30 minutes.
+              </Typography>
+            )}
 
-        <Typography variant="h6" className="mt-4">
-          Line Items
-        </Typography>
-        {billing.lineItems.map((item, index) => (
-          <BillingLineItemRow
-            key={index}
-            item={item}
-            billingTenure={billing.billingRateTenure}
-            onChange={(updated) => handleLineItemChange(index, updated)}
-            onRemove={() => removeLineItem(index)}
-          />
-        ))}
+            <TextField
+              label="Discount (%)"
+              name="discount"
+              type="number"
+              fullWidth
+              margin="normal"
+              value={billing.discount || 0}
+              onChange={handleChange}
+              inputProps={{ min: 0, step: 0.01 }}
+            />
 
-        <Button
-          startIcon={<Add />}
-          onClick={addLineItem}
-          variant="outlined"
-          className="mt-2"
-        >
-          Add Line Item
-        </Button>
+            <Typography variant="h6" className="mt-4">
+              Line Items
+            </Typography>
+            {billing.lineItems.map((item, index) => (
+              <BillingLineItemRow
+                key={index}
+                item={item}
+                billingTenure={billing.billingRateTenure}
+                onChange={(updated) => handleLineItemChange(index, updated)}
+                onRemove={() => removeLineItem(index)}
+              />
+            ))}
+
+            <Button
+              startIcon={<Add />}
+              onClick={addLineItem}
+              variant="outlined"
+              className="mt-2"
+            >
+              Add Line Item
+            </Button>
+          </Box>
+
+          <Box
+            sx={{
+              minWidth: 0,
+              position: { lg: "sticky" },
+              top: { lg: 8 },
+              maxHeight: { lg: "calc(100vh - 180px)" },
+              overflowY: { lg: "auto" },
+            }}
+          >
+            <BillingInvoicePreview
+              data={{
+                organizationName: organizationDetails?.name || "Your Organization",
+                address: normalizeAddress(organizationDetails?.address),
+                city: organizationDetails?.city,
+                zipcode: organizationDetails?.zipcode,
+                state: organizationDetails?.state,
+                country: organizationDetails?.country,
+                primaryContactNo: organizationDetails?.primaryContactNo,
+                secondaryContactNo: organizationDetails?.secondaryContactNo,
+                email: organizationDetails?.email,
+                accountNo: organizationDetails?.accountNumber,
+                ifscCode: organizationDetails?.ifscCode,
+                gstNo: organizationDetails?.gstNumber,
+                billNo: "DRAFT",
+                date: new Date().toLocaleDateString("en-GB"),
+                clientName: selectedClient?.name || "",
+                startDate: billing.startDate,
+                endDate: billing.endDate,
+                billingRateTenure: billing.billingRateTenure,
+                discount: Number(billing.discount || 0),
+                lineItems: billing.lineItems,
+              }}
+            />
+          </Box>
+        </Box>
       </DialogContent>
 
       <DialogActions>
