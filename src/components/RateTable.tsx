@@ -14,6 +14,7 @@ import {
   EntityList,
   UserRolesEnum,
   type IRateEntity,
+  type Nullable,
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -37,8 +38,8 @@ export default function RateTable({
 // getInventory,
 IRateTableProps) {
   const [editOpen, setEditOpen] = useState(false);
-  const [selectedRate, setSelectedRate] = useState<IRateEntity | null>(null);
-  const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [selectedRate, setSelectedRate] = useState<Nullable<IRateEntity>>(null);
+  const [deleteId, setDeleteId] = useState<Nullable<number>>(null);
   // const [inventory, _setInventory] = useState<IInventoryEntity[]>([]);
 
   const { user, accessToken } = useAuth();
@@ -75,7 +76,7 @@ IRateTableProps) {
         { ...selectedRate },
         {
           headers: { Authorization: `Bearer ${accessToken}` },
-        }
+        },
       );
       setEditOpen(false);
       toast.success(ToasterMessage.RATE_UPDATED);
@@ -105,7 +106,7 @@ IRateTableProps) {
     const getInventory = async () => {
       const fetchedInventories = await inventoryService.search(
         accessToken!,
-        {}
+        {},
       );
       inventoryStore.setMany(fetchedInventories);
     };
@@ -135,7 +136,7 @@ IRateTableProps) {
               <td className="p-2 border-b text-center">
                 {user &&
                   [UserRolesEnum.OWNER, UserRolesEnum.STAFF].includes(
-                    user.role
+                    user.role,
                   ) && (
                     <>
                       <IconButton

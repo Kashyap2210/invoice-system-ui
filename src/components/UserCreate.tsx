@@ -5,6 +5,7 @@ import {
   UserRolesEnum,
   type IUserCreateDto,
   type IUserEntity,
+  type Nullable,
 } from "invoice-system-common";
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -40,8 +41,8 @@ const userInitialFormData = {
 
 export default function UserCreateForm() {
   const [formData, setFormData] = useState<IUserCreateDto>(userInitialFormData);
-  const [aadharFile, setAadharFile] = useState<File | null>(null);
-  const [panFile, setPanFile] = useState<File | null>(null);
+  const [aadharFile, setAadharFile] = useState<Nullable<File>>(null);
+  const [panFile, setPanFile] = useState<Nullable<File>>(null);
   const navigate = useNavigate();
   const { user, accessToken, organization } = useAuth();
 
@@ -88,7 +89,7 @@ export default function UserCreateForm() {
             Authorization: `Bearer ${accessToken}`,
             "Content-Type": "multipart/form-data",
           },
-        }
+        },
       );
       console.log("newUser", newUser);
       // setUser((prev: IUserEntity[]) => [...prev, newUser.data]);
@@ -106,7 +107,7 @@ export default function UserCreateForm() {
         // const backendMessage = error.response?.data?.message;
         console.error("Axios Error Response:", error.response);
         toast.error(
-          error.response?.data.message ?? ToasterMessage.USER_CREATION_FAILED
+          error.response?.data.message ?? ToasterMessage.USER_CREATION_FAILED,
         );
       } else {
         console.error("Unexpected Error:", error);

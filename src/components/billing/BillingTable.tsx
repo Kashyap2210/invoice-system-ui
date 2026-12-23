@@ -12,13 +12,15 @@ import {
 } from "@mui/material";
 import type { AxiosResponse } from "axios";
 import { useStore } from "entity-storekit";
-import type { IBillingResponse } from "invoice-system-common";
 import {
   BillingActionEnum,
   DateUtils,
   EntityList,
   getDecimalNoUptoNPlaces,
+  type IBillingResponse,
+  type Nullable,
 } from "invoice-system-common";
+
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { useAuth } from "../../context/AuthProvider";
@@ -33,11 +35,11 @@ import CreateBillingForm from "./CreateBillingForm";
 export default function BillingTable() {
   // const [billings, setBillings] = useState<IBillingSearchResponse>([]);
   const [selectedBilling, setSelectedBilling] =
-    useState<IBillingResponse | null>(null);
+    useState<Nullable<IBillingResponse>>(null);
   const [openCreate, setOpenCreate] = useState(false);
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [anchorEl, setAnchorEl] = useState<Nullable<HTMLElement>>(null);
   const [selectedActionBilling, setSelectedActionBilling] =
-    useState<IBillingResponse | null>(null);
+    useState<Nullable<IBillingResponse>>(null);
 
   const clientService = RegistryService.instance.get(EntityList.CLIENT);
   const billingService = RegistryService.instance.get(EntityList.BILLING);
@@ -60,7 +62,7 @@ export default function BillingTable() {
     }
   };
 
-  const handleOpenPdf = (url: string | null) => {
+  const handleOpenPdf = (url: Nullable<string>) => {
     if (!url) {
       alert("No PDF available for this invoice.");
       return;
@@ -70,7 +72,7 @@ export default function BillingTable() {
 
   const handleActionClick = (
     event: React.MouseEvent<HTMLButtonElement>,
-    billing: IBillingResponse
+    billing: IBillingResponse,
   ) => {
     setAnchorEl(event.currentTarget);
     setSelectedActionBilling(billing);
@@ -90,7 +92,7 @@ export default function BillingTable() {
           selectedActionBilling.billingEntity.id
         }`,
         { action },
-        { headers: { Authorization: `Bearer ${accessToken}` } }
+        { headers: { Authorization: `Bearer ${accessToken}` } },
       );
       toast.success(ToasterMessage.BILLING_UPDATED);
       billingStore.set(response.data);
@@ -130,7 +132,7 @@ export default function BillingTable() {
         }}
         clientName={
           clients.find(
-            (client) => client.id === selectedBilling.billingEntity.clientId
+            (client) => client.id === selectedBilling.billingEntity.clientId,
           )?.name || "Unknown Client"
         }
       />
@@ -185,12 +187,12 @@ export default function BillingTable() {
               <TableCell>{billing.billingEntity.clientId}</TableCell>
               <TableCell>
                 {new DateUtils().formatDateDDMMYYYY(
-                  billing.billingEntity.startDate
+                  billing.billingEntity.startDate,
                 )}
               </TableCell>
               <TableCell>
                 {new DateUtils().formatDateDDMMYYYY(
-                  billing.billingEntity.endDate
+                  billing.billingEntity.endDate,
                 )}
               </TableCell>
               <TableCell>
@@ -198,7 +200,7 @@ export default function BillingTable() {
               </TableCell>
               <TableCell>
                 {getDecimalNoUptoNPlaces(
-                  billing.billingEntity.netBillingAmount
+                  billing.billingEntity.netBillingAmount,
                 )}
               </TableCell>
               <TableCell>{billing.billingEntity.status}</TableCell>

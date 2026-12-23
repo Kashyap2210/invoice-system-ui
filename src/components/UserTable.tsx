@@ -14,6 +14,7 @@ import {
   EntityList,
   UserRolesEnum,
   type IUserEntity,
+  type Nullable,
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -30,11 +31,11 @@ import DialogeGenericComponent from "./common/DialougeContent";
 
 export default function UserTable({ getUser }: IUserTableProps) {
   const [editOpen, setEditOpen] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<IUserEntity | null>(null);
-  const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [selectedUser, setSelectedUser] = useState<Nullable<IUserEntity>>(null);
+  const [deleteId, setDeleteId] = useState<Nullable<number>>(null);
 
-  const [aadharFile, setAadharFile] = useState<File | null>(null);
-  const [panFile, setPanFile] = useState<File | null>(null);
+  const [aadharFile, setAadharFile] = useState<Nullable<File>>(null);
+  const [panFile, setPanFile] = useState<Nullable<File>>(null);
 
   const userService = RegistryService.instance.get(EntityList.USER);
 
@@ -83,7 +84,7 @@ export default function UserTable({ getUser }: IUserTableProps) {
             Authorization: `Bearer ${accessToken}`,
             "Content-Type": "multipart/form-data",
           },
-        }
+        },
       );
       setEditOpen(false);
       // setUser((prevUsers) =>
@@ -139,7 +140,7 @@ export default function UserTable({ getUser }: IUserTableProps) {
               <td className="p-2 border-b text-center">
                 {currentUser &&
                   [UserRolesEnum.OWNER, UserRolesEnum.STAFF].includes(
-                    currentUser.role
+                    currentUser.role,
                   ) && (
                     <>
                       <IconButton

@@ -14,6 +14,7 @@ import {
   EntityList,
   UserRolesEnum,
   type IInventoryEntity,
+  type Nullable,
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -31,14 +32,14 @@ import DialogeGenericComponent from "./common/DialougeContent";
 export default function InventoryTable() {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedInventory, setSelectedInventory] =
-    useState<IInventoryEntity | null>(null);
-  const [deleteId, setDeleteId] = useState<number | null>(null);
+    useState<Nullable<IInventoryEntity>>(null);
+  const [deleteId, setDeleteId] = useState<Nullable<number>>(null);
   const { user, accessToken } = useAuth();
 
   const categoryService = RegistryService.instance.get(EntityList.CATEGORY);
 
   const inventoryStore: InventoryStore = appRootStore.getStore(
-    EntityList.INVENTORY
+    EntityList.INVENTORY,
   );
   const categoryStore = appRootStore.getStore(EntityList.CATEGORY);
 
@@ -65,7 +66,7 @@ export default function InventoryTable() {
         { ...selectedInventory },
         {
           headers: { Authorization: `Bearer ${accessToken}` },
-        }
+        },
       );
       setEditOpen(false);
       toast.success(ToasterMessage.INVENTORY_UPDATED);
@@ -130,7 +131,7 @@ export default function InventoryTable() {
               <td className="p-2 border-b text-center">
                 {user &&
                   [UserRolesEnum.OWNER, UserRolesEnum.STAFF].includes(
-                    user.role
+                    user.role,
                   ) && (
                     <>
                       <IconButton
@@ -199,7 +200,7 @@ export default function InventoryTable() {
                   setSelectedInventory((prev) =>
                     prev
                       ? { ...prev, categoryId: Number(e.target.value) }
-                      : prev
+                      : prev,
                   )
                 }
                 fullWidth

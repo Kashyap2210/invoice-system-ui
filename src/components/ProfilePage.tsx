@@ -18,10 +18,11 @@ import {
   EntityList,
   UserRolesEnum,
   type IOrganizationEntity,
+  type Nullable,
 } from "invoice-system-common";
 import { useEffect, useState, type ChangeEvent, type ReactNode } from "react";
-import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
@@ -64,7 +65,9 @@ const EDITABLE_ORGANIZATION_FIELDS = [
 type EditableOrganizationField = (typeof EDITABLE_ORGANIZATION_FIELDS)[number];
 type OrganizationEditForm = Record<EditableOrganizationField, string>;
 
-const toEditForm = (organization: IOrganizationEntity): OrganizationEditForm => ({
+const toEditForm = (
+  organization: IOrganizationEntity,
+): OrganizationEditForm => ({
   name: organization.name ?? "",
   responsiblePersonName: organization.responsiblePersonName ?? "",
   primaryContactNo: organization.primaryContactNo ?? "",
@@ -84,10 +87,11 @@ const ProfilePage = () => {
   const { user, organization, accessToken, logOut } = useAuth();
   const navigate = useNavigate();
   const [organizationDetails, setOrganizationDetails] =
-    useState<IOrganizationEntity | null>(null);
+    useState<Nullable<IOrganizationEntity>>(null);
   const [loadingOrganization, setLoadingOrganization] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const [editForm, setEditForm] = useState<OrganizationEditForm | null>(null);
+  const [editForm, setEditForm] =
+    useState<Nullable<OrganizationEditForm>>(null);
   const [savingOrganization, setSavingOrganization] = useState(false);
 
   const canViewOrganization =
@@ -108,7 +112,7 @@ const ProfilePage = () => {
       setLoadingOrganization(true);
       try {
         const organizationService = RegistryService.instance.get(
-          EntityList.ORGANIZATION
+          EntityList.ORGANIZATION,
         );
         const results = await organizationService.search(token, {
           id: [organizationId],
@@ -149,7 +153,7 @@ const ProfilePage = () => {
   const handleEditChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
     setEditForm((previous) =>
-      previous ? { ...previous, [name]: value } : previous
+      previous ? { ...previous, [name]: value } : previous,
     );
   };
 
@@ -160,7 +164,7 @@ const ProfilePage = () => {
       const response = await api.patch<IOrganizationEntity>(
         `${getWebBaseUrl()}/organization/${organizationDetails.id}`,
         editForm,
-        { headers: { Authorization: `Bearer ${accessToken}` } }
+        { headers: { Authorization: `Bearer ${accessToken}` } },
       );
       setOrganizationDetails(response.data);
       setEditOpen(false);
@@ -220,7 +224,10 @@ const ProfilePage = () => {
           <Detail label="Role" value={user.role} />
           <Detail label="Contact No" value={user.contactNo} />
           <Detail label="Email" value={user.emailId} />
-          <Detail label="Responsible Person" value={user.isResponsiblePerson ? "Yes" : "No"} />
+          <Detail
+            label="Responsible Person"
+            value={user.isResponsiblePerson ? "Yes" : "No"}
+          />
           <Detail
             label="Address"
             value={formatAddress([
@@ -291,7 +298,10 @@ const ProfilePage = () => {
                   label="Account No"
                   value={organizationDetails.accountNumber}
                 />
-                <Detail label="IFSC Code" value={organizationDetails.ifscCode} />
+                <Detail
+                  label="IFSC Code"
+                  value={organizationDetails.ifscCode}
+                />
                 <Detail label="Status" value={organizationDetails.status} />
               </>
             ) : (

@@ -20,6 +20,7 @@ import {
   type IBillingLineItemCreateDto,
   type IBillingResponse,
   type IOrganizationEntity,
+  type Nullable,
 } from "invoice-system-common";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -46,8 +47,9 @@ export default function CreateBillingForm({ open, onClose }: Props) {
   const clientStore = appRootStore.getStore(EntityList.CLIENT);
   const clients = useStore(clientStore);
   const billingStore = appRootStore.getStore(EntityList.BILLING);
-  const [organizationDetails, setOrganizationDetails] =
-    useState<IOrganizationEntity | null>(organization ?? null);
+  const [organizationDetails, setOrganizationDetails] = useState<
+    Nullable<IOrganizationEntity>
+  >(organization ?? null);
 
   const getInitialBillingState = (): IBillingCreateDtoV2 => ({
     startDate: "",
@@ -64,11 +66,11 @@ export default function CreateBillingForm({ open, onClose }: Props) {
   });
 
   const [billing, setBilling] = useState<IBillingCreateDtoV2>(
-    getInitialBillingState()
+    getInitialBillingState(),
   );
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
     setBilling((prev) => ({
@@ -79,7 +81,7 @@ export default function CreateBillingForm({ open, onClose }: Props) {
 
   const handleLineItemChange = (
     index: number,
-    updated: Partial<IBillingLineItemCreateDto>
+    updated: Partial<IBillingLineItemCreateDto>,
   ) => {
     const updatedItems = [...billing.lineItems];
     updatedItems[index] = { ...updatedItems[index], ...updated };
@@ -88,7 +90,7 @@ export default function CreateBillingForm({ open, onClose }: Props) {
     // update total amount
     const total = updatedItems.reduce(
       (sum, item) => sum + Number(item.totalAmount || 0),
-      0
+      0,
     );
     setBilling((prev) => ({
       ...prev,
@@ -143,7 +145,7 @@ export default function CreateBillingForm({ open, onClose }: Props) {
       billingCreateDtoModelV2.calculateBillingTotalAmount();
       console.log(
         "billingCreateDtoModelV2",
-        billingCreateDtoModelV2.toCreateDto()
+        billingCreateDtoModelV2.toCreateDto(),
       );
 
       const response: AxiosResponse<IBillingResponse> = await api.post(
@@ -155,7 +157,7 @@ export default function CreateBillingForm({ open, onClose }: Props) {
         },
         {
           headers: { Authorization: `Bearer ${accessToken}` },
-        }
+        },
       );
       toast.success(ToasterMessage.BILLING_CREATED);
       billingStore.set(response.data);
@@ -185,7 +187,9 @@ export default function CreateBillingForm({ open, onClose }: Props) {
 
   useEffect(() => {
     if (!open || !accessToken || !user?.organizationId) return;
-    const organizationService = RegistryService.instance.get(EntityList.ORGANIZATION);
+    const organizationService = RegistryService.instance.get(
+      EntityList.ORGANIZATION,
+    );
     organizationService
       .search(accessToken, { id: [user.organizationId] })
       .then((res) => {
@@ -205,7 +209,10 @@ export default function CreateBillingForm({ open, onClose }: Props) {
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1.1fr) minmax(0, 0.9fr)" },
+            gridTemplateColumns: {
+              xs: "1fr",
+              lg: "minmax(0, 1.1fr) minmax(0, 0.9fr)",
+            },
             gap: 3,
             alignItems: "start",
           }}
@@ -266,7 +273,11 @@ export default function CreateBillingForm({ open, onClose }: Props) {
             </TextField>
 
             {billing.billingRateTenure === BillingRateTenureEnum.HOURLY && (
-              <Typography variant="body2" color="textSecondary" className="mt-1">
+              <Typography
+                variant="body2"
+                color="textSecondary"
+                className="mt-1"
+              >
                 Enter hours in Tenure. Use 0.5 for 30 minutes.
               </Typography>
             )}
@@ -316,7 +327,8 @@ export default function CreateBillingForm({ open, onClose }: Props) {
           >
             <BillingInvoicePreview
               data={{
-                organizationName: organizationDetails?.name || "Your Organization",
+                organizationName:
+                  organizationDetails?.name || "Your Organization",
                 address: normalizeAddress(organizationDetails?.address),
                 city: organizationDetails?.city,
                 zipcode: organizationDetails?.zipcode,

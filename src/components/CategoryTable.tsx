@@ -14,6 +14,7 @@ import {
   EntityList,
   UserRolesEnum,
   type ICategoryEntity,
+  type Nullable,
 } from "invoice-system-common";
 import { useState } from "react";
 import { toast } from "react-toastify";
@@ -27,8 +28,8 @@ import DialogeGenericComponent from "./common/DialougeContent";
 export default function CategoryTable() {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] =
-    useState<ICategoryEntity | null>(null);
-  const [deleteId, setDeleteId] = useState<number | null>(null);
+    useState<Nullable<ICategoryEntity>>(null);
+  const [deleteId, setDeleteId] = useState<Nullable<number>>(null);
 
   const { user, accessToken } = useAuth();
 
@@ -54,7 +55,7 @@ export default function CategoryTable() {
         { ...selectedCategory },
         {
           headers: { Authorization: `Bearer ${accessToken}` },
-        }
+        },
       );
       toast.success(ToasterMessage.CATEGORY_UPDATED);
       setEditOpen(false);
@@ -98,7 +99,7 @@ export default function CategoryTable() {
               <td className="p-2 border-b text-center">
                 {user &&
                   [UserRolesEnum.OWNER, UserRolesEnum.STAFF].includes(
-                    user.role
+                    user.role,
                   ) && (
                     <>
                       <IconButton

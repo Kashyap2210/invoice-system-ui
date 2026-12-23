@@ -17,6 +17,7 @@ import {
   OrganizationActionEnum,
   OrganizationStatusEnum,
   type IOrganizationSearchResponse,
+  type Nullable,
 } from "invoice-system-common";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -39,10 +40,10 @@ const OrganizationDashboard: React.FC = () => {
     IOrganizationSearchResponse[]
   >([]);
   const [loading, setLoading] = useState(false);
-  const [actionLoading, setActionLoading] = useState<number | null>(null);
+  const [actionLoading, setActionLoading] = useState<Nullable<number>>(null);
   const { accessToken } = useAuth();
   const organizationService = RegistryService.instance.get(
-    EntityList.ORGANIZATION
+    EntityList.ORGANIZATION,
   );
 
   const fetchOrganizations = async () => {
@@ -65,7 +66,7 @@ const OrganizationDashboard: React.FC = () => {
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
-        }
+        },
       );
       toast.success(ToasterMessage.ORGANIZATION_UPDATED);
       await fetchOrganizations();
@@ -143,7 +144,7 @@ const OrganizationDashboard: React.FC = () => {
                             onClick={() =>
                               handleAction(
                                 org.id,
-                                OrganizationActionEnum.APPROVE
+                                OrganizationActionEnum.APPROVE,
                               )
                             }
                           >
@@ -160,7 +161,7 @@ const OrganizationDashboard: React.FC = () => {
                             onClick={() =>
                               handleAction(
                                 org.id,
-                                OrganizationActionEnum.REJECT
+                                OrganizationActionEnum.REJECT,
                               )
                             }
                             disabled={actionLoading === org.id}

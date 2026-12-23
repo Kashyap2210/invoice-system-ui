@@ -1,7 +1,8 @@
-import type {
-  ILoginResponse,
-  IUserEntity,
-  IOrganizationEntity,
+import {
+  type ILoginResponse,
+  type IOrganizationEntity,
+  type IUserEntity,
+  type Nullable,
 } from "invoice-system-common";
 import React, { useContext, useEffect, useState, type ReactNode } from "react";
 import { AuthContext } from "./AuthContext";
@@ -19,13 +20,11 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const storedAccessToken = localStorage.getItem("accessToken");
 
   // ✅ State
-  const [user, setUser] = useState<IUserEntity | null>(storedUser);
-  const [organization, setOrganization] = useState<IOrganizationEntity | null>(
-    storedOrganization
-  );
-  const [accessToken, setAccessToken] = useState<string | null>(
-    storedAccessToken
-  );
+  const [user, setUser] = useState<Nullable<IUserEntity>>(storedUser);
+  const [organization, setOrganization] =
+    useState<Nullable<IOrganizationEntity>>(storedOrganization);
+  const [accessToken, setAccessToken] =
+    useState<Nullable<string>>(storedAccessToken);
   const [initialized, setInitialized] = useState(false);
   // ✅ Load stored auth only once on mount
   useEffect(() => {
@@ -44,8 +43,8 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const authType: AuthType = user
     ? AuthType.USER
     : organization
-    ? AuthType.ORGANIZATION
-    : AuthType.NONE;
+      ? AuthType.ORGANIZATION
+      : AuthType.NONE;
 
   // ✅ login handler
   const login = (data: ILoginResponse) => {
@@ -60,7 +59,7 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       setUser(null);
       localStorage.setItem(
         "organization",
-        JSON.stringify(data.organizationDetails)
+        JSON.stringify(data.organizationDetails),
       );
       localStorage.removeItem("user");
     }

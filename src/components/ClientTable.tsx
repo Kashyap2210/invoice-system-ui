@@ -14,6 +14,7 @@ import {
   EntityList,
   UserRolesEnum,
   type IClientEntity,
+  type Nullable,
 } from "invoice-system-common";
 import { useState } from "react";
 import { toast } from "react-toastify";
@@ -28,10 +29,9 @@ import DialogeGenericComponent from "./common/DialougeContent";
 
 export default function ClientTable() {
   const [editOpen, setEditOpen] = useState(false);
-  const [selectedClient, setSelectedClient] = useState<IClientEntity | null>(
-    null
-  );
-  const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [selectedClient, setSelectedClient] =
+    useState<Nullable<IClientEntity>>(null);
+  const [deleteId, setDeleteId] = useState<Nullable<number>>(null);
 
   const { user, accessToken } = useAuth();
 
@@ -57,7 +57,7 @@ export default function ClientTable() {
         selectedClient,
         {
           headers: { Authorization: `Bearer ${accessToken}` },
-        }
+        },
       );
       setEditOpen(false);
       toast.success(ToasterMessage.CLIENT_UPDATED);
@@ -110,7 +110,7 @@ export default function ClientTable() {
               <td className="p-2 border-b text-center">
                 {user &&
                   [UserRolesEnum.OWNER, UserRolesEnum.STAFF].includes(
-                    user.role
+                    user.role,
                   ) && (
                     <>
                       <IconButton
