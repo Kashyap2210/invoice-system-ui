@@ -13,11 +13,11 @@ import {
 import {
   EntityFilterDataHelper,
   EntityList,
+  InventoryModel,
   UserRolesEnum,
-  type IInventoryEntity,
   type Nullable,
 } from "invoice-system-common";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 
@@ -25,30 +25,29 @@ import { useStore } from "entity-storekit";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
-import { RegistryService } from "../helpers/registry.service";
 import { ToasterMessage } from "../helpers/toaster-messages.enum";
 import type { InventoryStore } from "../stores/inventory.store";
 import DialogeGenericComponent from "./common/DialougeContent";
 
-export default function InventoryTable() {
+interface Props {
+  entityHelper: EntityFilterDataHelper;
+}
+
+export default function InventoryTable({ entityHelper }: Props) {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedInventory, setSelectedInventory] =
-    useState<Nullable<IInventoryEntity>>(null);
+    useState<Nullable<InventoryModel>>(null);
   const [deleteId, setDeleteId] = useState<Nullable<number>>(null);
   const { user, accessToken } = useAuth();
-
-  const categoryService = RegistryService.instance.get(EntityList.CATEGORY);
 
   const inventoryStore: InventoryStore = appRootStore.getStore(
     EntityList.INVENTORY,
   );
-  const categoryStore = appRootStore.getStore(EntityList.CATEGORY);
 
-  const inventory: IInventoryEntity[] = useStore(inventoryStore);
-  const category = categoryStore.getAll();
-  // console.log("inventory", inventory);
+  const inventory: InventoryModel[] = useStore(inventoryStore);
+  const category = entityHelper.getEntityFromList(EntityList.CATEGORY);
 
-  const handleEditClick = (inventory: IInventoryEntity) => {
+  const handleEditClick = (inventory: InventoryModel) => {
     setSelectedInventory(inventory);
     setEditOpen(true);
   };
@@ -56,7 +55,11 @@ export default function InventoryTable() {
   const handleEditChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!selectedInventory) return;
     const { name, value } = e.target;
-    setSelectedInventory((prev) => prev && { ...prev, [name]: value });
+    setSelectedInventory((prev) =>
+      prev
+        ? InventoryModel.populateFromEntity({ ...prev, [name]: value })
+        : prev,
+    );
   };
 
   const handleEditSubmit = async () => {
@@ -71,9 +74,10 @@ export default function InventoryTable() {
       );
       setEditOpen(false);
       toast.success(ToasterMessage.INVENTORY_UPDATED);
-      inventoryStore.update(selectedInventory.id, updatedEntity.data);
-      // await getInventory();
-      // inventoryStore.printStore();
+      inventoryStore.update(
+        selectedInventory.id,
+        entityHelper.mergeEntity(EntityList.INVENTORY, updatedEntity.data),
+      );
     } catch (error) {
       console.error("Failed to update inventory", error);
       toast.error(ToasterMessage.INVENTORY_UPDATE_FAILED);
@@ -96,25 +100,6 @@ export default function InventoryTable() {
     }
   };
 
-  const getCategoryName = (categoryId: number) => {
-    const match = category.find((c) => c.id === categoryId);
-    return match ? match.name : "—";
-  };
-
-  useEffect(() => {
-    const getCategory = async () => {
-      const response = await categoryService.search(accessToken!, {});
-      const fetchedCategories = new EntityFilterDataHelper(
-        response,
-      ).getEntityFromList(EntityList.CATEGORY);
-      categoryStore.setMany(fetchedCategories);
-    };  
-
-    if (category.length === 0) {
-      getCategory();
-    }
-  }, [category.length, categoryService, categoryStore, accessToken]);
-
   return (
     <div className="p-4 my-4">
       <table className="min-w-full border border-gray-300 rounded-xl overflow-hidden">
@@ -130,7 +115,7 @@ export default function InventoryTable() {
           </tr>
         </thead>
         <tbody>
-          {inventory.map((inventory: IInventoryEntity) => (
+          {inventory.map((inventory) => (
             <tr key={inventory.id} className="hover:bg-gray-50">
               <td className="p-2 border-b text-center">
                 {user &&
@@ -158,10 +143,12 @@ export default function InventoryTable() {
               <td className="p-2 border-b">{inventory.id}</td>
               <td className="p-2 border-b">{inventory.name}</td>
               <td className="p-2 border-b">
-                {getCategoryName(inventory.categoryId)}
+                {inventory.category?.name ?? "—"}
               </td>
               <td className="p-2 border-b">{inventory.description}</td>
-              <td className="p-2 border-b">{inventory.createdBy}</td>
+              <td className="p-2 border-b">
+                {inventory.createdByUser?.name ?? inventory.createdBy}
+              </td>
               <td className="p-2 border-b">
                 {new Date(inventory.createdOn).toLocaleDateString()}
               </td>
@@ -203,7 +190,10 @@ export default function InventoryTable() {
                 onChange={(e) =>
                   setSelectedInventory((prev) =>
                     prev
-                      ? { ...prev, categoryId: Number(e.target.value) }
+                      ? InventoryModel.populateFromEntity({
+                          ...prev,
+                          categoryId: Number(e.target.value),
+                        })
                       : prev,
                   )
                 }

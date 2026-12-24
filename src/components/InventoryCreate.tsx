@@ -1,7 +1,10 @@
 import { Box, Button, MenuItem, TextField } from "@mui/material";
 import { type AxiosResponse } from "axios";
-import { useStore } from "entity-storekit";
-import { EntityList, type IInventoryEntity } from "invoice-system-common";
+import {
+  EntityFilterDataHelper,
+  EntityList,
+  type IInventoryEntity,
+} from "invoice-system-common";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
@@ -9,10 +12,13 @@ import { appRootStore } from "../custom-state-store/app-root-store";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import { ToasterMessage } from "../helpers/toaster-messages.enum";
-import type { CategoryStore } from "../stores/category.store";
 import type { InventoryStore } from "../stores/inventory.store";
 
-export default function InventoryCreateForm() {
+interface Props {
+  entityHelper: EntityFilterDataHelper;
+}
+
+export default function InventoryCreateForm({ entityHelper }: Props) {
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -21,13 +27,10 @@ export default function InventoryCreateForm() {
   const { accessToken } = useAuth();
 
   const inventoryStore: InventoryStore = appRootStore.getStore(
-    EntityList.INVENTORY
+    EntityList.INVENTORY,
   );
 
-  const categoryStore: CategoryStore = appRootStore.getStore(
-    EntityList.CATEGORY
-  );
-  const category = useStore(categoryStore);
+  const category = entityHelper.getEntityFromList(EntityList.CATEGORY);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -41,12 +44,12 @@ export default function InventoryCreateForm() {
         { ...formData, categoryId: Number(formData.categoryId) },
         {
           headers: { Authorization: `Bearer ${accessToken}` },
-        }
+        },
       );
       toast.success(ToasterMessage.INVENTORY_CREATED);
-      inventoryStore.set(newInventory.data);
-      // inventoryStore.printStore();
-      // setInventory((prev) => [...prev, newInventory.data]);
+      inventoryStore.set(
+        entityHelper.mergeEntity(EntityList.INVENTORY, newInventory.data),
+      );
       setFormData({
         name: "",
         description: "",

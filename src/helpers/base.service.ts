@@ -41,6 +41,12 @@ export class BaseService<T extends EntityType<EntityList>> {
         ? { organizationId: [organizationId] }
         : {};
 
+    const applyOrgInclude = (entry: IEntityFilterSearchData) =>
+      Object.keys(orgInclude).length &&
+      ORGANIZATION_SCOPED_ENTITIES.has(entry.name)
+        ? { ...entry, include: { ...entry.include, ...orgInclude } }
+        : entry;
+
     const requestedRelations: IEntityFilterSearchData[] = [
       ...(filters.relations ?? []),
     ];
@@ -49,11 +55,8 @@ export class BaseService<T extends EntityType<EntityList>> {
     ) {
       requestedRelations.push({ name: EntityList.USER });
     }
-    const relations = requestedRelations.map((relation) =>
-      relation.name === EntityList.USER && Object.keys(orgInclude).length
-        ? { ...relation, include: { ...relation.include, ...orgInclude } }
-        : relation,
-    );
+    const relations = requestedRelations.map(applyOrgInclude);
+    const entities = (filters.entities ?? []).map(applyOrgInclude);
 
     try {
       const response: AxiosResponse<ISearchV2Response> = await api.post(
@@ -65,6 +68,7 @@ export class BaseService<T extends EntityType<EntityList>> {
             ...(Object.keys(orgInclude).length
               ? { include: { ...filters.include, ...orgInclude } }
               : {}),
+            ...(entities.length ? { entities } : {}),
             relations,
           },
         },
