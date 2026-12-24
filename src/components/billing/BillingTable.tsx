@@ -15,6 +15,7 @@ import { useStore } from "entity-storekit";
 import {
   BillingActionEnum,
   DateUtils,
+  EntityFilterDataHelper,
   EntityList,
   getDecimalNoUptoNPlaces,
   type IBillingResponse,
@@ -110,7 +111,10 @@ export default function BillingTable() {
 
   useEffect(() => {
     const getClient = async () => {
-      const fetchedClient = await clientService.search(accessToken!, {});
+      const response = await clientService.search(accessToken!, {});
+      const fetchedClient = new EntityFilterDataHelper(
+        response,
+      ).getEntityFromList(EntityList.CLIENT);
       clientStore.setMany(fetchedClient);
     };
 

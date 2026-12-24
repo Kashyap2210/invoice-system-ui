@@ -1,8 +1,8 @@
 import { Box, Button } from "@mui/material";
 import {
   CurrencyEnum,
+  EntityFilterDataHelper,
   EntityList,
-  type EntityType,
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
@@ -24,9 +24,9 @@ export default function RatesPage() {
   const rateStore: RateStore = appRootStore.getStore(EntityList.RATE);
 
   const getRates = async () => {
-    const rates: EntityType<EntityList.RATE>[] = await rateService.search(
-      accessToken!,
-      {}
+    const response = await rateService.search(accessToken!, {});
+    const rates = new EntityFilterDataHelper(response).getEntityFromList(
+      EntityList.RATE,
     );
     rateStore.clear();
     rateStore.setMany(rates);

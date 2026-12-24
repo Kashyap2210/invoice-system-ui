@@ -4,6 +4,7 @@ import { useStore } from "entity-storekit";
 import {
   BillingRateTenureEnum,
   DateUtils,
+  EntityFilterDataHelper,
   EntityList,
   getDecimalNoUptoNPlaces,
   type IBillingLineItemCreateDto,
@@ -119,7 +120,10 @@ export default function BillingLineItemRow({
 
   useEffect(() => {
     const getRates = async () => {
-      const fetchedRates = await rateService.search(accessToken!, {});
+      const response = await rateService.search(accessToken!, {});
+      const fetchedRates = new EntityFilterDataHelper(response).getEntityFromList(
+        EntityList.RATE,
+      );
       rateStore.setMany(fetchedRates);
     };
 
@@ -130,10 +134,10 @@ export default function BillingLineItemRow({
 
   useEffect(() => {
     const getInventory = async () => {
-      const fetchedInventories = await inventoryService.search(
-        accessToken!,
-        {}
-      );
+      const response = await inventoryService.search(accessToken!, {});
+      const fetchedInventories = new EntityFilterDataHelper(
+        response,
+      ).getEntityFromList(EntityList.INVENTORY);
       inventoryStore.setMany(fetchedInventories);
     };
 

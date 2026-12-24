@@ -13,6 +13,7 @@ import { useStore } from "entity-storekit";
 import {
   EntityList,
   UserRolesEnum,
+  type CategoryModel,
   type ICategoryEntity,
   type Nullable,
 } from "invoice-system-common";
@@ -94,7 +95,7 @@ export default function CategoryTable() {
           </tr>
         </thead>
         <tbody>
-          {category.map((category: ICategoryEntity) => (
+          {(category as CategoryModel[]).map((category) => (
             <tr key={category.id} className="hover:bg-gray-50">
               <td className="p-2 border-b text-center">
                 {user &&
@@ -121,7 +122,9 @@ export default function CategoryTable() {
               </td>
               <td className="p-2 border-b">{category.name}</td>
               <td className="p-2 border-b">{category.description}</td>
-              <td className="p-2 border-b">{category.createdBy}</td>
+              <td className="p-2 border-b">
+                {category.createdByUser?.name ?? category.createdBy}
+              </td>
 
               <td className="p-2 border-b">
                 {new Date(category.createdOn).toLocaleDateString()}

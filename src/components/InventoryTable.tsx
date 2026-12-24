@@ -11,6 +11,7 @@ import {
   TextField,
 } from "@mui/material";
 import {
+  EntityFilterDataHelper,
   EntityList,
   UserRolesEnum,
   type IInventoryEntity,
@@ -102,9 +103,12 @@ export default function InventoryTable() {
 
   useEffect(() => {
     const getCategory = async () => {
-      const fetchedCategories = await categoryService.search(accessToken!, {});
+      const response = await categoryService.search(accessToken!, {});
+      const fetchedCategories = new EntityFilterDataHelper(
+        response,
+      ).getEntityFromList(EntityList.CATEGORY);
       categoryStore.setMany(fetchedCategories);
-    };
+    };  
 
     if (category.length === 0) {
       getCategory();

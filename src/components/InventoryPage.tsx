@@ -1,5 +1,5 @@
 import { Box, Button } from "@mui/material";
-import { EntityList, type EntityType } from "invoice-system-common";
+import { EntityFilterDataHelper, EntityList } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 
@@ -32,8 +32,10 @@ export default function InventoryPage() {
 
   // this route returns all the
   const getInventory = async () => {
-    const inventories: EntityType<EntityList.INVENTORY>[] =
-      await inventoryService.search(accessToken!, {});
+    const response = await inventoryService.search(accessToken!, {});
+    const inventories = new EntityFilterDataHelper(response).getEntityFromList(
+      EntityList.INVENTORY,
+    );
     inventoryStore.clear();
     inventoryStore.setMany(inventories);
     // inventoryStore.printStore();

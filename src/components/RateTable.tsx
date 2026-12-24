@@ -11,6 +11,7 @@ import {
   TextField,
 } from "@mui/material";
 import {
+  EntityFilterDataHelper,
   EntityList,
   UserRolesEnum,
   type IRateEntity,
@@ -104,10 +105,10 @@ IRateTableProps) {
 
   useEffect(() => {
     const getInventory = async () => {
-      const fetchedInventories = await inventoryService.search(
-        accessToken!,
-        {},
-      );
+      const response = await inventoryService.search(accessToken!, {});
+      const fetchedInventories = new EntityFilterDataHelper(
+        response,
+      ).getEntityFromList(EntityList.INVENTORY);
       inventoryStore.setMany(fetchedInventories);
     };
 

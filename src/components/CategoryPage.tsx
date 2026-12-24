@@ -1,5 +1,8 @@
 import { Box, Button } from "@mui/material";
-import { EntityList, type EntityType } from "invoice-system-common";
+import {
+  EntityFilterDataHelper,
+  EntityList,
+} from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
@@ -21,9 +24,9 @@ export default function CategoryPage() {
   // console.log("category", category);
 
   const getCategory = async () => {
-    // EntityType<EntityList.CATEGORY>[] = ICategoryEntity[]
-    const categories: EntityType<EntityList.CATEGORY>[] =
-      await categoryService.search(accessToken!, {});
+    const response = await categoryService.search(accessToken!, {});
+    const helper = new EntityFilterDataHelper(response);
+    const categories = helper.getEntityFromList(EntityList.CATEGORY);
     categoryStore.clear();
     categoryStore.setMany(categories);
   };

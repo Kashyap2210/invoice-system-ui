@@ -1,5 +1,5 @@
 import { Box, Button } from "@mui/material";
-import { EntityList, type EntityType } from "invoice-system-common";
+import { EntityFilterDataHelper, EntityList } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 
@@ -16,9 +16,10 @@ export default function ClientsPage() {
 
   const getClients = async () => {
     try {
-      const clients: EntityType<EntityList.CLIENT>[] =
-        await clientService.search(accessToken!, {});
-      // setClients(clients);
+      const response = await clientService.search(accessToken!, {});
+      const clients = new EntityFilterDataHelper(response).getEntityFromList(
+        EntityList.CLIENT,
+      );
       clientStore.setMany(clients);
     } catch (error) {
       console.error("Failed to fetch clients", error);

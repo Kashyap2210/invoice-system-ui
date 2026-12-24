@@ -1,8 +1,8 @@
 import { Box, Button } from "@mui/material";
 import {
+  EntityFilterDataHelper,
   EntityList,
   UserRolesEnum,
-  type EntityType,
 } from "invoice-system-common";
 import { useState } from "react";
 import { useAuth } from "../context/AuthProvider";
@@ -19,13 +19,13 @@ export default function UserPage() {
   const userStore = appRootStore.getStore(EntityList.USER);
 
   const getUser = async () => {
-    let users: EntityType<EntityList.USER>[] = await userService.search(
-      accessToken!,
-      {
-        organizationId: currentUser?.organizationId
-          ? [currentUser.organizationId]
-          : [],
-      }
+    const response = await userService.search(accessToken!, {
+      organizationId: currentUser?.organizationId
+        ? [currentUser.organizationId]
+        : [],
+    });
+    let users = new EntityFilterDataHelper(response).getEntityFromList(
+      EntityList.USER,
     );
     users = users.filter((user) => user.role !== UserRolesEnum.TOAA);
 
