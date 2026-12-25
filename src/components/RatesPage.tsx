@@ -3,6 +3,8 @@ import {
   CurrencyEnum,
   EntityFilterDataHelper,
   EntityList,
+  type IEntityFilterSearchData,
+  type Nullable,
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
@@ -15,35 +17,32 @@ import RateCreateForm from "./RateCreateForm";
 import RateTable from "./RateTable";
 
 export default function RatesPage() {
-  // const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
   const [showForm, setShowForm] = useState(false);
+  const [entityHelper, setEntityHelper] =
+    useState<Nullable<EntityFilterDataHelper>>(null);
   const { accessToken } = useAuth();
-  // const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
   const rateService = RegistryService.instance.get(EntityList.RATE);
 
   const rateStore: RateStore = appRootStore.getStore(EntityList.RATE);
 
   const getRates = async () => {
-    const response = await rateService.search(accessToken!, {});
-    const rates = new EntityFilterDataHelper(response).getEntityFromList(
-      EntityList.RATE,
-    );
+    const inventorySearch: IEntityFilterSearchData<EntityList.INVENTORY> = {
+      name: EntityList.INVENTORY,
+    };
+    const response = await rateService.search(accessToken!, {
+      entities: [inventorySearch],
+    });
+    const helper = new EntityFilterDataHelper(response);
+    setEntityHelper(helper);
     rateStore.clear();
-    rateStore.setMany(rates);
+    rateStore.setMany(helper.getEntityFromList(EntityList.RATE));
   };
-
-  // const getInventory = async () => {
-  //   const inventories: EntityType<EntityList.INVENTORY>[] =
-  //     await inventoryService.search(accessToken!);
-  //   setInventory(inventories);
-  // };
 
   // Generate dropdown options once for both forms
   const currencyOptions = enumToOptions(CurrencyEnum);
 
   useEffect(() => {
     getRates();
-    // getInventory();
   }, []);
 
   return (
@@ -58,21 +57,21 @@ export default function RatesPage() {
         </Button>
       </Box>
 
-      {showForm && (
-        <RateCreateForm
-          // setRates={setRates}
-          currencyOptions={currencyOptions}
-          // inventory={inventory}
-        />
-      )}
+      {entityHelper && (
+        <>
+          {showForm && (
+            <RateCreateForm
+              entityFilterDataHelper={entityHelper}
+              currencyOptions={currencyOptions}
+            />
+          )}
 
-      <RateTable
-        // rates={rates}
-        // setRates={setRates}
-        currencyOptions={currencyOptions}
-        getRates={getRates}
-        // getInventory={getInventory}
-      />
+          <RateTable
+            entityFilterDataHelper={entityHelper}
+            currencyOptions={currencyOptions}
+          />
+        </>
+      )}
     </div>
   );
 }

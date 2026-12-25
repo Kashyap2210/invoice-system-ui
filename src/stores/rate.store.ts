@@ -1,7 +1,7 @@
 import { BaseStore } from "entity-storekit";
-import { EntityList, type EntityType } from "invoice-system-common";
+import type { RateModel } from "invoice-system-common";
 
-export class RateStore extends BaseStore<EntityType<EntityList.RATE>, "id"> {
+export class RateStore extends BaseStore<RateModel, "id"> {
   constructor() {
     super("id");
   }

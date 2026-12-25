@@ -1,20 +1,15 @@
 import type { CurrencyEnum } from "invoice-system-common";
+import type { IEntityFilterDataHelper } from "./entitiy-filter-data-helper.props.interface";
 
 export interface Lorem<T> {
   label: string;
   value: T[keyof T];
 }
 
-export interface IRateCreateFormProps {
-  // setRates: React.Dispatch<React.SetStateAction<IRateEntity[]>>;
+export interface IRateCreateFormProps extends IEntityFilterDataHelper {
   currencyOptions: Lorem<CurrencyEnum>[];
-  // inventory: IInventoryEntity[];
 }
 
-export interface IRateTableProps {
-  // rates: IRateEntity[];
-  // setRates: React.Dispatch<React.SetStateAction<IRateEntity[]>>;
+export interface IRateTableProps extends IEntityFilterDataHelper {
   currencyOptions: Lorem<CurrencyEnum>[];
-  getRates(): void;
-  // getInventory(): void;
 }

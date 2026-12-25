@@ -1,5 +1,9 @@
 import { Box, Button } from "@mui/material";
-import { EntityFilterDataHelper, EntityList } from "invoice-system-common";
+import {
+  EntityFilterDataHelper,
+  EntityList,
+  type Nullable,
+} from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 
@@ -10,6 +14,8 @@ import ClientTable from "./ClientTable";
 
 export default function ClientsPage() {
   const [showForm, setShowForm] = useState(false);
+  const [entityHelper, setEntityHelper] =
+    useState<Nullable<EntityFilterDataHelper>>(null);
   const { accessToken } = useAuth();
   const clientService = RegistryService.instance.get(EntityList.CLIENT);
   const clientStore = appRootStore.getStore(EntityList.CLIENT);
@@ -17,9 +23,9 @@ export default function ClientsPage() {
   const getClients = async () => {
     try {
       const response = await clientService.search(accessToken!, {});
-      const clients = new EntityFilterDataHelper(response).getEntityFromList(
-        EntityList.CLIENT,
-      );
+      const helper = new EntityFilterDataHelper(response);
+      const clients = helper.getEntityFromList(EntityList.CLIENT);
+      setEntityHelper(helper);
       clientStore.setMany(clients);
     } catch (error) {
       console.error("Failed to fetch clients", error);
@@ -43,13 +49,15 @@ export default function ClientsPage() {
         </Button>
       </Box>
 
-      {showForm && <CreateClientForm />}
+      {entityHelper && (
+        <>
+          {showForm && (
+            <CreateClientForm entityFilterDataHelper={entityHelper} />
+          )}
 
-      <ClientTable
-      // clients={clients}
-      // setClients={setClients}
-      // getClients={getClients}
-      />
+          <ClientTable entityFilterDataHelper={entityHelper} />
+        </>
+      )}
     </div>
   );
 }

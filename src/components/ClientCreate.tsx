@@ -10,8 +10,11 @@ import { appRootStore } from "../custom-state-store/app-root-store";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import { ToasterMessage } from "../helpers/toaster-messages.enum";
+import type { IEntityFilterDataHelper } from "../interfaces/props/entitiy-filter-data-helper.props.interface";
 
-export default function CreateClientForm() {
+export default function CreateClientForm({
+  entityFilterDataHelper,
+}: IEntityFilterDataHelper) {
   const [formData, setFormData] = useState({
     name: "",
     referenceClientId: "",
@@ -49,9 +52,10 @@ export default function CreateClientForm() {
           headers: { Authorization: `Bearer ${accessToken}` },
         }
       );
-      const newClient = res.data;
       toast.success(ToasterMessage.CLIENT_CREATED);
-      clientStore.set(newClient); // add to table
+      clientStore.set(
+        entityFilterDataHelper.mergeEntity(EntityList.CLIENT, res.data),
+      ); // add to table
       setFormData({
         name: "",
         referenceClientId: "",
