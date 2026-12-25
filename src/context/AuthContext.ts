@@ -1,4 +1,5 @@
 import {
+  OrganizationModel,
   type ILoginResponse,
   type IOrganizationEntity,
   type IUserEntity,
@@ -11,6 +12,8 @@ export interface IAuthContextProps {
   authType: AuthType;
   user: Nullable<IUserEntity>;
   organization: Nullable<IOrganizationEntity>;
+  organizationDetails: Nullable<OrganizationModel>;
+  setOrganizationDetails: (details: Nullable<OrganizationModel>) => void;
   accessToken: Nullable<string>;
   login: (data: ILoginResponse) => void;
   logOut: () => void;
@@ -21,6 +24,8 @@ export const AuthContext = createContext<IAuthContextProps>({
   authType: AuthType.NONE,
   user: null,
   organization: null,
+  organizationDetails: null,
+  setOrganizationDetails: () => {},
   accessToken: null,
   login: () => {
     throw new Error("login function not implemented");

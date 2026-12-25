@@ -1,4 +1,5 @@
 import {
+  OrganizationModel,
   type ILoginResponse,
   type IOrganizationEntity,
   type IUserEntity,
@@ -8,9 +9,30 @@ import React, { useContext, useEffect, useState, type ReactNode } from "react";
 import { AuthContext } from "./AuthContext";
 import { AuthType } from "./auth-type";
 
+const ORGANIZATION_DETAILS_KEY = "organizationDetails";
+
+function readCachedOrganizationDetails(
+  organizationId?: number,
+): Nullable<OrganizationModel> {
+  try {
+    const raw = localStorage.getItem(ORGANIZATION_DETAILS_KEY);
+    if (!raw || organizationId == null) return null;
+
+    const parsed = JSON.parse(raw) as Partial<OrganizationModel>;
+    if (parsed.id !== organizationId) return null;
+
+    // localStorage stores plain JSON; restore a real model instance.
+    return OrganizationModel.populateFromEntity(
+      parsed as IOrganizationEntity,
+    );
+  } catch {
+    return null;
+  }
+}
+
 const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   // ✅ Load stored user and organization info
-  const storedUser = localStorage.getItem("user")
+  const storedUser: Nullable<IUserEntity> = localStorage.getItem("user")
     ? JSON.parse(localStorage.getItem("user") || "{}")
     : null;
   const storedOrganization = localStorage.getItem("organization")
@@ -23,18 +45,40 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<Nullable<IUserEntity>>(storedUser);
   const [organization, setOrganization] =
     useState<Nullable<IOrganizationEntity>>(storedOrganization);
+  const [organizationDetails, setOrganizationDetailsState] =
+    useState<Nullable<OrganizationModel>>(() =>
+      readCachedOrganizationDetails(storedUser?.organizationId),
+    );
   const [accessToken, setAccessToken] =
     useState<Nullable<string>>(storedAccessToken);
   const [initialized, setInitialized] = useState(false);
+
+  const setOrganizationDetails = (
+    details: Nullable<OrganizationModel>,
+  ) => {
+    setOrganizationDetailsState(details);
+    if (details) {
+      localStorage.setItem(ORGANIZATION_DETAILS_KEY, JSON.stringify(details));
+    } else {
+      localStorage.removeItem(ORGANIZATION_DETAILS_KEY);
+    }
+  };
+
   // ✅ Load stored auth only once on mount
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
     const storedOrg = localStorage.getItem("organization");
     const storedToken = localStorage.getItem("accessToken");
 
-    if (storedUser) setUser(JSON.parse(storedUser));
+    const parsedUser: Nullable<IUserEntity> = storedUser
+      ? JSON.parse(storedUser)
+      : null;
+    if (parsedUser) setUser(parsedUser);
     if (storedOrg) setOrganization(JSON.parse(storedOrg));
     if (storedToken) setAccessToken(storedToken);
+    setOrganizationDetailsState(
+      readCachedOrganizationDetails(parsedUser?.organizationId),
+    );
 
     setInitialized(true);
   }, []);
@@ -48,6 +92,7 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
   // ✅ login handler
   const login = (data: ILoginResponse) => {
+    setOrganizationDetails(null);
     if (data.currentUser) {
       setUser(data.currentUser);
       setOrganization(null);
@@ -73,6 +118,7 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const logOut = () => {
     setUser(null);
     setOrganization(null);
+    setOrganizationDetails(null);
     setAccessToken(null);
     localStorage.removeItem("user");
     localStorage.removeItem("organization");
@@ -84,6 +130,8 @@ const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     authType,
     user,
     organization,
+    organizationDetails,
+    setOrganizationDetails,
     accessToken,
     login,
     logOut,
