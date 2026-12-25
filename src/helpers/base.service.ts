@@ -1,5 +1,6 @@
 import type { AxiosResponse } from "axios";
 import {
+  EntityFilterDataHelper,
   EntityList,
   type EntityType,
   type IEntityFilterData,
@@ -34,7 +35,7 @@ export class BaseService<T extends EntityType<EntityList>> {
     accessToken: Nullable<string>,
     entityList: EntityList,
     filters: IEntityFilterData<T> = {},
-  ): Promise<ISearchV2Response> {
+  ): Promise<EntityFilterDataHelper> {
     const organizationId = getStoredCurrentUser()?.organizationId ?? null;
     const orgInclude =
       organizationId != null && ORGANIZATION_SCOPED_ENTITIES.has(entityList)
@@ -74,7 +75,7 @@ export class BaseService<T extends EntityType<EntityList>> {
         },
         { headers: { Authorization: `Bearer ${accessToken}` } },
       );
-      return response.data;
+      return new EntityFilterDataHelper(response.data);
     } catch (error: any) {
       console.error(`Failed to entity-search ${entityList}`, error);
 

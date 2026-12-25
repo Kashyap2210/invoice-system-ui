@@ -29,10 +29,9 @@ export default function RatesPage() {
     const inventorySearch: IEntityFilterSearchData<EntityList.INVENTORY> = {
       name: EntityList.INVENTORY,
     };
-    const response = await rateService.search(accessToken!, {
+    const helper = await rateService.search(accessToken!, {
       entities: [inventorySearch],
     });
-    const helper = new EntityFilterDataHelper(response);
     setEntityHelper(helper);
     rateStore.clear();
     rateStore.setMany(helper.getEntityFromList(EntityList.RATE));

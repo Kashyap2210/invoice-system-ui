@@ -22,8 +22,7 @@ export default function ClientsPage() {
 
   const getClients = async () => {
     try {
-      const response = await clientService.search(accessToken!, {});
-      const helper = new EntityFilterDataHelper(response);
+      const helper = await clientService.search(accessToken!, {});
       const clients = helper.getEntityFromList(EntityList.CLIENT);
       setEntityHelper(helper);
       clientStore.setMany(clients);

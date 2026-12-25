@@ -22,8 +22,7 @@ export default function CategoryPage() {
   const categoryStore = appRootStore.getStore(EntityList.CATEGORY);
 
   const getCategory = async () => {
-    const response = await categoryService.search(accessToken!, {});
-    const helper = new EntityFilterDataHelper(response);
+    const helper = await categoryService.search(accessToken!, {});
     const categories = helper.getEntityFromList(EntityList.CATEGORY);
     setEntityHelper(helper);
     categoryStore.clear();

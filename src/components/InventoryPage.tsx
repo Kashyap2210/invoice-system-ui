@@ -31,10 +31,9 @@ export default function InventoryPage() {
     const categorySearch: IEntityFilterSearchData<EntityList.CATEGORY> = {
       name: EntityList.CATEGORY,
     };
-    const response = await inventoryService.search(accessToken!, {
+    const helper = await inventoryService.search(accessToken!, {
       entities: [categorySearch],
     });
-    const helper = new EntityFilterDataHelper(response);
     const inventories = helper.getEntityFromList(EntityList.INVENTORY);
     setEntityHelper(helper);
     inventoryStore.clear();

@@ -15,7 +15,6 @@ import { useStore } from "entity-storekit";
 import {
   BillingRateTenureEnum,
   DateUtils,
-  EntityFilterDataHelper,
   EntityList,
   type IBillingCreateDtoV2,
   type IBillingLineItemCreateDto,
@@ -177,10 +176,8 @@ export default function CreateBillingForm({ open, onClose }: Props) {
 
   useEffect(() => {
     const getClient = async () => {
-      const response = await clientService.search(accessToken!, {});
-      const fetchedClient = new EntityFilterDataHelper(
-        response,
-      ).getEntityFromList(EntityList.CLIENT);
+      const helper = await clientService.search(accessToken!, {});
+      const fetchedClient = helper.getEntityFromList(EntityList.CLIENT);
       clientStore.setMany(fetchedClient);
     };
 

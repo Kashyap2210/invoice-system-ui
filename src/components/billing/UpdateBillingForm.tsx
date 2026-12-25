@@ -16,7 +16,6 @@ import {
   BillingLineItemsActionEnum,
   BillingRateTenureEnum,
   DateUtils,
-  EntityFilterDataHelper,
   EntityList,
   type IBillingLineItemCreateDto,
   type IBillingLineItemUpdateDto,
@@ -268,10 +267,8 @@ export default function UpdateBillingForm({
 
   useEffect(() => {
     const getClient = async () => {
-      const response = await clientService.search(accessToken!, {});
-      const fetchedClient = new EntityFilterDataHelper(
-        response,
-      ).getEntityFromList(EntityList.CLIENT);
+      const helper = await clientService.search(accessToken!, {});
+      const fetchedClient = helper.getEntityFromList(EntityList.CLIENT);
       clientStore.setMany(fetchedClient);
     };
 
