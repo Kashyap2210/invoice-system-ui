@@ -11,16 +11,14 @@ import {
   Typography,
 } from "@mui/material";
 import { type AxiosResponse } from "axios";
-import { useStore } from "entity-storekit";
 import {
   BillingRateTenureEnum,
   DateUtils,
+  EntityFilterDataHelper,
   EntityList,
   type IBillingCreateDtoV2,
   type IBillingLineItemCreateDto,
   type IBillingResponse,
-  type IOrganizationEntity,
-  type Nullable,
 } from "invoice-system-common";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -29,8 +27,8 @@ import { appRootStore } from "../../custom-state-store/app-root-store";
 import api from "../../helpers/axiosInstance";
 import { getWebBaseUrl } from "../../helpers/constants";
 import { normalizeAddress } from "../../helpers/profile.helpers";
-import { RegistryService } from "../../helpers/registry.service";
 import { ToasterMessage } from "../../helpers/toaster-messages.enum";
+import { mergeBillingResponseIntoHelper } from "./billing-merge.helper";
 import BillingInvoicePreview from "./BillingInvoicePreview";
 import BillingLineItemRow from "./BillingLineItemRow";
 import { BillingCreateModel } from "./models/billing.model";
@@ -38,18 +36,19 @@ import { BillingCreateModel } from "./models/billing.model";
 interface Props {
   open: boolean;
   onClose: () => void;
+  entityFilterDataHelper: EntityFilterDataHelper;
 }
 
-export default function CreateBillingForm({ open, onClose }: Props) {
-  const { user, accessToken, organization } = useAuth();
-  const clientService = RegistryService.instance.get(EntityList.CLIENT);
+export default function CreateBillingForm({
+  open,
+  onClose,
+  entityFilterDataHelper,
+}: Props) {
+  const { user, accessToken, organizationDetails, organization } = useAuth();
+  const orgDetails = organizationDetails ?? organization;
 
-  const clientStore = appRootStore.getStore(EntityList.CLIENT);
-  const clients = useStore(clientStore);
+  const clients = entityFilterDataHelper.getEntityFromList(EntityList.CLIENT);
   const billingStore = appRootStore.getStore(EntityList.BILLING);
-  const [organizationDetails, setOrganizationDetails] = useState<
-    Nullable<IOrganizationEntity>
-  >(organization ?? null);
 
   const getInitialBillingState = (): IBillingCreateDtoV2 => ({
     startDate: "",
@@ -135,9 +134,6 @@ export default function CreateBillingForm({ open, onClose }: Props) {
       billing.startDate = new DateUtils().formatDateYYYYMMDD(billing.startDate);
       billing.endDate = new DateUtils().formatDateYYYYMMDD(billing.endDate);
 
-      billing.startDate = new DateUtils().formatDateYYYYMMDD(billing.startDate);
-      billing.endDate = new DateUtils().formatDateYYYYMMDD(billing.endDate);
-
       console.log(billing.lineItems);
 
       const billingCreateDtoModelV2 = new BillingCreateModel(billing);
@@ -160,7 +156,11 @@ export default function CreateBillingForm({ open, onClose }: Props) {
         },
       );
       toast.success(ToasterMessage.BILLING_CREATED);
-      billingStore.set(response.data);
+      const mergedBilling = mergeBillingResponseIntoHelper(
+        entityFilterDataHelper,
+        response.data,
+      );
+      billingStore.set(mergedBilling);
       onClose();
     } catch (err) {
       console.error("Failed to create billing", err);
@@ -173,42 +173,6 @@ export default function CreateBillingForm({ open, onClose }: Props) {
     // Reset state
     setBilling(getInitialBillingState());
   }, [open]);
-
-  useEffect(() => {
-    const getClient = async () => {
-      if (!user?.organizationId) return;
-      const helper = await clientService.search(accessToken!, {
-        include: { organizationId: [user.organizationId] },
-      });
-      const fetchedClient = helper.getEntityFromList(EntityList.CLIENT);
-      clientStore.setMany(fetchedClient);
-    };
-
-    if (clients.length === 0) {
-      getClient();
-    }
-  }, [
-    clients.length,
-    clientService,
-    clientStore,
-    accessToken,
-    user?.organizationId,
-  ]);
-
-  useEffect(() => {
-    if (!open || !accessToken || !user?.organizationId) return;
-    const organizationService = RegistryService.instance.get(
-      EntityList.ORGANIZATION,
-    );
-    organizationService
-      .search(accessToken, { id: [user.organizationId] })
-      .then((res) => {
-        if (res?.[0]) setOrganizationDetails(res[0]);
-      })
-      .catch((err) => {
-        console.error("Failed to load organization for preview", err);
-      });
-  }, [open, accessToken, user?.organizationId]);
 
   const selectedClient = clients.find((c) => c.id === billing.clientId);
 
@@ -311,6 +275,7 @@ export default function CreateBillingForm({ open, onClose }: Props) {
                 key={index}
                 item={item}
                 billingTenure={billing.billingRateTenure}
+                entityFilterDataHelper={entityFilterDataHelper}
                 onChange={(updated) => handleLineItemChange(index, updated)}
                 onRemove={() => removeLineItem(index)}
               />
@@ -337,19 +302,18 @@ export default function CreateBillingForm({ open, onClose }: Props) {
           >
             <BillingInvoicePreview
               data={{
-                organizationName:
-                  organizationDetails?.name || "Your Organization",
-                address: normalizeAddress(organizationDetails?.address),
-                city: organizationDetails?.city,
-                zipcode: organizationDetails?.zipcode,
-                state: organizationDetails?.state,
-                country: organizationDetails?.country,
-                primaryContactNo: organizationDetails?.primaryContactNo,
-                secondaryContactNo: organizationDetails?.secondaryContactNo,
-                email: organizationDetails?.email,
-                accountNo: organizationDetails?.accountNumber,
-                ifscCode: organizationDetails?.ifscCode,
-                gstNo: organizationDetails?.gstNumber,
+                organizationName: orgDetails?.name || "Your Organization",
+                address: normalizeAddress(orgDetails?.address),
+                city: orgDetails?.city,
+                zipcode: orgDetails?.zipcode,
+                state: orgDetails?.state,
+                country: orgDetails?.country,
+                primaryContactNo: orgDetails?.primaryContactNo,
+                secondaryContactNo: orgDetails?.secondaryContactNo,
+                email: orgDetails?.email,
+                accountNo: orgDetails?.accountNumber,
+                ifscCode: orgDetails?.ifscCode,
+                gstNo: orgDetails?.gstNumber,
                 billNo: "DRAFT",
                 date: new Date().toLocaleDateString("en-GB"),
                 clientName: selectedClient?.name || "",

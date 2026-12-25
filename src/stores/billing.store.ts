@@ -1,12 +1,9 @@
 import { BaseStore } from "entity-storekit";
-import type { IBillingResponse } from "invoice-system-common";
+import type { BillingModel } from "invoice-system-common";
 
-export class BillingStore extends BaseStore<
-  IBillingResponse,
-  "billingEntity.id"
-> {
+export class BillingStore extends BaseStore<BillingModel, "id"> {
   constructor() {
-    super("billingEntity.id");
+    super("id");
   }
 
   printStore(): void {

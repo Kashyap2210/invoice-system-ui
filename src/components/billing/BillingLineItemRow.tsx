@@ -1,24 +1,21 @@
 import { Remove } from "@mui/icons-material";
 import { Grid, IconButton, MenuItem, TextField } from "@mui/material";
-import { useStore } from "entity-storekit";
 import {
   BillingRateTenureEnum,
   DateUtils,
+  EntityFilterDataHelper,
   EntityList,
   getDecimalNoUptoNPlaces,
   type IBillingLineItemCreateDto,
   type IBillingLineItemUpdateDto,
 } from "invoice-system-common";
-import { useEffect } from "react";
-import { useAuth } from "../../context/AuthProvider";
-import { appRootStore } from "../../custom-state-store/app-root-store";
-import { RegistryService } from "../../helpers/registry.service";
 
 type BillingLineItem = IBillingLineItemCreateDto | IBillingLineItemUpdateDto;
 
 interface Props {
   item: BillingLineItem;
   billingTenure: BillingRateTenureEnum;
+  entityFilterDataHelper: EntityFilterDataHelper;
   onChange: (updated: Partial<BillingLineItem>) => void;
   onRemove: () => void;
 }
@@ -82,18 +79,14 @@ function calculateLineItemValues(
 export default function BillingLineItemRow({
   item,
   billingTenure,
+  entityFilterDataHelper,
   onChange,
   onRemove,
 }: Props) {
-  const { accessToken, user } = useAuth();
-
-  const rateService = RegistryService.instance.get(EntityList.RATE);
-  const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
-
-  const rateStore = appRootStore.getStore(EntityList.RATE);
-  const rates = useStore(rateStore);
-  const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
-  const inventoryList = useStore(inventoryStore);
+  const rates = entityFilterDataHelper.getEntityFromList(EntityList.RATE);
+  const inventoryList = entityFilterDataHelper.getEntityFromList(
+    EntityList.INVENTORY,
+  );
 
   const isHourly = billingTenure === BillingRateTenureEnum.HOURLY;
   const isDaily = billingTenure === BillingRateTenureEnum.DAILY;
@@ -116,42 +109,6 @@ export default function BillingLineItemRow({
 
     emitChange({ inventoryId, rateAmount: matchedRate });
   };
-
-  useEffect(() => {
-    const getRates = async () => {
-      if (!user?.organizationId) return;
-      const helper = await rateService.search(accessToken!, {
-        include: { organizationId: [user.organizationId] },
-      });
-      const fetchedRates = helper.getEntityFromList(EntityList.RATE);
-      rateStore.setMany(fetchedRates);
-    };
-
-    if (rates.length === 0) {
-      getRates();
-    }
-  }, [rates.length, rateService, rateStore, accessToken, user?.organizationId]);
-
-  useEffect(() => {
-    const getInventory = async () => {
-      if (!user?.organizationId) return;
-      const helper = await inventoryService.search(accessToken!, {
-        include: { organizationId: [user.organizationId] },
-      });
-      const fetchedInventories = helper.getEntityFromList(EntityList.INVENTORY);
-      inventoryStore.setMany(fetchedInventories);
-    };
-
-    if (inventoryList.length === 0) {
-      getInventory();
-    }
-  }, [
-    inventoryList.length,
-    inventoryService,
-    inventoryStore,
-    accessToken,
-    user?.organizationId,
-  ]);
 
   return (
     <Grid container spacing={2} alignItems="center" className="mb-2">
