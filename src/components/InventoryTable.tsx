@@ -11,7 +11,6 @@ import {
   TextField,
 } from "@mui/material";
 import {
-  EntityFilterDataHelper,
   EntityList,
   InventoryModel,
   UserRolesEnum,
@@ -26,14 +25,13 @@ import { appRootStore } from "../custom-state-store/app-root-store";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import { ToasterMessage } from "../helpers/toaster-messages.enum";
+import type { IEntityFilterDataHelper } from "../interfaces/props/entitiy-filter-data-helper.props.interface";
 import type { InventoryStore } from "../stores/inventory.store";
 import DialogeGenericComponent from "./common/DialougeContent";
 
-interface Props {
-  entityHelper: EntityFilterDataHelper;
-}
-
-export default function InventoryTable({ entityHelper }: Props) {
+export default function InventoryTable({
+  entityFilterDataHelper,
+}: IEntityFilterDataHelper) {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedInventory, setSelectedInventory] =
     useState<Nullable<InventoryModel>>(null);
@@ -45,7 +43,8 @@ export default function InventoryTable({ entityHelper }: Props) {
   );
 
   const inventory: InventoryModel[] = useStore(inventoryStore);
-  const category = entityHelper.getEntityFromList(EntityList.CATEGORY);
+  const category =
+    entityFilterDataHelper.getEntityFromList(EntityList.CATEGORY);
 
   const handleEditClick = (inventory: InventoryModel) => {
     setSelectedInventory(inventory);
@@ -76,7 +75,10 @@ export default function InventoryTable({ entityHelper }: Props) {
       toast.success(ToasterMessage.INVENTORY_UPDATED);
       inventoryStore.update(
         selectedInventory.id,
-        entityHelper.mergeEntity(EntityList.INVENTORY, updatedEntity.data),
+        entityFilterDataHelper.mergeEntity(
+          EntityList.INVENTORY,
+          updatedEntity.data,
+        ),
       );
     } catch (error) {
       console.error("Failed to update inventory", error);

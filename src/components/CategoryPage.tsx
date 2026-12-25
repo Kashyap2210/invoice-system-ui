@@ -1,5 +1,9 @@
 import { Box, Button } from "@mui/material";
-import { EntityFilterDataHelper, EntityList } from "invoice-system-common";
+import {
+  EntityFilterDataHelper,
+  EntityList,
+  type Nullable,
+} from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
@@ -9,6 +13,8 @@ import CategoryTable from "./CategoryTable";
 
 export default function CategoryPage() {
   const [showForm, setShowForm] = useState(false);
+  const [entityHelper, setEntityHelper] =
+    useState<Nullable<EntityFilterDataHelper>>(null);
   const { accessToken } = useAuth();
 
   const categoryService = RegistryService.instance.get(EntityList.CATEGORY);
@@ -19,6 +25,7 @@ export default function CategoryPage() {
     const response = await categoryService.search(accessToken!, {});
     const helper = new EntityFilterDataHelper(response);
     const categories = helper.getEntityFromList(EntityList.CATEGORY);
+    setEntityHelper(helper);
     categoryStore.clear();
     categoryStore.setMany(categories);
   };
@@ -40,9 +47,15 @@ export default function CategoryPage() {
         </Button>
       </Box>
 
-      {showForm && <CategoryCreateForm />}
+      {entityHelper && (
+        <>
+          {showForm && (
+            <CategoryCreateForm entityFilterDataHelper={entityHelper} />
+          )}
 
-      <CategoryTable />
+          <CategoryTable entityFilterDataHelper={entityHelper} />
+        </>
+      )}
     </div>
   );
 }

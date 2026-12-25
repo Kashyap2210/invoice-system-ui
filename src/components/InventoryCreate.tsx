@@ -1,10 +1,6 @@
 import { Box, Button, MenuItem, TextField } from "@mui/material";
 import { type AxiosResponse } from "axios";
-import {
-  EntityFilterDataHelper,
-  EntityList,
-  type IInventoryEntity,
-} from "invoice-system-common";
+import { EntityList, type IInventoryEntity } from "invoice-system-common";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
@@ -12,13 +8,12 @@ import { appRootStore } from "../custom-state-store/app-root-store";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import { ToasterMessage } from "../helpers/toaster-messages.enum";
+import type { IEntityFilterDataHelper } from "../interfaces/props/entitiy-filter-data-helper.props.interface";
 import type { InventoryStore } from "../stores/inventory.store";
 
-interface Props {
-  entityHelper: EntityFilterDataHelper;
-}
-
-export default function InventoryCreateForm({ entityHelper }: Props) {
+export default function InventoryCreateForm({
+  entityFilterDataHelper,
+}: IEntityFilterDataHelper) {
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -30,7 +25,8 @@ export default function InventoryCreateForm({ entityHelper }: Props) {
     EntityList.INVENTORY,
   );
 
-  const category = entityHelper.getEntityFromList(EntityList.CATEGORY);
+  const category =
+    entityFilterDataHelper.getEntityFromList(EntityList.CATEGORY);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -48,7 +44,10 @@ export default function InventoryCreateForm({ entityHelper }: Props) {
       );
       toast.success(ToasterMessage.INVENTORY_CREATED);
       inventoryStore.set(
-        entityHelper.mergeEntity(EntityList.INVENTORY, newInventory.data),
+        entityFilterDataHelper.mergeEntity(
+          EntityList.INVENTORY,
+          newInventory.data,
+        ),
       );
       setFormData({
         name: "",

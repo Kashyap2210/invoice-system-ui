@@ -11,10 +11,9 @@ import {
 } from "@mui/material";
 import { useStore } from "entity-storekit";
 import {
+  CategoryModel,
   EntityList,
   UserRolesEnum,
-  type CategoryModel,
-  type ICategoryEntity,
   type Nullable,
 } from "invoice-system-common";
 import { useState } from "react";
@@ -24,12 +23,15 @@ import { appRootStore } from "../custom-state-store/app-root-store";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import { ToasterMessage } from "../helpers/toaster-messages.enum";
+import type { IEntityFilterDataHelper } from "../interfaces/props/entitiy-filter-data-helper.props.interface";
 import DialogeGenericComponent from "./common/DialougeContent";
 
-export default function CategoryTable() {
+export default function CategoryTable({
+  entityFilterDataHelper,
+}: IEntityFilterDataHelper) {
   const [editOpen, setEditOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] =
-    useState<Nullable<ICategoryEntity>>(null);
+    useState<Nullable<CategoryModel>>(null);
   const [deleteId, setDeleteId] = useState<Nullable<number>>(null);
 
   const { user, accessToken } = useAuth();
@@ -37,7 +39,7 @@ export default function CategoryTable() {
   const categoryStore = appRootStore.getStore(EntityList.CATEGORY);
   const category = useStore(categoryStore);
 
-  const handleEditClick = (category: ICategoryEntity) => {
+  const handleEditClick = (category: CategoryModel) => {
     setSelectedCategory(category);
     setEditOpen(true);
   };
@@ -45,7 +47,11 @@ export default function CategoryTable() {
   const handleEditChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!selectedCategory) return;
     const { name, value } = e.target;
-    setSelectedCategory((prev) => prev && { ...prev, [name]: value });
+    setSelectedCategory((prev) =>
+      prev
+        ? CategoryModel.populateFromEntity({ ...prev, [name]: value })
+        : prev,
+    );
   };
 
   const handleEditSubmit = async () => {
@@ -60,7 +66,13 @@ export default function CategoryTable() {
       );
       toast.success(ToasterMessage.CATEGORY_UPDATED);
       setEditOpen(false);
-      categoryStore.update(selectedCategory.id, updatedResponse.data);
+      categoryStore.update(
+        selectedCategory.id,
+        entityFilterDataHelper.mergeEntity(
+          EntityList.CATEGORY,
+          updatedResponse.data,
+        ),
+      );
     } catch (error) {
       console.error("Failed to update category", error);
       toast.error(ToasterMessage.CATEGORY_UPDATE_FAILED);
@@ -95,7 +107,7 @@ export default function CategoryTable() {
           </tr>
         </thead>
         <tbody>
-          {(category as CategoryModel[]).map((category) => (
+          {category.map((category) => (
             <tr key={category.id} className="hover:bg-gray-50">
               <td className="p-2 border-b text-center">
                 {user &&

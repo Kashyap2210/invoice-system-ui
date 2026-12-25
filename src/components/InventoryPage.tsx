@@ -60,9 +60,11 @@ export default function InventoryPage() {
 
       {entityHelper && (
         <>
-          {showForm && <InventoryCreateForm entityHelper={entityHelper} />}
+          {showForm && (
+            <InventoryCreateForm entityFilterDataHelper={entityHelper} />
+          )}
 
-          <InventoryTable entityHelper={entityHelper} />
+          <InventoryTable entityFilterDataHelper={entityHelper} />
         </>
       )}
     </div>
