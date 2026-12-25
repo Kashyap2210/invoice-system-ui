@@ -66,7 +66,7 @@ export default function InventoryTable({
     try {
       const updatedEntity = await api.patch(
         `${getWebBaseUrl()}/inventory/${selectedInventory.id}`,
-        { ...selectedInventory },
+        selectedInventory.toEntity(),
         {
           headers: { Authorization: `Bearer ${accessToken}` },
         },

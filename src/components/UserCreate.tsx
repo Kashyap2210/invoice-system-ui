@@ -2,6 +2,7 @@ import { Box, Button, TextField } from "@mui/material";
 import axios, { type AxiosResponse } from "axios";
 import {
   EntityList,
+  UserModel,
   UserRolesEnum,
   type IUserCreateDto,
   type IUserEntity,
@@ -93,7 +94,7 @@ export default function UserCreateForm() {
       );
       console.log("newUser", newUser);
       // setUser((prev: IUserEntity[]) => [...prev, newUser.data]);
-      userStore.set(newUser.data);
+      userStore.set(UserModel.populateFromEntity(newUser.data));
       setFormData(userInitialFormData);
       setAadharFile(null);
       setPanFile(null);

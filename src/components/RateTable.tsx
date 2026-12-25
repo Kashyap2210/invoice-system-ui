@@ -68,7 +68,7 @@ export default function RateTable({
     try {
       const response = await api.patch(
         `${getWebBaseUrl()}/rate/${selectedRate.id}`,
-        { ...selectedRate },
+        selectedRate.toEntity(),
         {
           headers: { Authorization: `Bearer ${accessToken}` },
         },

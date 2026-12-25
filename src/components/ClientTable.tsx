@@ -67,7 +67,7 @@ export default function ClientTable({
     try {
       const updatedClient = await api.patch(
         `${getWebBaseUrl()}/client/${selectedClient.id}`,
-        selectedClient,
+        selectedClient.toEntity(),
         {
           headers: { Authorization: `Bearer ${accessToken}` },
         },

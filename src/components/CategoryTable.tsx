@@ -59,7 +59,7 @@ export default function CategoryTable({
     try {
       const updatedResponse = await api.patch(
         `${getWebBaseUrl()}/category/${selectedCategory.id}`,
-        { ...selectedCategory },
+        selectedCategory.toEntity(),
         {
           headers: { Authorization: `Bearer ${accessToken}` },
         },
