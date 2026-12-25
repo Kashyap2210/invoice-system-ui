@@ -8,27 +8,27 @@ import {
 } from "@mui/material";
 import {
   BillingRateTenureEnum,
+  EntityFilterDataHelper,
   getDecimalNoUptoNPlaces,
-  type IBillingResponse,
+  type BillingModel,
 } from "invoice-system-common";
 import { useState } from "react";
 import UpdateBillingForm from "./UpdateBillingForm";
 
 interface Props {
-  billingResponse: IBillingResponse;
+  billing: BillingModel;
+  entityFilterDataHelper: EntityFilterDataHelper;
   onBack: () => void;
-  clientName: string;
 }
 
 export default function BillingDetails({
-  billingResponse,
+  billing,
+  entityFilterDataHelper,
   onBack,
-  clientName,
 }: Props) {
-  const { billingEntity, billingLineItems } = billingResponse;
+  const billingLineItems = billing.billingLineItems ?? [];
   const [openUpdate, setOpenUpdate] = useState(false);
-  const isHourly =
-    billingEntity.billingRateTenure === BillingRateTenureEnum.HOURLY;
+  const isHourly = billing.billingRateTenure === BillingRateTenureEnum.HOURLY;
 
   return (
     <div className="p-4">
@@ -39,31 +39,32 @@ export default function BillingDetails({
       <h2 className="text-xl font-semibold mb-2">Billing Summary</h2>
       <div className="border p-4 rounded-lg mb-6 bg-gray-50">
         <p>
-          <strong>Invoice No:</strong> {billingEntity.invoiceNo}
+          <strong>Invoice No:</strong> {billing.invoiceNo}
         </p>
         <p>
-          <strong>Client Name:</strong> {clientName}
+          <strong>Client Name:</strong>{" "}
+          {billing.client?.name ?? "Unknown Client"}
         </p>
         <p>
-          <strong>Start Date:</strong> {billingEntity.startDate}
+          <strong>Start Date:</strong> {billing.startDate}
         </p>
         <p>
-          <strong>End Date:</strong> {billingEntity.endDate}
+          <strong>End Date:</strong> {billing.endDate}
         </p>
         <p>
-          <strong>Billing Tenure:</strong> {billingEntity.billingRateTenure}
+          <strong>Billing Tenure:</strong> {billing.billingRateTenure}
         </p>
         <p>
-          <strong>Total Amount:</strong> {billingEntity.totalAmount}
+          <strong>Total Amount:</strong> {billing.totalAmount}
         </p>
         <p>
-          <strong>Discount:</strong> {billingEntity.discount}
+          <strong>Discount:</strong> {billing.discount}
         </p>
         <p>
-          <strong>Net Billing Amount:</strong> {billingEntity.netBillingAmount}
+          <strong>Net Billing Amount:</strong> {billing.netBillingAmount}
         </p>
         <p>
-          <strong>Status:</strong> {billingEntity.status}
+          <strong>Status:</strong> {billing.status}
         </p>
       </div>
 
@@ -72,10 +73,12 @@ export default function BillingDetails({
         <TableHead>
           <TableRow>
             <TableCell>Description</TableCell>
-            <TableCell>Inventory ID</TableCell>
+            <TableCell>Inventory</TableCell>
             <TableCell>Rate Amount</TableCell>
             <TableCell>Quantity</TableCell>
-            <TableCell>{isHourly ? "Tenure (Hours)" : "Tenure (Days)"}</TableCell>
+            <TableCell>
+              {isHourly ? "Tenure (Hours)" : "Tenure (Days)"}
+            </TableCell>
             <TableCell>Total Amount</TableCell>
             <TableCell>Status</TableCell>
           </TableRow>
@@ -84,7 +87,7 @@ export default function BillingDetails({
           {billingLineItems.map((item) => (
             <TableRow key={item.id} hover>
               <TableCell>{item.description}</TableCell>
-              <TableCell>{item.inventoryId}</TableCell>
+              <TableCell>{item.inventory?.name ?? item.inventoryId}</TableCell>
               <TableCell>{item.rateAmount}</TableCell>
               <TableCell>{item.quantity}</TableCell>
               <TableCell>
@@ -103,7 +106,8 @@ export default function BillingDetails({
       <UpdateBillingForm
         open={openUpdate}
         onClose={() => setOpenUpdate(false)}
-        billingData={billingResponse}
+        billingData={billing}
+        entityFilterDataHelper={entityFilterDataHelper}
         onSuccess={() => {
           setOpenUpdate(false);
           onBack();

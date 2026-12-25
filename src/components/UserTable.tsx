@@ -12,8 +12,9 @@ import {
 import { type AxiosResponse } from "axios";
 import {
   EntityList,
+  UserModel,
   UserRolesEnum,
-  type IUserEntity,
+  type Nullable,
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -30,11 +31,11 @@ import DialogeGenericComponent from "./common/DialougeContent";
 
 export default function UserTable({ getUser }: IUserTableProps) {
   const [editOpen, setEditOpen] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<IUserEntity | null>(null);
-  const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [selectedUser, setSelectedUser] = useState<Nullable<UserModel>>(null);
+  const [deleteId, setDeleteId] = useState<Nullable<number>>(null);
 
-  const [aadharFile, setAadharFile] = useState<File | null>(null);
-  const [panFile, setPanFile] = useState<File | null>(null);
+  const [aadharFile, setAadharFile] = useState<Nullable<File>>(null);
+  const [panFile, setPanFile] = useState<Nullable<File>>(null);
 
   const userService = RegistryService.instance.get(EntityList.USER);
 
@@ -51,7 +52,7 @@ export default function UserTable({ getUser }: IUserTableProps) {
 
   const { user: currentUser, accessToken } = useAuth();
 
-  const handleEditClick = (user: IUserEntity) => {
+  const handleEditClick = (user: UserModel) => {
     setSelectedUser(user);
     setEditOpen(true);
   };
@@ -59,14 +60,16 @@ export default function UserTable({ getUser }: IUserTableProps) {
   const handleEditChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!selectedUser) return;
     const { name, value } = e.target;
-    setSelectedUser((prev) => prev && { ...prev, [name]: value });
+    setSelectedUser((prev) =>
+      prev ? UserModel.populateFromEntity({ ...prev, [name]: value }) : prev,
+    );
   };
 
   const handleEditSubmit = async () => {
     if (!selectedUser) return;
     try {
       const data = new FormData();
-      Object.entries(selectedUser).forEach(([key, value]) => {
+      Object.entries(selectedUser.toEntity()).forEach(([key, value]) => {
         if (value !== null && value !== undefined) {
           data.append(key, value as string);
         }
@@ -75,7 +78,7 @@ export default function UserTable({ getUser }: IUserTableProps) {
       if (aadharFile) data.append("aadharFile", aadharFile);
       if (panFile) data.append("panFile", panFile);
 
-      const response: AxiosResponse<IUserEntity> = await api.patch(
+      const response: AxiosResponse<UserModel> = await api.patch(
         `${getWebBaseUrl()}/user/${selectedUser.id}`,
         data,
         {
@@ -83,7 +86,7 @@ export default function UserTable({ getUser }: IUserTableProps) {
             Authorization: `Bearer ${accessToken}`,
             "Content-Type": "multipart/form-data",
           },
-        }
+        },
       );
       setEditOpen(false);
       // setUser((prevUsers) =>
@@ -91,7 +94,10 @@ export default function UserTable({ getUser }: IUserTableProps) {
       // );
       // getUser();
       toast.success(ToasterMessage.USER_UPDATED);
-      userStore.update(selectedUser.id, response.data);
+      userStore.update(
+        selectedUser.id,
+        UserModel.populateFromEntity(response.data),
+      );
     } catch (error) {
       console.error("Failed to update user", error);
       toast.error(ToasterMessage.USER_UPDATE_FAILED);
@@ -134,12 +140,12 @@ export default function UserTable({ getUser }: IUserTableProps) {
           </tr>
         </thead>
         <tbody>
-          {user.map((user: IUserEntity) => (
+          {user.map((user: UserModel) => (
             <tr key={user.id} className="hover:bg-gray-50">
               <td className="p-2 border-b text-center">
                 {currentUser &&
                   [UserRolesEnum.OWNER, UserRolesEnum.STAFF].includes(
-                    currentUser.role
+                    currentUser.role,
                   ) && (
                     <>
                       <IconButton

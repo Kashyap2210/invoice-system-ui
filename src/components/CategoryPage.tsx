@@ -1,5 +1,9 @@
 import { Box, Button } from "@mui/material";
-import { EntityList, type EntityType } from "invoice-system-common";
+import {
+  EntityFilterDataHelper,
+  EntityList,
+  type Nullable,
+} from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 import { appRootStore } from "../custom-state-store/app-root-store";
@@ -8,22 +12,22 @@ import CategoryCreateForm from "./CategoryCreate";
 import CategoryTable from "./CategoryTable";
 
 export default function CategoryPage() {
-  // const [
-  //category,
-  // setCategory,
-  // ] = useState<ICategoryEntity[]>([]);
   const [showForm, setShowForm] = useState(false);
-  const { accessToken } = useAuth();
+  const [entityHelper, setEntityHelper] =
+    useState<Nullable<EntityFilterDataHelper>>(null);
+  const { accessToken, user } = useAuth();
 
   const categoryService = RegistryService.instance.get(EntityList.CATEGORY);
 
   const categoryStore = appRootStore.getStore(EntityList.CATEGORY);
-  // console.log("category", category);
 
   const getCategory = async () => {
-    // EntityType<EntityList.CATEGORY>[] = ICategoryEntity[]
-    const categories: EntityType<EntityList.CATEGORY>[] =
-      await categoryService.search(accessToken!, {});
+    if (!user?.organizationId) return;
+    const helper = await categoryService.search(accessToken!, {
+      include: { organizationId: [user.organizationId] },
+    });
+    const categories = helper.getEntityFromList(EntityList.CATEGORY);
+    setEntityHelper(helper);
     categoryStore.clear();
     categoryStore.setMany(categories);
   };
@@ -45,13 +49,15 @@ export default function CategoryPage() {
         </Button>
       </Box>
 
-      {showForm && <CategoryCreateForm />}
+      {entityHelper && (
+        <>
+          {showForm && (
+            <CategoryCreateForm entityFilterDataHelper={entityHelper} />
+          )}
 
-      <CategoryTable
-      // category={categories}
-      // setCategory={setCategory}
-      // getCategory={getCategory}
-      />
+          <CategoryTable entityFilterDataHelper={entityHelper} />
+        </>
+      )}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { BaseStore } from "entity-storekit";
-import type { EntityList, EntityType } from "invoice-system-common";
+import type { UserModel } from "invoice-system-common";
 
-export class UserStore extends BaseStore<EntityType<EntityList.USER>, "id"> {
+export class UserStore extends BaseStore<UserModel, "id"> {
   constructor() {
     super("id");
   }

@@ -10,18 +10,19 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { useStore } from "entity-storekit";
+import type { AxiosResponse } from "axios";
 import {
   BillingActionEnum,
   BillingLineItemsActionEnum,
   BillingRateTenureEnum,
   DateUtils,
+  EntityFilterDataHelper,
   EntityList,
+  type BillingModel,
   type IBillingLineItemCreateDto,
   type IBillingLineItemUpdateDto,
   type IBillingResponse,
   type IBillingUpdateDto,
-  type IOrganizationEntity,
 } from "invoice-system-common";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -30,8 +31,8 @@ import { appRootStore } from "../../custom-state-store/app-root-store";
 import api from "../../helpers/axiosInstance";
 import { getWebBaseUrl } from "../../helpers/constants";
 import { normalizeAddress } from "../../helpers/profile.helpers";
-import { RegistryService } from "../../helpers/registry.service";
 import { ToasterMessage } from "../../helpers/toaster-messages.enum";
+import { mergeBillingResponseIntoHelper } from "./billing-merge.helper";
 import BillingInvoicePreview from "./BillingInvoicePreview";
 import BillingLineItemRow from "./BillingLineItemRow";
 import { BillingLineItemCreateModel } from "./models/billing-line-item-model";
@@ -39,16 +40,17 @@ import { BillingLineItemCreateModel } from "./models/billing-line-item-model";
 interface Props {
   open: boolean;
   onClose: () => void;
-  billingData: IBillingResponse;
+  billingData: BillingModel;
+  entityFilterDataHelper: EntityFilterDataHelper;
   onSuccess: () => void;
 }
 
 function recalculateLineItem(
   item: IBillingLineItemUpdateDto,
-  billingTenure: BillingRateTenureEnum
+  billingTenure: BillingRateTenureEnum,
 ): IBillingLineItemUpdateDto {
   const itemModel = new BillingLineItemCreateModel(
-    item as IBillingLineItemCreateDto
+    item as IBillingLineItemCreateDto,
   );
 
   itemModel.calculateTenureValue(billingTenure);
@@ -62,25 +64,17 @@ function recalculateLineItem(
   };
 }
 
-export default function UpdateBillingForm({
-  open,
-  onClose,
-  billingData,
-  onSuccess,
-}: Props) {
-  const { accessToken, user, organization } = useAuth();
-  const clientService = RegistryService.instance.get(EntityList.CLIENT);
-
-  const [billing, setBilling] = useState<IBillingUpdateDto>({
-    startDate: billingData.billingEntity.startDate,
-    endDate: billingData.billingEntity.endDate,
-    clientId: billingData.billingEntity.clientId,
-    invoiceNo: billingData.billingEntity.invoiceNo,
-    totalAmount: Number(billingData.billingEntity.totalAmount),
-    discount: Number(billingData.billingEntity.discount),
+function getInitialBillingState(billingData: BillingModel): IBillingUpdateDto {
+  return {
+    startDate: billingData.startDate,
+    endDate: billingData.endDate,
+    clientId: billingData.clientId,
+    invoiceNo: billingData.invoiceNo,
+    totalAmount: Number(billingData.totalAmount),
+    discount: Number(billingData.discount),
     action: BillingActionEnum.EDIT,
-    billingRateTenure: billingData.billingEntity.billingRateTenure,
-    lineItems: billingData.billingLineItems.map((item) => ({
+    billingRateTenure: billingData.billingRateTenure,
+    lineItems: (billingData.billingLineItems ?? []).map((item) => ({
       id: item.id,
       description: item.description,
       inventoryId: item.inventoryId,
@@ -94,19 +88,36 @@ export default function UpdateBillingForm({
       endDate: item.endDate,
       action: BillingLineItemsActionEnum.UNCHANGE,
     })),
-    accountNumber: billingData.billingEntity.accountNumber ?? "",
-    ifscCode: billingData.billingEntity.ifscCode ?? "",
-    gstNumber: billingData.billingEntity.gstNumber ?? "",
-  });
+    accountNumber: billingData.accountNumber ?? "",
+    ifscCode: billingData.ifscCode ?? "",
+    gstNumber: billingData.gstNumber ?? "",
+  };
+}
+
+export default function UpdateBillingForm({
+  open,
+  onClose,
+  billingData,
+  entityFilterDataHelper,
+  onSuccess,
+}: Props) {
+  const { accessToken, organizationDetails, organization } = useAuth();
+  const orgDetails = organizationDetails ?? organization;
+
+  const [billing, setBilling] = useState<IBillingUpdateDto>(() =>
+    getInitialBillingState(billingData),
+  );
+
+  useEffect(() => {
+    if (!open) return;
+    setBilling(getInitialBillingState(billingData));
+  }, [open, billingData]);
 
   const billingStore = appRootStore.getStore(EntityList.BILLING);
-  const clientStore = appRootStore.getStore(EntityList.CLIENT);
-  const clients = useStore(clientStore);
-  const [organizationDetails, setOrganizationDetails] =
-    useState<IOrganizationEntity | null>(organization ?? null);
+  const clients = entityFilterDataHelper.getEntityFromList(EntityList.CLIENT);
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
     setBilling((prev) => ({
@@ -118,7 +129,7 @@ export default function UpdateBillingForm({
 
   const handleLineItemChange = (
     index: number,
-    updated: Partial<IBillingLineItemUpdateDto>
+    updated: Partial<IBillingLineItemUpdateDto>,
   ) => {
     const updatedItems = [...(billing.lineItems || [])];
     const existing = updatedItems[index];
@@ -128,17 +139,17 @@ export default function UpdateBillingForm({
         : BillingLineItemsActionEnum.UPDATE;
     updatedItems[index] = recalculateLineItem(
       { ...existing, ...updated, action: nextAction },
-      billing.billingRateTenure ?? billingData.billingEntity.billingRateTenure
+      billing.billingRateTenure ?? billingData.billingRateTenure,
     );
     const activeItems = updatedItems.filter(
-      (i) => i.action !== BillingLineItemsActionEnum.DELETE
+      (i) => i.action !== BillingLineItemsActionEnum.DELETE,
     );
     setBilling((prev) => ({
       ...prev,
       lineItems: updatedItems,
       totalAmount: activeItems.reduce(
         (sum, i) => sum + Number(i.totalAmount || 0),
-        0
+        0,
       ),
     }));
   };
@@ -150,8 +161,8 @@ export default function UpdateBillingForm({
         ...(prev.lineItems?.map((item) =>
           recalculateLineItem(
             item,
-            prev.billingRateTenure ?? billingData.billingEntity.billingRateTenure
-          )
+            prev.billingRateTenure ?? billingData.billingRateTenure,
+          ),
         ) || []),
         {
           inventoryId: 0,
@@ -162,9 +173,9 @@ export default function UpdateBillingForm({
           tenureValue: 1,
           normalizedTenureInDays: 1,
           action: BillingLineItemsActionEnum.CREATE,
-          billId: billingData.billingEntity.id,
-          startDate: billingData.billingEntity.startDate,
-          endDate: billingData.billingEntity.endDate,
+          billId: billingData.id,
+          startDate: billingData.startDate,
+          endDate: billingData.endDate,
         },
       ],
     }));
@@ -185,7 +196,7 @@ export default function UpdateBillingForm({
     }
 
     const activeItems = updatedItems.filter(
-      (i) => i.action !== BillingLineItemsActionEnum.DELETE
+      (i) => i.action !== BillingLineItemsActionEnum.DELETE,
     );
 
     setBilling((prev) => ({
@@ -193,7 +204,7 @@ export default function UpdateBillingForm({
       lineItems: updatedItems,
       totalAmount: activeItems.reduce(
         (sum, i) => sum + Number(i.totalAmount || 0),
-        0
+        0,
       ),
     }));
   };
@@ -201,31 +212,31 @@ export default function UpdateBillingForm({
   const handleSubmit = async () => {
     try {
       const startDate = new DateUtils().formatDateYYYYMMDD(
-        billing.startDate ?? billingData.billingEntity.startDate
+        billing.startDate ?? billingData.startDate,
       );
       const endDate = new DateUtils().formatDateYYYYMMDD(
-        billing.endDate ?? billingData.billingEntity.endDate
+        billing.endDate ?? billingData.endDate,
       );
       billing.startDate = startDate;
       billing.endDate = endDate;
 
       const billingRateTenure =
-        billing.billingRateTenure ?? billingData.billingEntity.billingRateTenure;
+        billing.billingRateTenure ?? billingData.billingRateTenure;
 
       if (billing.lineItems) {
         billing.lineItems = billing.lineItems.map((item) => {
           if (item.action === BillingLineItemsActionEnum.DELETE) return item;
 
-          const original = billingData.billingLineItems.find(
-            (i) => i.id === item.id
+          const original = (billingData.billingLineItems ?? []).find(
+            (i) => i.id === item.id,
           );
           const withDates = {
             ...item,
             startDate: new DateUtils().formatDateYYYYMMDD(
-              item.startDate ?? original?.startDate ?? startDate
+              item.startDate ?? original?.startDate ?? startDate,
             ),
             endDate: new DateUtils().formatDateYYYYMMDD(
-              item.endDate ?? original?.endDate ?? endDate
+              item.endDate ?? original?.endDate ?? endDate,
             ),
             quantity: Number(item.quantity ?? original?.quantity ?? 0),
             rateAmount: Number(item.rateAmount ?? original?.rateAmount ?? 0),
@@ -241,18 +252,23 @@ export default function UpdateBillingForm({
       }
       billing.billingRateTenure = billingRateTenure;
 
-      const updatedBillingRes = await api.patch(
-        `${getWebBaseUrl()}/billing/${billingData.billingEntity.id}`,
-        {
-          ...billing,
-          action: BillingActionEnum.EDIT,
-        },
-        {
-          headers: { Authorization: `Bearer ${accessToken}` },
-        }
-      );
+      const updatedBillingRes: AxiosResponse<IBillingResponse> =
+        await api.patch(
+          `${getWebBaseUrl()}/billing/${billingData.id}`,
+          {
+            ...billing,
+            action: BillingActionEnum.EDIT,
+          },
+          {
+            headers: { Authorization: `Bearer ${accessToken}` },
+          },
+        );
       toast.success(ToasterMessage.BILLING_UPDATED);
-      billingStore.update(billingData.billingEntity.id, updatedBillingRes.data);
+      const mergedBilling = mergeBillingResponseIntoHelper(
+        entityFilterDataHelper,
+        updatedBillingRes.data,
+      );
+      billingStore.update(billingData.id, mergedBilling);
       onClose();
       onSuccess();
     } catch (err) {
@@ -261,33 +277,9 @@ export default function UpdateBillingForm({
     }
   };
 
-  useEffect(() => {
-    const getClient = async () => {
-      const fetchedClient = await clientService.search(accessToken!, {});
-      clientStore.setMany(fetchedClient);
-    };
-
-    if (clients.length === 0) {
-      getClient();
-    }
-  }, [clients.length, clientService, clientStore, accessToken]);
-
-  useEffect(() => {
-    if (!open || !accessToken || !user?.organizationId) return;
-    const organizationService = RegistryService.instance.get(EntityList.ORGANIZATION);
-    organizationService
-      .search(accessToken, { id: [user.organizationId] })
-      .then((res) => {
-        if (res?.[0]) setOrganizationDetails(res[0]);
-      })
-      .catch((err) => {
-        console.error("Failed to load organization for preview", err);
-      });
-  }, [open, accessToken, user?.organizationId]);
-
   const selectedClient = clients.find((c) => c.id === billing.clientId);
   const visibleLineItems = (billing.lineItems || []).filter(
-    (i) => i.action !== BillingLineItemsActionEnum.DELETE
+    (i) => i.action !== BillingLineItemsActionEnum.DELETE,
   );
 
   return (
@@ -297,7 +289,10 @@ export default function UpdateBillingForm({
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "1fr", lg: "minmax(0, 1.1fr) minmax(0, 0.9fr)" },
+            gridTemplateColumns: {
+              xs: "1fr",
+              lg: "minmax(0, 1.1fr) minmax(0, 0.9fr)",
+            },
             gap: 3,
             alignItems: "start",
           }}
@@ -346,10 +341,7 @@ export default function UpdateBillingForm({
               name="billingRateTenure"
               fullWidth
               margin="normal"
-              value={
-                billing.billingRateTenure ??
-                billingData.billingEntity.billingRateTenure
-              }
+              value={billing.billingRateTenure ?? billingData.billingRateTenure}
               onChange={handleChange}
             >
               {Object.values(BillingRateTenureEnum).map((rate) => (
@@ -359,10 +351,13 @@ export default function UpdateBillingForm({
               ))}
             </TextField>
 
-            {(billing.billingRateTenure ??
-              billingData.billingEntity.billingRateTenure) ===
+            {(billing.billingRateTenure ?? billingData.billingRateTenure) ===
               BillingRateTenureEnum.HOURLY && (
-              <Typography variant="body2" color="textSecondary" className="mt-1">
+              <Typography
+                variant="body2"
+                color="textSecondary"
+                className="mt-1"
+              >
                 Enter hours in Tenure. Use 0.5 for 30 minutes.
               </Typography>
             )}
@@ -383,15 +378,17 @@ export default function UpdateBillingForm({
 
             {billing.lineItems
               ?.map((item, index) => ({ item, index }))
-              .filter(({ item }) => item.action !== BillingLineItemsActionEnum.DELETE)
+              .filter(
+                ({ item }) => item.action !== BillingLineItemsActionEnum.DELETE,
+              )
               .map(({ item, index }) => (
                 <BillingLineItemRow
                   key={item.id ?? `new-${index}`}
                   item={item}
                   billingTenure={
-                    billing.billingRateTenure ??
-                    billingData.billingEntity.billingRateTenure
+                    billing.billingRateTenure ?? billingData.billingRateTenure
                   }
+                  entityFilterDataHelper={entityFilterDataHelper}
                   onChange={(updated) => handleLineItemChange(index, updated)}
                   onRemove={() => removeLineItem(index)}
                 />
@@ -418,25 +415,25 @@ export default function UpdateBillingForm({
           >
             <BillingInvoicePreview
               data={{
-                organizationName: organizationDetails?.name || "Your Organization",
-                address: normalizeAddress(organizationDetails?.address),
-                city: organizationDetails?.city,
-                zipcode: organizationDetails?.zipcode,
-                state: organizationDetails?.state,
-                country: organizationDetails?.country,
-                primaryContactNo: organizationDetails?.primaryContactNo,
-                secondaryContactNo: organizationDetails?.secondaryContactNo,
-                email: organizationDetails?.email,
-                accountNo: organizationDetails?.accountNumber,
-                ifscCode: organizationDetails?.ifscCode,
-                gstNo: organizationDetails?.gstNumber,
-                billNo: billingData.billingEntity.invoiceNo || "DRAFT",
+                organizationName: orgDetails?.name || "Your Organization",
+                address: normalizeAddress(orgDetails?.address),
+                city: orgDetails?.city,
+                zipcode: orgDetails?.zipcode,
+                state: orgDetails?.state,
+                country: orgDetails?.country,
+                primaryContactNo: orgDetails?.primaryContactNo,
+                secondaryContactNo: orgDetails?.secondaryContactNo,
+                email: orgDetails?.email,
+                accountNo: orgDetails?.accountNumber,
+                ifscCode: orgDetails?.ifscCode,
+                gstNo: orgDetails?.gstNumber,
+                billNo: billingData.invoiceNo || "DRAFT",
                 date: new Date().toLocaleDateString("en-GB"),
                 clientName: selectedClient?.name || "",
                 startDate: (billing.startDate as string) || "",
                 endDate: (billing.endDate as string) || "",
                 billingRateTenure:
-                  billing.billingRateTenure ?? billingData.billingEntity.billingRateTenure,
+                  billing.billingRateTenure ?? billingData.billingRateTenure,
                 discount: Number(billing.discount || 0),
                 lineItems: visibleLineItems,
               }}

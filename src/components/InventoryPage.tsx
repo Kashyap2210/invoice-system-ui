@@ -1,5 +1,10 @@
 import { Box, Button } from "@mui/material";
-import { EntityList, type EntityType } from "invoice-system-common";
+import {
+  EntityFilterDataHelper,
+  EntityList,
+  type IEntityFilterSearchData,
+  type Nullable,
+} from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
 
@@ -10,39 +15,38 @@ import InventoryCreateForm from "./InventoryCreate";
 import InventoryTable from "./InventoryTable";
 
 export default function InventoryPage() {
-  // const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
-  // const [category, setCategory] = useState<ICategoryEntity[]>([]);
   const [showForm, setShowForm] = useState(false);
-  const { accessToken } = useAuth();
+  const [entityHelper, setEntityHelper] =
+    useState<Nullable<EntityFilterDataHelper>>(null);
+  const { accessToken, user } = useAuth();
 
   // states
   const inventoryStore: InventoryStore = appRootStore.getStore(
-    EntityList.INVENTORY
+    EntityList.INVENTORY,
   );
 
-  // services
-  // const categoryService = RegistryService.instance.get(EntityList.CATEGORY);
   const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
 
-  // const getCategory = async () => {
-  //   const categories: EntityType<EntityList.CATEGORY>[] =
-  //     await categoryService.search(accessToken!);
-  //   setCategory(categories);
-  // };
-
-  // this route returns all the
   const getInventory = async () => {
-    const inventories: EntityType<EntityList.INVENTORY>[] =
-      await inventoryService.search(accessToken!, {});
+    if (!user?.organizationId) return;
+    const organizationScope = { organizationId: [user.organizationId] };
+    const categorySearch: IEntityFilterSearchData<EntityList.CATEGORY> = {
+      name: EntityList.CATEGORY,
+      include: organizationScope,
+    };
+    const helper = await inventoryService.search(accessToken!, {
+      include: organizationScope,
+      entities: [categorySearch],
+    });
+    const inventories = helper.getEntityFromList(EntityList.INVENTORY);
+    setEntityHelper(helper);
     inventoryStore.clear();
     inventoryStore.setMany(inventories);
-    // inventoryStore.printStore();
   };
 
   // Fetch on mount
   useEffect(() => {
     getInventory();
-    // getCategory();
   }, []);
 
   return (
@@ -57,13 +61,15 @@ export default function InventoryPage() {
         </Button>
       </Box>
 
-      {showForm && <InventoryCreateForm />}
+      {entityHelper && (
+        <>
+          {showForm && (
+            <InventoryCreateForm entityFilterDataHelper={entityHelper} />
+          )}
 
-      <InventoryTable
-      // category={category}
-      // getInventory={getInventory}
-      // getCategory={getCategory}
-      />
+          <InventoryTable entityFilterDataHelper={entityHelper} />
+        </>
+      )}
     </div>
   );
 }

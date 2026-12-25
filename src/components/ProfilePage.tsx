@@ -16,12 +16,14 @@ import {
 } from "@mui/material";
 import {
   EntityList,
+  OrganizationModel,
   UserRolesEnum,
   type IOrganizationEntity,
+  type Nullable,
 } from "invoice-system-common";
 import { useEffect, useState, type ChangeEvent, type ReactNode } from "react";
-import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
@@ -64,7 +66,9 @@ const EDITABLE_ORGANIZATION_FIELDS = [
 type EditableOrganizationField = (typeof EDITABLE_ORGANIZATION_FIELDS)[number];
 type OrganizationEditForm = Record<EditableOrganizationField, string>;
 
-const toEditForm = (organization: IOrganizationEntity): OrganizationEditForm => ({
+const toEditForm = (
+  organization: IOrganizationEntity,
+): OrganizationEditForm => ({
   name: organization.name ?? "",
   responsiblePersonName: organization.responsiblePersonName ?? "",
   primaryContactNo: organization.primaryContactNo ?? "",
@@ -81,13 +85,19 @@ const toEditForm = (organization: IOrganizationEntity): OrganizationEditForm => 
 });
 
 const ProfilePage = () => {
-  const { user, organization, accessToken, logOut } = useAuth();
+  const {
+    user,
+    organization,
+    organizationDetails,
+    setOrganizationDetails,
+    accessToken,
+    logOut,
+  } = useAuth();
   const navigate = useNavigate();
-  const [organizationDetails, setOrganizationDetails] =
-    useState<IOrganizationEntity | null>(null);
   const [loadingOrganization, setLoadingOrganization] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const [editForm, setEditForm] = useState<OrganizationEditForm | null>(null);
+  const [editForm, setEditForm] =
+    useState<Nullable<OrganizationEditForm>>(null);
   const [savingOrganization, setSavingOrganization] = useState(false);
 
   const canViewOrganization =
@@ -108,19 +118,19 @@ const ProfilePage = () => {
       setLoadingOrganization(true);
       try {
         const organizationService = RegistryService.instance.get(
-          EntityList.ORGANIZATION
+          EntityList.ORGANIZATION,
         );
         const results = await organizationService.search(token, {
           id: [organizationId],
         });
-        if (!cancelled) {
-          setOrganizationDetails(results[0] ?? organization);
+        if (!cancelled && results[0]) {
+          const { users: _users, ...organizationEntity } = results[0];
+          setOrganizationDetails(
+            OrganizationModel.populateFromEntity(organizationEntity),
+          );
         }
       } catch (error) {
         console.error("Failed to load organization details", error);
-        if (!cancelled) {
-          setOrganizationDetails(organization);
-        }
       } finally {
         if (!cancelled) {
           setLoadingOrganization(false);
@@ -133,7 +143,9 @@ const ProfilePage = () => {
     return () => {
       cancelled = true;
     };
-  }, [accessToken, canViewOrganization, organization, user?.organizationId]);
+  }, [accessToken, canViewOrganization, user?.organizationId]);
+
+  const displayedOrganization = organizationDetails ?? organization;
 
   const handleLogout = () => {
     logOut();
@@ -141,28 +153,30 @@ const ProfilePage = () => {
   };
 
   const handleOpenEdit = () => {
-    if (!organizationDetails) return;
-    setEditForm(toEditForm(organizationDetails));
+    if (!displayedOrganization) return;
+    setEditForm(toEditForm(displayedOrganization));
     setEditOpen(true);
   };
 
   const handleEditChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
     setEditForm((previous) =>
-      previous ? { ...previous, [name]: value } : previous
+      previous ? { ...previous, [name]: value } : previous,
     );
   };
 
   const handleEditSubmit = async () => {
-    if (!editForm || !organizationDetails || !accessToken) return;
+    if (!editForm || !displayedOrganization || !accessToken) return;
     setSavingOrganization(true);
     try {
       const response = await api.patch<IOrganizationEntity>(
-        `${getWebBaseUrl()}/organization/${organizationDetails.id}`,
+        `${getWebBaseUrl()}/organization/${displayedOrganization.id}`,
         editForm,
-        { headers: { Authorization: `Bearer ${accessToken}` } }
+        { headers: { Authorization: `Bearer ${accessToken}` } },
       );
-      setOrganizationDetails(response.data);
+      setOrganizationDetails(
+        OrganizationModel.populateFromEntity(response.data),
+      );
       setEditOpen(false);
       toast.success(ToasterMessage.ORGANIZATION_UPDATED);
     } catch (error) {
@@ -220,7 +234,10 @@ const ProfilePage = () => {
           <Detail label="Role" value={user.role} />
           <Detail label="Contact No" value={user.contactNo} />
           <Detail label="Email" value={user.emailId} />
-          <Detail label="Responsible Person" value={user.isResponsiblePerson ? "Yes" : "No"} />
+          <Detail
+            label="Responsible Person"
+            value={user.isResponsiblePerson ? "Yes" : "No"}
+          />
           <Detail
             label="Address"
             value={formatAddress([
@@ -250,49 +267,52 @@ const ProfilePage = () => {
                   size="small"
                   startIcon={<EditIcon />}
                   onClick={handleOpenEdit}
-                  disabled={!organizationDetails}
+                  disabled={!displayedOrganization}
                 >
                   Edit
                 </Button>
               )}
             </Stack>
-            {loadingOrganization && !organizationDetails ? (
+            {loadingOrganization && !displayedOrganization ? (
               <Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
                 <CircularProgress />
               </Box>
-            ) : organizationDetails ? (
+            ) : displayedOrganization ? (
               <>
-                <Detail label="Name" value={organizationDetails.name} />
+                <Detail label="Name" value={displayedOrganization.name} />
                 <Detail
                   label="Responsible Person"
-                  value={organizationDetails.responsiblePersonName}
+                  value={displayedOrganization.responsiblePersonName}
                 />
                 <Detail
                   label="Primary Contact"
-                  value={organizationDetails.primaryContactNo}
+                  value={displayedOrganization.primaryContactNo}
                 />
                 <Detail
                   label="Secondary Contact"
-                  value={organizationDetails.secondaryContactNo}
+                  value={displayedOrganization.secondaryContactNo}
                 />
-                <Detail label="Email" value={organizationDetails.email} />
+                <Detail label="Email" value={displayedOrganization.email} />
                 <Detail
                   label="Address"
                   value={formatAddress([
-                    organizationDetails.address,
-                    organizationDetails.city,
-                    organizationDetails.zipcode,
-                    organizationDetails.state,
-                    organizationDetails.country,
+                    displayedOrganization.address,
+                    displayedOrganization.city,
+                    displayedOrganization.zipcode,
+                    displayedOrganization.state,
+                    displayedOrganization.country,
                   ])}
                 />
-                <Detail label="GST No" value={organizationDetails.gstNumber} />
+                <Detail label="GST No" value={displayedOrganization.gstNumber} />
                 <Detail
                   label="Account No"
-                  value={organizationDetails.accountNumber}
+                  value={displayedOrganization.accountNumber}
                 />
-                <Detail label="IFSC Code" value={organizationDetails.ifscCode} />
-                <Detail label="Status" value={organizationDetails.status} />
+                <Detail
+                  label="IFSC Code"
+                  value={displayedOrganization.ifscCode}
+                />
+                <Detail label="Status" value={displayedOrganization.status} />
               </>
             ) : (
               <Typography color="text.secondary">

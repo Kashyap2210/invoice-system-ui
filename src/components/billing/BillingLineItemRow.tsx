@@ -1,24 +1,21 @@
 import { Remove } from "@mui/icons-material";
 import { Grid, IconButton, MenuItem, TextField } from "@mui/material";
-import { useStore } from "entity-storekit";
 import {
   BillingRateTenureEnum,
   DateUtils,
+  EntityFilterDataHelper,
   EntityList,
   getDecimalNoUptoNPlaces,
   type IBillingLineItemCreateDto,
   type IBillingLineItemUpdateDto,
 } from "invoice-system-common";
-import { useEffect } from "react";
-import { useAuth } from "../../context/AuthProvider";
-import { appRootStore } from "../../custom-state-store/app-root-store";
-import { RegistryService } from "../../helpers/registry.service";
 
 type BillingLineItem = IBillingLineItemCreateDto | IBillingLineItemUpdateDto;
 
 interface Props {
   item: BillingLineItem;
   billingTenure: BillingRateTenureEnum;
+  entityFilterDataHelper: EntityFilterDataHelper;
   onChange: (updated: Partial<BillingLineItem>) => void;
   onRemove: () => void;
 }
@@ -39,7 +36,7 @@ function getDaysBetween(start?: string, end?: string): number {
 
 function calculateLineItemValues(
   item: BillingLineItem,
-  billingTenure: BillingRateTenureEnum
+  billingTenure: BillingRateTenureEnum,
 ): Partial<BillingLineItem> {
   const dateUtils = new DateUtils();
   const rateAmount = Number(item.rateAmount ?? 0);
@@ -82,18 +79,14 @@ function calculateLineItemValues(
 export default function BillingLineItemRow({
   item,
   billingTenure,
+  entityFilterDataHelper,
   onChange,
   onRemove,
 }: Props) {
-  const { accessToken } = useAuth();
-
-  const rateService = RegistryService.instance.get(EntityList.RATE);
-  const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
-
-  const rateStore = appRootStore.getStore(EntityList.RATE);
-  const rates = useStore(rateStore);
-  const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
-  const inventoryList = useStore(inventoryStore);
+  const rates = entityFilterDataHelper.getEntityFromList(EntityList.RATE);
+  const inventoryList = entityFilterDataHelper.getEntityFromList(
+    EntityList.INVENTORY,
+  );
 
   const isHourly = billingTenure === BillingRateTenureEnum.HOURLY;
   const isDaily = billingTenure === BillingRateTenureEnum.DAILY;
@@ -111,36 +104,11 @@ export default function BillingLineItemRow({
 
   const handleInventoryChange = (inventoryId: number) => {
     const matchedRate = Number(
-      rates.find((r) => r.inventoryId === inventoryId)?.rate ?? 0
+      rates.find((r) => r.inventoryId === inventoryId)?.rate ?? 0,
     );
 
     emitChange({ inventoryId, rateAmount: matchedRate });
   };
-
-  useEffect(() => {
-    const getRates = async () => {
-      const fetchedRates = await rateService.search(accessToken!, {});
-      rateStore.setMany(fetchedRates);
-    };
-
-    if (rates.length === 0) {
-      getRates();
-    }
-  }, [rates.length, rateService, rateStore, accessToken]);
-
-  useEffect(() => {
-    const getInventory = async () => {
-      const fetchedInventories = await inventoryService.search(
-        accessToken!,
-        {}
-      );
-      inventoryStore.setMany(fetchedInventories);
-    };
-
-    if (inventoryList.length === 0) {
-      getInventory();
-    }
-  }, [inventoryList.length, inventoryService, inventoryStore, accessToken]);
 
   return (
     <Grid container spacing={2} alignItems="center" className="mb-2">

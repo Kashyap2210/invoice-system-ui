@@ -9,8 +9,11 @@ import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import { ToasterMessage } from "../helpers/toaster-messages.enum";
 import { appRootStore } from "../custom-state-store/app-root-store";
+import type { IEntityFilterDataHelper } from "../interfaces/props/entitiy-filter-data-helper.props.interface";
 
-export default function CategoryCreateForm() {
+export default function CategoryCreateForm({
+  entityFilterDataHelper,
+}: IEntityFilterDataHelper) {
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -36,7 +39,9 @@ export default function CategoryCreateForm() {
         }
       );
       // setCategory((prev: ICategoryEntity[]) => [...prev, newCategory.data]);
-      categoryStore.set(newCategory.data);
+      categoryStore.set(
+        entityFilterDataHelper.mergeEntity(EntityList.CATEGORY, newCategory.data),
+      );
       toast.success(ToasterMessage.CATEGORY_CREATED);
       // alert("Category created successfully!");
       setFormData({

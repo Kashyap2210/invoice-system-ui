@@ -11,9 +11,10 @@ import {
   TextField,
 } from "@mui/material";
 import {
+  ClientModel,
   EntityList,
   UserRolesEnum,
-  type IClientEntity,
+  type Nullable,
 } from "invoice-system-common";
 import { useState } from "react";
 import { toast } from "react-toastify";
@@ -24,21 +25,23 @@ import { appRootStore } from "../custom-state-store/app-root-store";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import { ToasterMessage } from "../helpers/toaster-messages.enum";
+import type { IEntityFilterDataHelper } from "../interfaces/props/entitiy-filter-data-helper.props.interface";
 import DialogeGenericComponent from "./common/DialougeContent";
 
-export default function ClientTable() {
+export default function ClientTable({
+  entityFilterDataHelper,
+}: IEntityFilterDataHelper) {
   const [editOpen, setEditOpen] = useState(false);
-  const [selectedClient, setSelectedClient] = useState<IClientEntity | null>(
-    null
-  );
-  const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [selectedClient, setSelectedClient] =
+    useState<Nullable<ClientModel>>(null);
+  const [deleteId, setDeleteId] = useState<Nullable<number>>(null);
 
   const { user, accessToken } = useAuth();
 
   const clientStore = appRootStore.getStore(EntityList.CLIENT);
   const clients = useStore(clientStore);
 
-  const handleEditClick = (client: IClientEntity) => {
+  const handleEditClick = (client: ClientModel) => {
     setSelectedClient(client);
     setEditOpen(true);
   };
@@ -46,7 +49,17 @@ export default function ClientTable() {
   const handleEditChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!selectedClient) return;
     const { name, value } = e.target;
-    setSelectedClient((prev) => prev && { ...prev, [name]: value });
+    setSelectedClient((prev) =>
+      prev
+        ? ClientModel.populateFromEntity({
+            ...prev,
+            [name]:
+              name === "referenceClientId" && value !== ""
+                ? Number(value)
+                : value,
+          })
+        : prev,
+    );
   };
 
   const handleEditSubmit = async () => {
@@ -54,14 +67,20 @@ export default function ClientTable() {
     try {
       const updatedClient = await api.patch(
         `${getWebBaseUrl()}/client/${selectedClient.id}`,
-        selectedClient,
+        selectedClient.toEntity(),
         {
           headers: { Authorization: `Bearer ${accessToken}` },
-        }
+        },
       );
       setEditOpen(false);
       toast.success(ToasterMessage.CLIENT_UPDATED);
-      clientStore.update(selectedClient.id, updatedClient.data);
+      clientStore.update(
+        selectedClient.id,
+        entityFilterDataHelper.mergeEntity(
+          EntityList.CLIENT,
+          updatedClient.data,
+        ),
+      );
     } catch (error) {
       console.error("Failed to update client", error);
       toast.error(ToasterMessage.CLIENT_UPDATE_FAILED);
@@ -110,7 +129,7 @@ export default function ClientTable() {
               <td className="p-2 border-b text-center">
                 {user &&
                   [UserRolesEnum.OWNER, UserRolesEnum.STAFF].includes(
-                    user.role
+                    user.role,
                   ) && (
                     <>
                       <IconButton

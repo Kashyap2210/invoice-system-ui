@@ -1,8 +1,10 @@
 import { Box, Button } from "@mui/material";
 import {
   CurrencyEnum,
+  EntityFilterDataHelper,
   EntityList,
-  type EntityType,
+  type IEntityFilterSearchData,
+  type Nullable,
 } from "invoice-system-common";
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthProvider";
@@ -15,35 +17,35 @@ import RateCreateForm from "./RateCreateForm";
 import RateTable from "./RateTable";
 
 export default function RatesPage() {
-  // const [inventory, setInventory] = useState<IInventoryEntity[]>([]);
   const [showForm, setShowForm] = useState(false);
-  const { accessToken } = useAuth();
-  // const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
+  const [entityHelper, setEntityHelper] =
+    useState<Nullable<EntityFilterDataHelper>>(null);
+  const { accessToken, user } = useAuth();
   const rateService = RegistryService.instance.get(EntityList.RATE);
 
   const rateStore: RateStore = appRootStore.getStore(EntityList.RATE);
 
   const getRates = async () => {
-    const rates: EntityType<EntityList.RATE>[] = await rateService.search(
-      accessToken!,
-      {}
-    );
+    if (!user?.organizationId) return;
+    const organizationScope = { organizationId: [user.organizationId] };
+    const inventorySearch: IEntityFilterSearchData<EntityList.INVENTORY> = {
+      name: EntityList.INVENTORY,
+      include: organizationScope,
+    };
+    const helper = await rateService.search(accessToken!, {
+      include: organizationScope,
+      entities: [inventorySearch],
+    });
+    setEntityHelper(helper);
     rateStore.clear();
-    rateStore.setMany(rates);
+    rateStore.setMany(helper.getEntityFromList(EntityList.RATE));
   };
-
-  // const getInventory = async () => {
-  //   const inventories: EntityType<EntityList.INVENTORY>[] =
-  //     await inventoryService.search(accessToken!);
-  //   setInventory(inventories);
-  // };
 
   // Generate dropdown options once for both forms
   const currencyOptions = enumToOptions(CurrencyEnum);
 
   useEffect(() => {
     getRates();
-    // getInventory();
   }, []);
 
   return (
@@ -58,21 +60,21 @@ export default function RatesPage() {
         </Button>
       </Box>
 
-      {showForm && (
-        <RateCreateForm
-          // setRates={setRates}
-          currencyOptions={currencyOptions}
-          // inventory={inventory}
-        />
-      )}
+      {entityHelper && (
+        <>
+          {showForm && (
+            <RateCreateForm
+              entityFilterDataHelper={entityHelper}
+              currencyOptions={currencyOptions}
+            />
+          )}
 
-      <RateTable
-        // rates={rates}
-        // setRates={setRates}
-        currencyOptions={currencyOptions}
-        getRates={getRates}
-        // getInventory={getInventory}
-      />
+          <RateTable
+            entityFilterDataHelper={entityHelper}
+            currencyOptions={currencyOptions}
+          />
+        </>
+      )}
     </div>
   );
 }

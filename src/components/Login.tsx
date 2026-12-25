@@ -2,6 +2,8 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import { Button, Input } from "@mui/material";
 import { type AxiosResponse } from "axios";
 import {
+  EntityList,
+  OrganizationModel,
   OrganizationStatusEnum,
   UserRolesEnum,
   type ILoginDto,
@@ -12,6 +14,7 @@ import { useNavigate } from "react-router";
 import { useAuth } from "../context/AuthProvider";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
+import { RegistryService } from "../helpers/registry.service";
 import Loader from "./Loader";
 
 export default function Login() {
@@ -24,7 +27,7 @@ export default function Login() {
   const [_responseMessage, setResponseMessage] = useState("");
   const [_errorMessage, setErrorMessage] = useState("");
 
-  const { login } = useAuth();
+  const { login, setOrganizationDetails } = useAuth();
 
   const navigate = useNavigate();
 
@@ -67,6 +70,25 @@ export default function Login() {
       // Standard user login
       if (data.currentUser) {
         login(data);
+
+        if (data.currentUser.organizationId && data.accessToken) {
+          try {
+            const organizationService = RegistryService.instance.get(
+              EntityList.ORGANIZATION,
+            );
+            const results = await organizationService.search(data.accessToken, {
+              id: [data.currentUser.organizationId],
+            });
+            if (results[0]) {
+              const { users: _users, ...organizationEntity } = results[0];
+              setOrganizationDetails(
+                OrganizationModel.populateFromEntity(organizationEntity),
+              );
+            }
+          } catch (error) {
+            console.error("Failed to cache organization details", error);
+          }
+        }
 
         const userRole = data.currentUser.role;
         if (userRole === UserRolesEnum.TOAA) {

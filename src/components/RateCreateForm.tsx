@@ -16,9 +16,9 @@ import { ToasterMessage } from "../helpers/toaster-messages.enum";
 import type { IRateCreateFormProps } from "../interfaces/props/rates.props.interface";
 import type { RateStore } from "../stores/rate.store";
 
-export default function RateCreateForm({}: // setRates,
-// inventory,
-IRateCreateFormProps) {
+export default function RateCreateForm({
+  entityFilterDataHelper,
+}: IRateCreateFormProps) {
   const [formData, setFormData] = useState({
     currency: "" as keyof typeof CurrencyEnum | "",
     inventoryId: "",
@@ -29,8 +29,9 @@ IRateCreateFormProps) {
 
   const rateStore: RateStore = appRootStore.getStore(EntityList.RATE);
 
-  const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
-  const inventory = inventoryStore.getAll();
+  const inventory = entityFilterDataHelper.getEntityFromList(
+    EntityList.INVENTORY,
+  );
 
   const { accessToken } = useAuth();
 
@@ -53,11 +54,12 @@ IRateCreateFormProps) {
         },
         {
           headers: { Authorization: `Bearer ${accessToken}` },
-        }
+        },
       );
-      const newRate = res.data;
       toast.success(ToasterMessage.RATE_CREATED);
-      rateStore.set(newRate);
+      rateStore.set(
+        entityFilterDataHelper.mergeEntity(EntityList.RATE, res.data),
+      );
       setFormData({
         currency: "",
         inventoryId: "",

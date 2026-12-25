@@ -12,10 +12,11 @@ import {
 } from "@mui/material";
 import {
   EntityList,
+  RateModel,
   UserRolesEnum,
-  type IRateEntity,
+  type Nullable,
 } from "invoice-system-common";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 
@@ -24,39 +25,27 @@ import { appRootStore } from "../custom-state-store/app-root-store";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
 import { formatDate } from "../helpers/date.code";
-import { RegistryService } from "../helpers/registry.service";
 import { ToasterMessage } from "../helpers/toaster-messages.enum";
 import type { IRateTableProps } from "../interfaces/props/rates.props.interface";
 import DialogeGenericComponent from "./common/DialougeContent";
 
 export default function RateTable({
-  // rates,
-  // setRates,
+  entityFilterDataHelper,
   currencyOptions,
-}: // getRates,
-// getInventory,
-IRateTableProps) {
+}: IRateTableProps) {
   const [editOpen, setEditOpen] = useState(false);
-  const [selectedRate, setSelectedRate] = useState<IRateEntity | null>(null);
-  const [deleteId, setDeleteId] = useState<number | null>(null);
-  // const [inventory, _setInventory] = useState<IInventoryEntity[]>([]);
+  const [selectedRate, setSelectedRate] = useState<Nullable<RateModel>>(null);
+  const [deleteId, setDeleteId] = useState<Nullable<number>>(null);
 
   const { user, accessToken } = useAuth();
 
-  const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
-  const inventoryStore = appRootStore.getStore(EntityList.INVENTORY);
-  const inventory = useStore(inventoryStore);
+  const inventory =
+    entityFilterDataHelper.getEntityFromList(EntityList.INVENTORY);
 
   const rateStore = appRootStore.getStore(EntityList.RATE);
   const rates = useStore(rateStore);
 
-  // 🔹 Helper to get inventory name
-  const getInventoryName = (inventoryId: number) => {
-    const item = inventory.find((inv) => inv.id === inventoryId);
-    return item ? item.name : "—";
-  };
-
-  const handleEditClick = (rate: IRateEntity) => {
+  const handleEditClick = (rate: RateModel) => {
     setSelectedRate(rate);
     setEditOpen(true);
   };
@@ -64,7 +53,14 @@ IRateTableProps) {
   const handleEditChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!selectedRate) return;
     const { name, value } = e.target;
-    setSelectedRate((prev) => prev && { ...prev, [name]: value });
+    setSelectedRate((prev) =>
+      prev
+        ? RateModel.populateFromEntity({
+            ...prev,
+            [name]: name === "inventoryId" ? Number(value) : value,
+          })
+        : prev,
+    );
   };
 
   const handleEditSubmit = async () => {
@@ -72,14 +68,17 @@ IRateTableProps) {
     try {
       const response = await api.patch(
         `${getWebBaseUrl()}/rate/${selectedRate.id}`,
-        { ...selectedRate },
+        selectedRate.toEntity(),
         {
           headers: { Authorization: `Bearer ${accessToken}` },
-        }
+        },
       );
       setEditOpen(false);
       toast.success(ToasterMessage.RATE_UPDATED);
-      rateStore.update(selectedRate.id, response.data);
+      rateStore.update(
+        selectedRate.id,
+        entityFilterDataHelper.mergeEntity(EntityList.RATE, response.data),
+      );
     } catch (error) {
       console.error("Failed to update rate", error);
       toast.error(ToasterMessage.RATE_UPDATE_FAILED);
@@ -101,20 +100,6 @@ IRateTableProps) {
     }
   };
 
-  useEffect(() => {
-    const getInventory = async () => {
-      const fetchedInventories = await inventoryService.search(
-        accessToken!,
-        {}
-      );
-      inventoryStore.setMany(fetchedInventories);
-    };
-
-    if (rates.length === 0) {
-      getInventory();
-    }
-  }, [inventory.length, inventoryService, inventoryStore, accessToken]);
-
   return (
     <div className="p-4 my-4">
       <table className="min-w-full border border-gray-300 rounded-xl overflow-hidden">
@@ -135,7 +120,7 @@ IRateTableProps) {
               <td className="p-2 border-b text-center">
                 {user &&
                   [UserRolesEnum.OWNER, UserRolesEnum.STAFF].includes(
-                    user.role
+                    user.role,
                   ) && (
                     <>
                       <IconButton
@@ -156,9 +141,8 @@ IRateTableProps) {
                   )}
               </td>
 
-              {/* ✅ Show Inventory Name Instead of ID */}
               <td className="p-2 border-b">
-                {getInventoryName(rate.inventoryId)}
+                {rate.inventory?.name ?? "—"}
               </td>
 
               <td className="p-2 border-b">{rate.rate}</td>

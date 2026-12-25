@@ -1,10 +1,7 @@
 import { BaseStore } from "entity-storekit";
-import { EntityList, type EntityType } from "invoice-system-common";
+import type { ClientModel } from "invoice-system-common";
 
-export class ClientStore extends BaseStore<
-  EntityType<EntityList.CLIENT>,
-  "id"
-> {
+export class ClientStore extends BaseStore<ClientModel, "id"> {
   constructor() {
     super("id");
   }

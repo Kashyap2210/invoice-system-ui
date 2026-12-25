@@ -1,12 +1,9 @@
 import {
   EntityList,
   type EntityType,
-  type IBillingEntityFilterDto,
-  type IBillingResponse,
+  type IEntityFilterData,
 } from "invoice-system-common";
-import api from "../helpers/axiosInstance";
 import { BaseService } from "../helpers/base.service";
-import { getWebBaseUrl } from "../helpers/constants";
 import { RegistryService } from "../helpers/registry.service";
 
 export class BillingService extends BaseService<
@@ -19,16 +16,10 @@ export class BillingService extends BaseService<
     RegistryService.instance.register(this.entity, this);
   }
 
-  async search(accessToken: string, filters: IBillingEntityFilterDto) {
-    try {
-      const response = await api.post<IBillingResponse[]>(
-        `${getWebBaseUrl()}/${EntityList.BILLING}/search`,
-        filters,
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
-      return response.data;
-    } catch (error) {
-      console.error("Error fetching billings:", error);
-    }
+  search(
+    accessToken: string,
+    filters: IEntityFilterData<EntityType<EntityList.BILLING>> = {},
+  ) {
+    return this.baseSearch(accessToken, this.entity, filters);
   }
 }
