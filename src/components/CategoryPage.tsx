@@ -15,14 +15,17 @@ export default function CategoryPage() {
   const [showForm, setShowForm] = useState(false);
   const [entityHelper, setEntityHelper] =
     useState<Nullable<EntityFilterDataHelper>>(null);
-  const { accessToken } = useAuth();
+  const { accessToken, user } = useAuth();
 
   const categoryService = RegistryService.instance.get(EntityList.CATEGORY);
 
   const categoryStore = appRootStore.getStore(EntityList.CATEGORY);
 
   const getCategory = async () => {
-    const helper = await categoryService.search(accessToken!, {});
+    if (!user?.organizationId) return;
+    const helper = await categoryService.search(accessToken!, {
+      include: { organizationId: [user.organizationId] },
+    });
     const categories = helper.getEntityFromList(EntityList.CATEGORY);
     setEntityHelper(helper);
     categoryStore.clear();

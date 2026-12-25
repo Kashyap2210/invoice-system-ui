@@ -50,7 +50,7 @@ export default function BillingTable() {
   const billingStore = appRootStore.getStore(EntityList.BILLING);
   const billings = useStore(billingStore);
 
-  const { accessToken } = useAuth();
+  const { accessToken, user } = useAuth();
 
   // Fetch all billings
   const fetchBillings = async () => {
@@ -110,7 +110,10 @@ export default function BillingTable() {
 
   useEffect(() => {
     const getClient = async () => {
-      const helper = await clientService.search(accessToken!, {});
+      if (!user?.organizationId) return;
+      const helper = await clientService.search(accessToken!, {
+        include: { organizationId: [user.organizationId] },
+      });
       const fetchedClient = helper.getEntityFromList(EntityList.CLIENT);
       clientStore.setMany(fetchedClient);
     };
@@ -118,7 +121,7 @@ export default function BillingTable() {
     if (clients.length === 0) {
       getClient();
     }
-  }, [clients.length, clientService, clientStore, accessToken]);
+  }, [clients.length, clientService, clientStore, accessToken, user?.organizationId]);
 
   if (selectedBilling) {
     return (

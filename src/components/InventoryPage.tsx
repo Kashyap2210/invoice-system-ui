@@ -18,7 +18,7 @@ export default function InventoryPage() {
   const [showForm, setShowForm] = useState(false);
   const [entityHelper, setEntityHelper] =
     useState<Nullable<EntityFilterDataHelper>>(null);
-  const { accessToken } = useAuth();
+  const { accessToken, user } = useAuth();
 
   // states
   const inventoryStore: InventoryStore = appRootStore.getStore(
@@ -28,10 +28,14 @@ export default function InventoryPage() {
   const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
 
   const getInventory = async () => {
+    if (!user?.organizationId) return;
+    const organizationScope = { organizationId: [user.organizationId] };
     const categorySearch: IEntityFilterSearchData<EntityList.CATEGORY> = {
       name: EntityList.CATEGORY,
+      include: organizationScope,
     };
     const helper = await inventoryService.search(accessToken!, {
+      include: organizationScope,
       entities: [categorySearch],
     });
     const inventories = helper.getEntityFromList(EntityList.INVENTORY);

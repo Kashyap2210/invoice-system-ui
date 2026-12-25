@@ -20,16 +20,20 @@ export default function RatesPage() {
   const [showForm, setShowForm] = useState(false);
   const [entityHelper, setEntityHelper] =
     useState<Nullable<EntityFilterDataHelper>>(null);
-  const { accessToken } = useAuth();
+  const { accessToken, user } = useAuth();
   const rateService = RegistryService.instance.get(EntityList.RATE);
 
   const rateStore: RateStore = appRootStore.getStore(EntityList.RATE);
 
   const getRates = async () => {
+    if (!user?.organizationId) return;
+    const organizationScope = { organizationId: [user.organizationId] };
     const inventorySearch: IEntityFilterSearchData<EntityList.INVENTORY> = {
       name: EntityList.INVENTORY,
+      include: organizationScope,
     };
     const helper = await rateService.search(accessToken!, {
+      include: organizationScope,
       entities: [inventorySearch],
     });
     setEntityHelper(helper);

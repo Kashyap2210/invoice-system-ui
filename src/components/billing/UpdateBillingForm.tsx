@@ -267,7 +267,10 @@ export default function UpdateBillingForm({
 
   useEffect(() => {
     const getClient = async () => {
-      const helper = await clientService.search(accessToken!, {});
+      if (!user?.organizationId) return;
+      const helper = await clientService.search(accessToken!, {
+        include: { organizationId: [user.organizationId] },
+      });
       const fetchedClient = helper.getEntityFromList(EntityList.CLIENT);
       clientStore.setMany(fetchedClient);
     };
@@ -275,7 +278,13 @@ export default function UpdateBillingForm({
     if (clients.length === 0) {
       getClient();
     }
-  }, [clients.length, clientService, clientStore, accessToken]);
+  }, [
+    clients.length,
+    clientService,
+    clientStore,
+    accessToken,
+    user?.organizationId,
+  ]);
 
   useEffect(() => {
     if (!open || !accessToken || !user?.organizationId) return;

@@ -16,13 +16,16 @@ export default function ClientsPage() {
   const [showForm, setShowForm] = useState(false);
   const [entityHelper, setEntityHelper] =
     useState<Nullable<EntityFilterDataHelper>>(null);
-  const { accessToken } = useAuth();
+  const { accessToken, user } = useAuth();
   const clientService = RegistryService.instance.get(EntityList.CLIENT);
   const clientStore = appRootStore.getStore(EntityList.CLIENT);
 
   const getClients = async () => {
+    if (!user?.organizationId) return;
     try {
-      const helper = await clientService.search(accessToken!, {});
+      const helper = await clientService.search(accessToken!, {
+        include: { organizationId: [user.organizationId] },
+      });
       const clients = helper.getEntityFromList(EntityList.CLIENT);
       setEntityHelper(helper);
       clientStore.setMany(clients);

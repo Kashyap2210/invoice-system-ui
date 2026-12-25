@@ -39,7 +39,7 @@ function getDaysBetween(start?: string, end?: string): number {
 
 function calculateLineItemValues(
   item: BillingLineItem,
-  billingTenure: BillingRateTenureEnum
+  billingTenure: BillingRateTenureEnum,
 ): Partial<BillingLineItem> {
   const dateUtils = new DateUtils();
   const rateAmount = Number(item.rateAmount ?? 0);
@@ -85,7 +85,7 @@ export default function BillingLineItemRow({
   onChange,
   onRemove,
 }: Props) {
-  const { accessToken } = useAuth();
+  const { accessToken, user } = useAuth();
 
   const rateService = RegistryService.instance.get(EntityList.RATE);
   const inventoryService = RegistryService.instance.get(EntityList.INVENTORY);
@@ -111,7 +111,7 @@ export default function BillingLineItemRow({
 
   const handleInventoryChange = (inventoryId: number) => {
     const matchedRate = Number(
-      rates.find((r) => r.inventoryId === inventoryId)?.rate ?? 0
+      rates.find((r) => r.inventoryId === inventoryId)?.rate ?? 0,
     );
 
     emitChange({ inventoryId, rateAmount: matchedRate });
@@ -119,7 +119,10 @@ export default function BillingLineItemRow({
 
   useEffect(() => {
     const getRates = async () => {
-      const helper = await rateService.search(accessToken!, {});
+      if (!user?.organizationId) return;
+      const helper = await rateService.search(accessToken!, {
+        include: { organizationId: [user.organizationId] },
+      });
       const fetchedRates = helper.getEntityFromList(EntityList.RATE);
       rateStore.setMany(fetchedRates);
     };
@@ -127,11 +130,14 @@ export default function BillingLineItemRow({
     if (rates.length === 0) {
       getRates();
     }
-  }, [rates.length, rateService, rateStore, accessToken]);
+  }, [rates.length, rateService, rateStore, accessToken, user?.organizationId]);
 
   useEffect(() => {
     const getInventory = async () => {
-      const helper = await inventoryService.search(accessToken!, {});
+      if (!user?.organizationId) return;
+      const helper = await inventoryService.search(accessToken!, {
+        include: { organizationId: [user.organizationId] },
+      });
       const fetchedInventories = helper.getEntityFromList(EntityList.INVENTORY);
       inventoryStore.setMany(fetchedInventories);
     };
@@ -139,7 +145,13 @@ export default function BillingLineItemRow({
     if (inventoryList.length === 0) {
       getInventory();
     }
-  }, [inventoryList.length, inventoryService, inventoryStore, accessToken]);
+  }, [
+    inventoryList.length,
+    inventoryService,
+    inventoryStore,
+    accessToken,
+    user?.organizationId,
+  ]);
 
   return (
     <Grid container spacing={2} alignItems="center" className="mb-2">

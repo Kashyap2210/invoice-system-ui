@@ -15,10 +15,9 @@ export default function UserPage() {
   const userStore = appRootStore.getStore(EntityList.USER);
 
   const getUser = async () => {
+    if (!currentUser?.organizationId) return;
     const helper = await userService.search(accessToken!, {
-      organizationId: currentUser?.organizationId
-        ? [currentUser.organizationId]
-        : [],
+      include: { organizationId: [currentUser.organizationId] },
     });
     let users = helper.getEntityFromList(EntityList.USER);
     users = users.filter((user) => user.role !== UserRolesEnum.TOAA);
