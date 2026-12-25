@@ -32,6 +32,7 @@ export const ToasterMessage = {
 
   BILLING_CREATED: "Billing Created!",
   BILLING_CREATION_FAILED: "Billing Creation Failed!",
+  BILLING_FETCH_FAILED: "Failed to Load Billings!",
   BILLING_UPDATED: "Billing Updated!",
   BILLING_UPDATE_FAILED: "Billing Update Failed!",
   BILLING_DELETED: "Billing Deleted!",

@@ -4,17 +4,17 @@ How the billing UI works and interacts after the single-fetch / `EntityFilterDat
 
 ## Files
 
-| File | Role |
-|---|---|
-| `BillingTable.tsx` | Entry screen. Owns the single consolidated `/entity/search` fetch, `EntityFilterDataHelper` state, selection/create/action state. |
-| `billing-merge.helper.ts` | Merges an `IBillingResponse` (create/update/action result) into the helper and re-hydrates relations. |
-| `CreateBillingForm.tsx` | Dialog for creating a billing (`POST /billing`). |
-| `BillingDetails.tsx` | Read-only billing summary + line items; opens the update dialog. |
-| `UpdateBillingForm.tsx` | Dialog for editing a billing (`PATCH /billing/:id`). |
-| `BillingLineItemRow.tsx` | Reusable editable line-item row; receives options from the helper (no fetching). |
-| `BillingInvoicePreview.tsx` | Pure live invoice preview; organization data comes from the auth cache. |
-| `models/billing.model.ts` | `BillingCreateModel` — create-DTO normalization and total calculation. |
-| `models/billing-line-item-model.ts` | `BillingLineItemCreateModel` — line-item tenure/amount calculation and DTO mapping. |
+| File                                | Role                                                                                                                              |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `BillingTable.tsx`                  | Entry screen. Owns the single consolidated `/entity/search` fetch, `EntityFilterDataHelper` state, selection/create/action state. |
+| `billing-merge.helper.ts`           | Merges an `IBillingResponse` (create/update/action result) into the helper and re-hydrates relations.                             |
+| `CreateBillingForm.tsx`             | Dialog for creating a billing (`POST /billing`).                                                                                  |
+| `BillingDetails.tsx`                | Read-only billing summary + line items; opens the update dialog.                                                                  |
+| `UpdateBillingForm.tsx`             | Dialog for editing a billing (`PATCH /billing/:id`).                                                                              |
+| `BillingLineItemRow.tsx`            | Reusable editable line-item row; receives options from the helper (no fetching).                                                  |
+| `BillingInvoicePreview.tsx`         | Pure live invoice preview; organization data comes from the auth cache.                                                           |
+| `models/billing.model.ts`           | `BillingCreateModel` — create-DTO normalization and total calculation.                                                            |
+| `models/billing-line-item-model.ts` | `BillingLineItemCreateModel` — line-item tenure/amount calculation and DTO mapping.                                               |
 
 ## Component tree / ownership
 
@@ -58,15 +58,15 @@ await billingService.search(accessToken!, {
 
 One response supplies every bucket needed by the whole billing flow:
 
-| Bucket | Source | Used for |
-|---|---|---|
-| `BILLING` | main search (org-scoped) | Table rows, `BillingModel` store; signed `invoiceUrl` via `BillingService.searchV2` override on backend |
-| `BILLING_LINE_ITEM` | `relations` on `BILLING` (FK `billId` -> `id`) | `billing.billingLineItems`, details, edit form |
-| `CLIENT` | `entities` (org-scoped) | Client dropdowns (create/update), `billing.client`, `billing.referenceClient`, table/details client name |
-| `INVENTORY` | `entities` (org-scoped) | Line-item inventory dropdown, `lineItem.inventory` |
-| `CATEGORY` | `relations` on `INVENTORY` | `inventory.category` |
-| `RATE` | `entities` (org-scoped) | Auto-fill `rateAmount` in `BillingLineItemRow`, `lineItem.rate` |
-| `USER` | auto-added relation | `createdByUser` / `updatedByUser` on all models |
+| Bucket              | Source                                         | Used for                                                                                                 |
+| ------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `BILLING`           | main search (org-scoped)                       | Table rows, `BillingModel` store; signed `invoiceUrl` via `BillingService.searchV2` override on backend  |
+| `BILLING_LINE_ITEM` | `relations` on `BILLING` (FK `billId` -> `id`) | `billing.billingLineItems`, details, edit form                                                           |
+| `CLIENT`            | `entities` (org-scoped)                        | Client dropdowns (create/update), `billing.client`, `billing.referenceClient`, table/details client name |
+| `INVENTORY`         | `entities` (org-scoped)                        | Line-item inventory dropdown, `lineItem.inventory`                                                       |
+| `CATEGORY`          | `relations` on `INVENTORY`                     | `inventory.category`                                                                                     |
+| `RATE`              | `entities` (org-scoped)                        | Auto-fill `rateAmount` in `BillingLineItemRow`, `lineItem.rate`                                          |
+| `USER`              | auto-added relation                            | `createdByUser` / `updatedByUser` on all models                                                          |
 
 Organization details for the invoice preview are **not** fetched by billing components: they come from `useAuth().organizationDetails` (cached `OrganizationModel` populated at login), with `useAuth().organization` as fallback.
 
@@ -75,7 +75,12 @@ Organization details for the invoice preview are **not** fetched by billing comp
 `backend/src/billing/services/billing.service.ts` overrides `searchV2`:
 
 ```ts
-const response = await super.searchV2(filter, currentUser, entityManager, skipCache);
+const response = await super.searchV2(
+  filter,
+  currentUser,
+  entityManager,
+  skipCache,
+);
 const billings = response[EntityList.BILLING];
 // signs each bill.invoiceUrl with supabaseService.getSignedUrl(url, 60 * 600)
 return response;
@@ -85,10 +90,10 @@ This keeps `/entity/search` equivalent to the old custom `/billing/search` for P
 
 ## Stores (entity-storekit)
 
-| Store | Model/type | Key | Used by |
-|---|---|---|---|
-| `EntityList.BILLING` (`BillingStore`) | `BillingModel` (flat) | `"id"` | `BillingTable`, `CreateBillingForm`, `UpdateBillingForm` |
-| `EntityList.CLIENT` / `RATE` / `INVENTORY` | not used by billing components anymore | — | Other pages only |
+| Store                                      | Model/type                             | Key    | Used by                                                  |
+| ------------------------------------------ | -------------------------------------- | ------ | -------------------------------------------------------- |
+| `EntityList.BILLING` (`BillingStore`)      | `BillingModel` (flat)                  | `"id"` | `BillingTable`, `CreateBillingForm`, `UpdateBillingForm` |
+| `EntityList.CLIENT` / `RATE` / `INVENTORY` | not used by billing components anymore | —      | Other pages only                                         |
 
 `billingStore` holds `BillingModel` instances (not `IBillingResponse`). Everything is hydrated through `EntityFilterDataHelper` (`populateRelations` on `BaseEntityModel`).
 
@@ -96,11 +101,11 @@ This keeps `/entity/search` equivalent to the old custom `/billing/search` for P
 
 All three mutations return `IBillingResponse` (`{ billingEntity, billingLineItems }`) with an already-signed `invoiceUrl` (from `uploadBillPdf` → `supabaseService.uploadInvoice`):
 
-| Action | Call | Result handling |
-|---|---|---|
-| Create | `POST /billing` | `mergeBillingResponseIntoHelper` → `billingStore.set(merged)` |
+| Action        | Call                                     | Result handling                                                      |
+| ------------- | ---------------------------------------- | -------------------------------------------------------------------- |
+| Create        | `POST /billing`                          | `mergeBillingResponseIntoHelper` → `billingStore.set(merged)`        |
 | Update (edit) | `PATCH /billing/:id` with `action: EDIT` | `mergeBillingResponseIntoHelper` → `billingStore.update(id, merged)` |
-| Status action | `PATCH /billing/:id` with `{ action }` | `mergeBillingResponseIntoHelper` → `billingStore.update(id, merged)` |
+| Status action | `PATCH /billing/:id` with `{ action }`   | `mergeBillingResponseIntoHelper` → `billingStore.update(id, merged)` |
 
 `mergeBillingResponseIntoHelper(helper, response)` in `billing-merge.helper.ts`:
 
@@ -114,32 +119,39 @@ Order matters: line items must be merged before the billing model so `populateRe
 ## Component behavior details
 
 ### `BillingTable.tsx`
-- Calls `fetchBillingData()` on mount / auth change; sets `entityHelper` and replaces `billingStore` contents from `helper.getEntityFromList(EntityList.BILLING)`.
+
+- Calls `fetchBillingData()` on mount / auth change (`[accessToken, user?.organizationId]`); sets `entityHelper` and replaces `billingStore` contents from `helper.getEntityFromList(EntityList.BILLING)`.
+- `fetchBillingData` wraps the search in `try/catch` (toasts `BILLING_FETCH_FAILED` and logs on failure) and the effect uses a `cancelled` flag so an older in-flight response can't overwrite a newer one. `baseSearch` itself still throws — callers own error handling.
 - Table columns: invoice no (button → `setSelectedBillingId`), **client name** (`billing.client?.name`), start/end date (`DateUtils`), total/net (2-decimal), status, PDF icon (opens signed `invoiceUrl`), action button.
 - Action menu lists every `BillingActionEnum` value and patches `/billing/:id`; result is merged into helper + store.
 - `CreateBillingForm` is mounted only when `entityHelper` is available.
 
 ### `BillingDetails.tsx`
+
 - Props: `billing: BillingModel`, `entityFilterDataHelper`, `onBack`.
 - Displays flat `BillingModel` fields and `billing.billingLineItems` (showing `item.inventory?.name`).
 - "Edit Billing" opens `UpdateBillingForm` with the same `BillingModel` + helper; `onSuccess` closes dialog and returns to the table. Selection is by id, so store updates remain visible.
 
 ### `CreateBillingForm.tsx`
+
 - Props: `open`, `onClose`, `entityFilterDataHelper`. No client or organization service calls.
 - Draft state (`IBillingCreateDtoV2`) reset on `open`; clients from `entityFilterDataHelper.getEntityFromList(EntityList.CLIENT)`.
 - Preview org from `useAuth().organizationDetails ?? useAuth().organization`.
 - Submit: normalizes dates once, builds `BillingCreateModel`, calls `calculateBillingTotalAmount()`, `POST /billing` with `organizationId: user?.organizationId` and `referenceClientId: 1` (still hardcoded), then merges `IBillingResponse` into helper + store.
 
 ### `UpdateBillingForm.tsx`
+
 - Props: `open`, `onClose`, `billingData: BillingModel`, `entityFilterDataHelper`, `onSuccess`. No client or organization service calls.
-- Initializes `IBillingUpdateDto` from `BillingModel` fields and `billingData.billingLineItems ?? []` (each with `action: UNCHANGE`).
+- Draft state is built by `getInitialBillingState(billingData)` (`BillingModel` fields and `billingData.billingLineItems ?? []`, each with `action: UNCHANGE`). The dialog stays mounted while closed, so a `useEffect([open, billingData])` resets the draft whenever it opens or the underlying `BillingModel` changes (matching `CreateBillingForm`).
 - Same add/remove/change/submit semantics as before; `PATCH /billing/:id` with `{ ...billing, action: EDIT }`, response merged into helper + store.
 
 ### `BillingLineItemRow.tsx`
+
 - Props: `item`, `billingTenure`, `entityFilterDataHelper`, `onChange`, `onRemove`. Pure w.r.t. data loading: no stores, auth, or service effects.
 - Options from helper (`INVENTORY`), rate autofill via `RATE.find(r => r.inventoryId === inventoryId)`.
 
 ### `BillingInvoicePreview.tsx`
+
 - Unchanged pure presentational component (`{ data: BillingPreviewData }`), recomputes display totals/dates locally.
 
 ## Models (unchanged)
@@ -150,5 +162,14 @@ Order matters: line items must be merged before the billing model so `populateRe
 ## Remaining refactor targets
 
 - **Duplicated calculation logic**: `BillingLineItemRow.calculateLineItemValues`, `BillingInvoicePreview.computeLine/getDaysUsed`, `BillingLineItemCreateModel`, `BillingCreateModel`, and `UpdateBillingForm.recalculateLineItem` all encode the same tenure/total math.
-- **Update form initialization**: state is initialized once via `useState`; reopening for a different `BillingModel` requires remount or reset.
 - **Minor inconsistencies**: `referenceClientId: 1` hardcoded on create; discount/net semantics across preview vs models vs submit should be confirmed.
+
+## Effect inventory (9 → 3)
+
+| File                    | Remaining `useEffect`                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------------- |
+| `BillingTable.tsx`      | Single billing/support-data load on `[accessToken, user?.organizationId]`, with `cancelled` guard |
+| `CreateBillingForm.tsx` | Draft reset on `[open]`                                                                           |
+| `UpdateBillingForm.tsx` | Draft reset on `[open, billingData]`                                                              |
+
+Removed effects: billing fetch, client fetch (x3), organization-details fetch (x2), rate fetch, inventory fetch.

@@ -24,7 +24,7 @@ import {
   type IBillingResponse,
   type IBillingUpdateDto,
 } from "invoice-system-common";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { useAuth } from "../../context/AuthProvider";
 import { appRootStore } from "../../custom-state-store/app-root-store";
@@ -64,17 +64,8 @@ function recalculateLineItem(
   };
 }
 
-export default function UpdateBillingForm({
-  open,
-  onClose,
-  billingData,
-  entityFilterDataHelper,
-  onSuccess,
-}: Props) {
-  const { accessToken, organizationDetails, organization } = useAuth();
-  const orgDetails = organizationDetails ?? organization;
-
-  const [billing, setBilling] = useState<IBillingUpdateDto>({
+function getInitialBillingState(billingData: BillingModel): IBillingUpdateDto {
+  return {
     startDate: billingData.startDate,
     endDate: billingData.endDate,
     clientId: billingData.clientId,
@@ -100,7 +91,27 @@ export default function UpdateBillingForm({
     accountNumber: billingData.accountNumber ?? "",
     ifscCode: billingData.ifscCode ?? "",
     gstNumber: billingData.gstNumber ?? "",
-  });
+  };
+}
+
+export default function UpdateBillingForm({
+  open,
+  onClose,
+  billingData,
+  entityFilterDataHelper,
+  onSuccess,
+}: Props) {
+  const { accessToken, organizationDetails, organization } = useAuth();
+  const orgDetails = organizationDetails ?? organization;
+
+  const [billing, setBilling] = useState<IBillingUpdateDto>(() =>
+    getInitialBillingState(billingData),
+  );
+
+  useEffect(() => {
+    if (!open) return;
+    setBilling(getInitialBillingState(billingData));
+  }, [open, billingData]);
 
   const billingStore = appRootStore.getStore(EntityList.BILLING);
   const clients = entityFilterDataHelper.getEntityFromList(EntityList.CLIENT);

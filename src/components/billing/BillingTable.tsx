@@ -54,7 +54,7 @@ export default function BillingTable() {
 
   // Single generic /entity/search loads billings + their line items and all
   // support data (clients, inventory, categories, rates, users) in one request.
-  const fetchBillingData = async () => {
+  const fetchBillingData = async (isCancelled?: () => boolean) => {
     if (!user?.organizationId) return;
     const organizationScope = { organizationId: [user.organizationId] };
     const supportEntities: IEntityFilterSearchData[] = [
@@ -67,14 +67,21 @@ export default function BillingTable() {
       { name: EntityList.RATE, include: organizationScope },
     ];
 
-    const helper = await billingService.search(accessToken!, {
-      include: organizationScope,
-      relations: [{ name: EntityList.BILLING_LINE_ITEM }],
-      entities: supportEntities,
-    });
-    setEntityHelper(helper);
-    billingStore.clear();
-    billingStore.setMany(helper.getEntityFromList(EntityList.BILLING));
+    try {
+      const helper = await billingService.search(accessToken!, {
+        include: organizationScope,
+        relations: [{ name: EntityList.BILLING_LINE_ITEM }],
+        entities: supportEntities,
+      });
+      if (isCancelled?.()) return;
+      setEntityHelper(helper);
+      billingStore.clear();
+      billingStore.setMany(helper.getEntityFromList(EntityList.BILLING));
+    } catch (err) {
+      if (isCancelled?.()) return;
+      console.error("Failed to load billings", err);
+      toast.error(ToasterMessage.BILLING_FETCH_FAILED);
+    }
   };
 
   const handleOpenPdf = (url: Nullable<string>) => {
@@ -121,7 +128,11 @@ export default function BillingTable() {
   };
 
   useEffect(() => {
-    fetchBillingData();
+    let cancelled = false;
+    fetchBillingData(() => cancelled);
+    return () => {
+      cancelled = true;
+    };
   }, [accessToken, user?.organizationId]);
 
   const selectedBilling =
