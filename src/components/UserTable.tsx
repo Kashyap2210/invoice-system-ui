@@ -16,7 +16,7 @@ import {
   UserRolesEnum,
   type Nullable,
 } from "invoice-system-common";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 
@@ -24,7 +24,6 @@ import { useStore } from "entity-storekit";
 import { appRootStore } from "../custom-state-store/app-root-store";
 import api from "../helpers/axiosInstance";
 import { getWebBaseUrl } from "../helpers/constants";
-import { RegistryService } from "../helpers/registry.service";
 import { ToasterMessage } from "../helpers/toaster-messages.enum";
 import type { IUserTableProps } from "../interfaces/props/user.props.interface";
 import DialogeGenericComponent from "./common/DialougeContent";
@@ -36,8 +35,6 @@ export default function UserTable({ getUser }: IUserTableProps) {
 
   const [aadharFile, setAadharFile] = useState<Nullable<File>>(null);
   const [panFile, setPanFile] = useState<Nullable<File>>(null);
-
-  const userService = RegistryService.instance.get(EntityList.USER);
 
   const userStore = appRootStore.getStore(EntityList.USER);
   const user = useStore(userStore);
@@ -89,10 +86,6 @@ export default function UserTable({ getUser }: IUserTableProps) {
         },
       );
       setEditOpen(false);
-      // setUser((prevUsers) =>
-      //   prevUsers.map((u) => (u.id === response.data.id ? response.data : u))
-      // );
-      // getUser();
       toast.success(ToasterMessage.USER_UPDATED);
       userStore.update(
         selectedUser.id,
@@ -110,21 +103,15 @@ export default function UserTable({ getUser }: IUserTableProps) {
       await api.delete(`${getWebBaseUrl()}/user/${deleteId}`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
-      // setUser((prev: IUserEntity[]) => prev.filter((r) => r.id !== deleteId));
       toast.success(ToasterMessage.USER_DELETED);
       userStore.delete(deleteId);
       setDeleteId(null);
+      getUser();
     } catch (err) {
-      console.error("Failed to delete category", err);
+      console.error("Failed to delete user", err);
       toast.error(ToasterMessage.USER_DELETION_FAILED);
     }
   };
-
-  useEffect(() => {
-    if (user.length === 0) {
-      getUser();
-    }
-  }, [user.length, userService, userStore, accessToken]);
 
   return (
     <div className="p-4 my-4">
@@ -322,7 +309,7 @@ export default function UserTable({ getUser }: IUserTableProps) {
                   type="file"
                   hidden
                   name="aadharFile"
-                  onChange={(e) => handleEditFileChange(e)}
+                  onChange={handleEditFileChange}
                 />
               </Button>
 
@@ -332,13 +319,12 @@ export default function UserTable({ getUser }: IUserTableProps) {
                   type="file"
                   hidden
                   name="panFile"
-                  onChange={(e) => handleEditFileChange(e)}
+                  onChange={handleEditFileChange}
                 />
               </Button>
             </>
           )}
         </DialogeGenericComponent>
-
         <DialogActions>
           <Button onClick={() => setEditOpen(false)}>Cancel</Button>
           <Button
@@ -353,9 +339,9 @@ export default function UserTable({ getUser }: IUserTableProps) {
 
       {/* Delete confirmation dialog */}
       <Dialog open={!!deleteId} onClose={() => setDeleteId(null)}>
-        <DialogTitle>Delete Category</DialogTitle>
+        <DialogTitle>Delete User</DialogTitle>
         <DialogContent>
-          Are you sure you want to delete this Category?
+          Are you sure you want to delete this User?
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setDeleteId(null)}>Cancel</Button>

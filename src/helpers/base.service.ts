@@ -21,6 +21,7 @@ export class BaseService<T extends EntityType<EntityList>> {
       ...(filters.relations ?? []),
     ];
     if (
+      entityList !== EntityList.USER &&
       !requestedRelations.some((relation) => relation.name === EntityList.USER)
     ) {
       requestedRelations.push({ name: EntityList.USER });
@@ -38,6 +39,7 @@ export class BaseService<T extends EntityType<EntityList>> {
         },
         { headers: { Authorization: `Bearer ${accessToken}` } },
       );
+      console.log("response.data", response.data);
       return new EntityFilterDataHelper(response.data);
     } catch (error: any) {
       console.error(`Failed to entity-search ${entityList}`, error);

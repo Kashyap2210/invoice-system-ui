@@ -1,6 +1,7 @@
 import { Box, Button } from "@mui/material";
 import { EntityList, UserRolesEnum } from "invoice-system-common";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthProvider";
 
 import { appRootStore } from "../custom-state-store/app-root-store";
@@ -15,15 +16,38 @@ export default function UserPage() {
   const userStore = appRootStore.getStore(EntityList.USER);
 
   const getUser = async () => {
-    if (!currentUser?.organizationId) return;
-    const helper = await userService.search(accessToken!, {
-      include: { organizationId: [currentUser.organizationId] },
-    });
-    let users = helper.getEntityFromList(EntityList.USER);
-    users = users.filter((user) => user.role !== UserRolesEnum.TOAA);
-
-    userStore.setMany(users);
+    if (!currentUser?.organizationId) {
+      console.warn("UserPage: skipping user fetch (missing organizationId)", {
+        hasAccessToken: !!accessToken,
+        currentUserId: currentUser?.id,
+        organizationId: currentUser?.organizationId,
+      });
+      return;
+    }
+    try {
+      const helper = await userService.search(accessToken!, {
+        include: { organizationId: [currentUser.organizationId] },
+      });
+      let users = helper.getEntityFromList(EntityList.USER);
+      console.log("users", users);
+      users = users.filter((user) => user.role !== UserRolesEnum.TOAA);
+      console.log(
+        "users after TOAA filter",
+        users.map((user) => ({ id: user.id, role: user.role, name: user.name })),
+      );
+      userStore.clear();
+      userStore.setMany(users);
+    } catch (error) {
+      console.error("Failed to fetch users", error);
+      toast.error("Failed to fetch users");
+    }
   };
+
+  useEffect(() => {
+    if (accessToken && currentUser?.organizationId) {
+      getUser();
+    }
+  }, [accessToken, currentUser?.organizationId]);
 
   return (
     <div className="p-4">
