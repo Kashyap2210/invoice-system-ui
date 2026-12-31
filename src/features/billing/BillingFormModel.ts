@@ -20,7 +20,7 @@ export class BillingFormModel {
   startDate = "";
   endDate = "";
   clientId = 0;
-  referenceClientId = 0;
+  referenceClientId: number | "" = "";
   billingRateTenure: BillingRateTenureEnum = BillingRateTenureEnum.MONTHLY;
   invoiceNo = "";
   invoiceUrl: Nullable<string> = "";
@@ -38,7 +38,10 @@ export class BillingFormModel {
     model.startDate = billing.startDate ?? "";
     model.endDate = billing.endDate ?? "";
     model.clientId = billing.clientId;
-    model.referenceClientId = billing.referenceClientId;
+    model.referenceClientId =
+      billing.referenceClientId && billing.referenceClientId > 0
+        ? billing.referenceClientId
+        : "";
     model.billingRateTenure = billing.billingRateTenure;
     model.invoiceNo = billing.invoiceNo ?? "";
     model.invoiceUrl = billing.invoiceUrl ?? "";
@@ -108,7 +111,9 @@ export class BillingFormModel {
       startDate: du.formatDateYYYYMMDD(this.startDate),
       endDate: du.formatDateYYYYMMDD(this.endDate),
       clientId: this.clientId,
-      referenceClientId: this.referenceClientId,
+      ...(this.referenceClientId !== "" && this.referenceClientId > 0
+        ? { referenceClientId: this.referenceClientId }
+        : {}),
       billingRateTenure: this.billingRateTenure,
       invoiceNo: this.invoiceNo,
       invoiceUrl: this.invoiceUrl,
